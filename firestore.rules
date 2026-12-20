@@ -1,16 +1,75 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // Fase 1: profil hanya bisa dibaca pemiliknya. Penulisan lewat Admin SDK / Cloud Functions.
-    match /users/{uid} {
-      allow read: if isOwner(uid);
+    // ---------- helper ----------
+    function signedIn() { return request.auth != null; }
+    function role() { return request.auth.token.get("role", ""); }
+    function schoolOf() { return request.auth.token.get("schoolId", ""); }
+    function isSuper() { return signedIn() && role() == "superAdmin"; }
+    function isSchoolAdmin(sid) { return signedIn() && role() == "schoolAdmin" && schoolOf() == sid; }
+    function classData(cid) { return get(/databases/$(database)/documents/classes/$(cid)).data; }
+    function teachesClass(cid) {
+      return signedIn() && role() == "teacher" && request.auth.uid in classData(cid).teacherIds;
+    }
+    function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+
+    // ---------- sekolah: dibuat lewat Admin SDK ----------
+    match /schools/{sid} {
+      allow read: if signedIn() && (isSuper() || schoolOf() == sid);
       allow write: if false;
     }
 
-    // Default: tolak semua. Aturan per koleksi ditambah bertahap sesuai fase.
+    // ---------- profil pengguna ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (
+        request.auth.uid == uid
+        || isSuper()
+        || isSchoolAdmin(resource.data.schoolId)
+        || (resource.data.get("classId", "") != "" && teachesClass(resource.data.classId))
+        || request.auth.uid in resource.data.get("guardianUids", [])
+      );
+      // Pengguna hanya boleh mengubah nama panggilan sendiri. Role, kelas, XP: server saja.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["nickname", "updatedAt"])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.nickname.size() <= 12;
+      allow create, delete: if false;
+    }
+
+    // ---------- kelas ----------
+    match /classes/{cid} {
+      allow read: if signedIn() && (
+        isSuper()
+        || isSchoolAdmin(resource.data.schoolId)
+        || request.auth.uid in resource.data.teacherIds
+        || (role() == "student" && myProfile().get("classId", "") == cid)
+      );
+      allow create: if (isSuper() || isSchoolAdmin(request.resource.data.schoolId))
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.teacherIds is list;
+      allow update: if (isSuper() || isSchoolAdmin(resource.data.schoolId))
+        && request.resource.data.schoolId == resource.data.schoolId
+        && request.resource.data.teacherIds is list;
+      allow delete: if false;
+    }
+
+    // ---------- kode aktivasi: dibuat dan dipakai lewat Cloud Functions ----------
+    match /studentInvites/{code} {
+      allow read: if signedIn() && (
+        isSuper() || isSchoolAdmin(resource.data.schoolId) || teachesClass(resource.data.classId)
+      );
+      allow write: if false;
+    }
+
+    match /auditLogs/{id} {
+      allow read: if signedIn() && (isSuper() || isSchoolAdmin(resource.data.schoolId));
+      allow write: if false;
+    }
+
+    // Default: tolak semua. Koleksi lain dibuka bertahap di fase berikutnya.
     match /{document=**} {
       allow read, write: if false;
     }

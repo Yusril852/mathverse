@@ -7,7 +7,11 @@
 5. Salin `.env.example` menjadi `.env.local`, isi enam nilai `VITE_FIREBASE_*`.
 6. `cp .firebaserc.example .firebaserc` lalu isi project ID.
 7. Terapkan aturan: `npx firebase-tools deploy --only firestore:rules`.
-8. `npm run dev`, buka `/status`, tekan **Tes koneksi Firebase**.
+8. Upgrade ke paket **Blaze** (wajib untuk Cloud Functions), lalu `npm --prefix functions install` dan `npx firebase-tools deploy --only functions`.
+9. Buat sekolah dan admin pertama: unduh service account (Project settings > Service accounts), lalu
+   `cd functions && GOOGLE_APPLICATION_CREDENTIALS=../service-account.json node scripts/bootstrapAdmin.mjs sekolah1 "Nama Sekolah" admin@email.id SandiKuat123`.
+   Jangan commit file service account.
+10. `npm run dev`, buka `/status`, tekan **Tes koneksi Firebase**.
 
 Hasil `ok` berarti Firestore terjangkau. Pesan "aturan keamanan aktif" itu normal:
 aturan Phase 1 menolak semua akses kecuali pembacaan profil sendiri.

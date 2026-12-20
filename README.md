@@ -16,7 +16,9 @@ cp .env.example .env.local   # isi nilai Firebase, lihat docs/FIREBASE_SETUP.md
 npm run dev                  # buka alamat yang tampil; dari HP: pakai alamat Network
 ```
 
-Buka `/status` untuk melihat env dan tes koneksi Firebase. Buka `/hub` untuk Central Hub 3D.
+Halaman: `/login`, `/activate` (aktivasi siswa), `/student`, `/teacher`, `/admin`, `/guardian`, `/hub` (Central Hub 3D, perlu login), `/status` (tes Firebase).
+
+Akun pertama dibuat lewat skrip bootstrap. Alur lengkap dan peran: [docs/AUTH.md](docs/AUTH.md).
 
 ## Perintah
 
@@ -29,6 +31,7 @@ Buka `/status` untuk melihat env dan tes koneksi Firebase. Buka `/hub` untuk Cen
 | `npm run format`       | Prettier (tulis)                        |
 | `npm run test`         | Vitest                                  |
 | `npm run emulators`    | Firebase Emulator Suite                 |
+| `npm run test:rules`   | Tes Security Rules (butuh emulator)     |
 
 ## Struktur
 
@@ -52,12 +55,14 @@ docs/            ARCHITECTURE, FIREBASE_SETUP, CODING_STANDARDS, STATUS
 npm run build
 npx firebase-tools login
 cp .firebaserc.example .firebaserc   # isi project ID
-npx firebase-tools deploy --only hosting,firestore:rules
+npm --prefix functions install
+npx firebase-tools deploy --only hosting,firestore:rules,functions
 ```
 
 ## Dokumen
 
 - [Arsitektur](docs/ARCHITECTURE.md)
+- [Autentikasi dan peran](docs/AUTH.md)
 - [Setup Firebase](docs/FIREBASE_SETUP.md)
 - [Standar coding](docs/CODING_STANDARDS.md)
 - [Status fase](docs/STATUS.md)

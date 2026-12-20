@@ -14,7 +14,7 @@ export default defineConfig({
         // Code splitting: pustaka berat dipisah agar halaman awal ringan di HP.
         manualChunks: {
           three: ["three"],
-          firebase: ["firebase/app", "firebase/auth", "firebase/firestore"],
+          firebase: ["firebase/app", "firebase/auth", "firebase/firestore", "firebase/functions"],
           react: ["react", "react-dom", "react-router-dom"],
         },
       },

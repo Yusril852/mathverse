@@ -18,4 +18,5 @@ export const COLLECTIONS = {
   guardianApprovals: "guardianApprovals",
   notifications: "notifications",
   auditLogs: "auditLogs",
+  studentInvites: "studentInvites",
 } as const;

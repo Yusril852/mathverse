@@ -14,6 +14,7 @@ const raw = import.meta.env as Record<string, string | undefined>;
 
 export const missingEnvKeys: RequiredEnvKey[] = REQUIRED_KEYS.filter((k) => !raw[k]?.trim());
 export const isFirebaseConfigured = missingEnvKeys.length === 0;
+export const functionsRegion = raw.VITE_FUNCTIONS_REGION || "asia-southeast2";
 export const emulatorsEnabled = raw.VITE_USE_FIREBASE_EMULATORS === "true";
 
 export const firebaseConfig = {

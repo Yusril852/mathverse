@@ -1,15 +1,20 @@
-# Status Phase 1 (Fondasi)
+# Status fase
+
+## Phase 1 (Fondasi): selesai
+Project React + Vite + TypeScript, Three.js, Firebase (kode), env, standar coding, dokumentasi. Koneksi ke proyek Firebase nyata diuji pemilik lewat `/status`.
+
+## Phase 2 (Autentikasi dan manajemen pengguna)
 
 | Pekerjaan | Status | Catatan |
 | --------- | ------ | ------- |
-| Repository proyek | Selesai lokal | `git init` + commit awal. Remote GitHub dibuat oleh pemilik. |
-| React + Vite + TypeScript | Selesai | Strict mode, alias `@/`. |
-| Three.js | Selesai | Engine, quality preset, avatar, hub dasar. |
-| Struktur folder | Selesai | Sesuai master prompt, folder kosong berisi `.gitkeep`. |
-| Firebase (kode) | Selesai | Init, auth, koleksi, tes koneksi, rules, `firebase.json`. |
-| Firebase terhubung ke project nyata | Menunggu pemilik | Butuh project Firebase dan `.env.local`. Lihat FIREBASE_SETUP. |
-| Environment variables | Selesai | `.env.example`, validasi di `config/env.ts`. |
-| Standar coding | Selesai | ESLint, Prettier, EditorConfig, CODING_STANDARDS. |
-| Dokumentasi teknis | Selesai | README, ARCHITECTURE, FIREBASE_SETUP, CODING_STANDARDS. |
+| Login siswa, guru, admin, wali | Selesai (kode) | `/login` dengan 4 tab; tab dicocokkan dengan claim peran |
+| Aktivasi akun siswa | Selesai (kode) | `/activate` + `activateStudent` |
+| Akun orang tua/wali | Selesai (kode) | `createAccount` dari halaman guru/admin |
+| Role-based access | Selesai (kode) | Custom claims, `RequireRole`, `firestore.rules` |
+| Manajemen profil | Selesai | Siswa ubah nama panggilan; aturan melarang field lain |
+| Manajemen kelas | Selesai (kode) | Admin: buat kelas, tugaskan guru |
+| Guru hanya kelasnya | Selesai (kode) | `teacherIds` di Rules dan di Functions |
+| Terverifikasi di Firebase nyata | Menunggu pemilik | Deploy rules dan functions, jalankan bootstrap, uji alur |
+| Tes Security Rules dijalankan | Menunggu pemilik | File tes ada; emulator tidak bisa diunduh di lingkungan pembuatan |
 
-Belum ada di Phase 1: login UI, joystick, quest. Itu Phase 2 dan 3.
+Terverifikasi di lingkungan pembuatan: typecheck, lint, 10 tes unit, build frontend, dan kompilasi Cloud Functions.

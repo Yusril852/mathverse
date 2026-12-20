@@ -7,3 +7,4 @@ dist
 .firebaserc
 *.log
 .DS_Store
+service-account*.json
