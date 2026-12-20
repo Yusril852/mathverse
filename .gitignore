@@ -8,3 +8,7 @@ dist
 *.log
 .DS_Store
 service-account*.json
+
+firestore-debug.log
+ui-debug.log
+*daftar_nama*

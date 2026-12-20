@@ -200,3 +200,64 @@ h1 {
 body {
   overflow-y: auto;
 }
+.small {
+  font-size: 13px;
+}
+.big {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 6px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.stat {
+  background: var(--navy);
+  border: 2px solid #27397a;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.stat b {
+  font-size: 20px;
+  color: var(--gold);
+}
+.warn {
+  color: var(--gold);
+  margin: 8px 0 0;
+}
+.item {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #27397a;
+}
+.editbox {
+  display: grid;
+  gap: 6px;
+}
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #27397a;
+}
+.badge.warnb {
+  background: #7a5a00;
+}
+.badge.okb {
+  background: #0b5d44;
+}
+.badge.offb {
+  background: #7a1d2e;
+}
+select.field {
+  appearance: auto;
+}

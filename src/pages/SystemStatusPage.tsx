@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { isFirebaseConfigured, missingEnvKeys } from "@/config/env";
 import { checkFirebase, type HealthReport } from "@/firebase/health";
-import { useAuthUser } from "@/hooks/useAuthUser";
+import { useAuth } from "@/app/authContext";
 
 export function SystemStatusPage() {
-  const { user, loading } = useAuthUser();
+  const { user, loading } = useAuth();
   const [report, setReport] = useState<HealthReport | null>(null);
   const [busy, setBusy] = useState(false);
 

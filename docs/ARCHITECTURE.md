@@ -1,41 +1,50 @@
 # Arsitektur
 
 ## Lapisan
-
 ```
-Pages (React)  ->  Components  ->  game/ (Three.js, tanpa React)
-      |                                   ^
-      v                                   |
- hooks / services  ->  firebase/  ->  Firebase (Auth, Firestore)
-                                          ^
-                           functions/ (Cloud Functions, tepercaya)
+Pages (React) -> Components -> game/ (Three.js, tanpa React)
+     |
+     v
+ services/ -> firebase/ -> Firebase Spark (Auth Google, Firestore, Hosting)
 ```
+- **Pages/Components**: antarmuka, routing, pagar `RequireHome`.
+- **game/**: engine independen dari React.
+- **school/**, **auth/**: logika murni (parser roster, analitik, username publik, penentuan beranda) yang mudah dites.
+- **services/**: satu-satunya tempat membaca/menulis Firestore.
+- **functions/**: Cloud Functions, **diparkir** sampai fase pembayaran (butuh Blaze).
 
-- **Pages/Components**: antarmuka dan routing. `GameCanvas` menjadi jembatan React ke engine.
-- **game/**: engine independen dari React. Dapat diuji dan dipakai ulang.
-- **learning/**: materi, bank soal, penilaian. Logika murni.
-- **firebase/**: satu pintu ke Firebase. Mengembalikan `null` bila env belum lengkap, sehingga app tetap bisa dibuka.
-- **functions/**: validasi server, XP, order, pembayaran, inventory. Satu-satunya penulis data bernilai (XP, inventory, transaksi).
+## Data
+| Koleksi | Isi | Akses |
+| ------- | --- | ----- |
+| `users` | Identitas privat | Pemilik, admin |
+| `publicProfiles` | `publicUsername`, `avatarConfig` | Semua pengguna login (baca) |
+| `schoolRosters` | Daftar nama per kelas | Baca: login; tulis: admin |
 
-## Alur data (target)
-1. Siswa login (Firebase Auth) lalu membaca profil `users/{uid}`.
-2. Siswa menjawab soal; klien mengirim jawaban ke Cloud Function.
-3. Function memvalidasi, menghitung XP, menulis `playerProgress`. Klien hanya membaca hasilnya.
-4. Pembelian: klien mengajukan, orang tua menyetujui, function membuat transaksi ke payment gateway, webhook terverifikasi mengisi `inventory`.
+## Rencana kanal real-time (multiplayer)
+Firestore dihitung per baca/tulis, sehingga posisi pemain yang sering berubah akan menghabiskan kuota Spark. Kehadiran dan posisi pemain direncanakan lewat **Firebase Realtime Database** (Fase 4/6), dengan Firestore hanya untuk data jarang berubah (profil, progres). Pemain lain dikenali lewat `publicProfiles` (username samaran dan avatar), tanpa data pribadi.
 
-## Peta fase ke modul
+## Peta fase
+Sumber tunggal: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 13 (6 tahap, 15 fase). Kolom modul adalah perkiraan awal.
 
-| Fase | Modul utama |
-| ---- | ----------- |
-| 1 Fondasi | config, firebase, game/engine, game/world, game/avatar |
-| 2 Game engine | game/controls, game/camera, game/npc |
-| 3 Learning engine | learning/*, game/quests, functions/validation |
-| 4 Kingdom | game/world (3 kerajaan), game/npc |
-| 5 Avatar dan shop | game/inventory, marketplace |
-| 6 QRIS | payments, functions/payments, functions/orders |
-| 7 Dashboard | pages/teacher, pages/admin, pages/guardian |
+| Tahap | Fase | Nama | Modul terkait |
+| ----- | ---- | ---- | ------------- |
+| I | 1 | Project Foundation & System Architecture | config, firebase, game/engine |
+| I | 2 | Authentication & User Management (Google, fondasi multiplayer) | auth, school, services, pages/admin |
+| I | 3 | UI/UX & Main Interface | app (feature flag), pages, components, styles |
+| II | 4 | Core 3D Game Engine | game/engine, world, avatar, camera |
+| II | 5 | Mobile Control & Performance Optimization | game/controls, config (preset grafis) |
+| II | 6 | Central Hub & World Navigation (kehadiran RTDB) | game/world, game/net |
+| III | 7 | Quest & Interaction Engine | game/npc, game/quests |
+| III | 8 | Question Bank & Assessment Engine | learning/questionBank, learning/assessment |
+| III | 9 | XP, Level & Achievement | learning, services |
+| IV | 10 | Algebra Kingdom | game/world, learning/algebra |
+| IV | 11 | Geometry Kingdom | learning/geometry |
+| IV | 12 | Statistics Kingdom | learning/statistics |
+| V | 13 | Avatar, Inventory & Creator Shop | game/inventory, marketplace |
+| V | 14 | QRIS Payment & Guardian Approval (Blaze + Functions) | functions, payments |
+| VI | 15 | School Dashboard, Testing & Deployment | pages/admin, pages/teacher, ekspor laporan |
 
 ## Keputusan
-- React + Vite + TypeScript, Three.js langsung (tanpa react-three-fiber) agar loop dan memori terkendali di HP kelas bawah.
+- React + Vite + TypeScript, Three.js langsung (tanpa react-three-fiber).
 - Code splitting: `three`, `firebase`, `react` dipisah di `vite.config.ts`.
-- PWA dan service worker ditambahkan setelah Phase 2 (aset 3D stabil).
+- Dua peran saja (`admin`, `student`); admin dikunci pada satu email terverifikasi.

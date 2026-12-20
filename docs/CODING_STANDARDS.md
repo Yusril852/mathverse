@@ -32,3 +32,6 @@
 ## Pengujian
 - Logika murni (acak soal, XP, validasi jawaban) wajib punya tes Vitest di sebelah file (`*.test.ts`).
 - Setiap modul baru mencantumkan acceptance criteria di deskripsi PR.
+
+## Protokol per fase
+Kerjakan hanya fase yang ditugaskan, sesuai [MASTER_SPEC.md](MASTER_SPEC.md) bagian 15. Setiap fase: periksa kode yang ada, jangan merusak fase sebelumnya, tanpa tombol atau menu dekorasi (pakai feature flag), tanpa data pribadi siswa di repo, perbarui `STATUS.md` dan `CHANGELOG.md`, lalu lapor (file, fitur, hasil `typecheck`/`lint`/`test`/`test:rules`/`build`, kendala, persiapan fase berikutnya).

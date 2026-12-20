@@ -1,49 +1,59 @@
-# Autentikasi, peran, dan hak akses (Phase 2)
+# Autentikasi dan hak akses (Fase 2, revisi)
 
-## Model akun
+Acuan: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 10 dan 11. Peran `guardian` aktif di Fase 14; `teacher`/`school_admin` paling cepat Fase 15.
 
-| Peran | Login | Dibuat oleh | Akses data |
-| ----- | ----- | ----------- | ---------- |
-| Siswa | username + sandi (`username@siswa.mathverse.app` di Firebase Auth) | Aktivasi sendiri dengan kode dari guru | Profil sendiri, kelas sendiri |
-| Guru | email + sandi | Admin sekolah | Kelas yang namanya ada di `teacherIds`, siswa di kelas itu |
-| Admin sekolah | email + sandi | Skrip bootstrap atau admin lain | Semua kelas, guru, siswa di sekolahnya |
-| Super admin | email + sandi | Skrip bootstrap | Lintas sekolah |
-| Orang tua/wali | email + sandi | Guru pengampu atau admin | Anak yang ditautkan (`guardianUids`) |
+Google Sign-In di Firebase Spark (gratis). Tanpa Cloud Functions, tanpa custom claims, tanpa paket Blaze.
 
-Siswa tidak perlu email asli. Pakai nama panggilan, bukan nama lengkap. Label guru (`rosterLabel`) cukup nomor absen.
+## Peran
 
-## Sumber kebenaran
-- **Peran dan sekolah** ada di custom claim (`role`, `schoolId`) yang hanya ditulis Cloud Functions atau skrip bootstrap.
-- **Kelas siswa** ada di `users/{uid}.classId`. **Guru pengampu** ada di `classes/{id}.teacherIds`.
-- Klien hanya boleh mengubah `users/{uid}.nickname` (lihat `firestore.rules`). Role, kelas, XP: server saja.
-- Setelah claim berubah (mis. akun dinonaktifkan), token lama dicabut oleh `revokeRefreshTokens`.
+| Peran | Siapa | Cara ditentukan |
+| ----- | ----- | --------------- |
+| `admin` | 1 master admin | Email Google terverifikasi `ysril852@gmail.com` (dibandingkan huruf kecil, `email_verified == true`) |
+| `student` | Semua akun Google lain | Otomatis setelah onboarding |
 
-## Cloud Functions (`functions/src/accounts.ts`)
-| Fungsi | Pemanggil | Fungsi |
-| ------ | --------- | ------ |
-| `createStudentInvites` | Guru pengampu, admin | Buat 1-50 kode aktivasi (berlaku 14 hari) untuk satu kelas |
-| `activateStudent` | Siapa saja (tanpa login) | Tukar kode jadi akun siswa, menautkan ke kelas |
-| `createAccount` | Admin (guru/admin), guru atau admin (wali) | Buat akun, kembalikan tautan atur sandi |
-| `setAccountActive` | Guru pengampu (siswa), admin | Aktif/nonaktifkan akun |
-| `resetStudentPassword` | Guru pengampu, admin | Ganti sandi siswa |
+Penentuan admin ada di dua tempat yang harus sama: `ADMIN_EMAIL` di `src/school/constants.ts` (tampilan) dan `isAdmin()` di `firestore.rules` (penegakan). Keamanan ada di rules, bukan di UI.
 
-Semua aksi tulis dicatat di `auditLogs`.
+## Alur login
 
-## Alur
-1. **Bootstrap**: jalankan `functions/scripts/bootstrapAdmin.mjs` sekali (lihat komentar di file) untuk sekolah pertama dan admin pertama.
-2. Admin: login di tab *Admin*, buat kelas, buat akun guru, tugaskan guru ke kelas.
-3. Guru: login di tab *Guru*, pilih kelas, buat kode aktivasi (satu baris per siswa), bagikan kode.
-4. Siswa: buka `/activate`, isi kode, username, nama panggilan, sandi. Langsung masuk.
-5. Wali: guru menekan *Akun wali* pada siswa, mengirim tautan atur sandi ke wali.
+```
+/login --Google--> sudah login?
+  admin terverifikasi       -> /admin (profil admin minimal dibuat otomatis)
+  tidak ada users/{uid}     -> /onboarding
+  isActive == false         -> /inactive (layar akun dinonaktifkan + Keluar)
+  onboardingCompleted != true -> /onboarding
+  selain itu                -> /student
+```
+Logika ini satu fungsi murni: `resolveHome()` di `src/auth/permissions.ts` (ada tesnya). `/activate` dialihkan ke `/login`. Popup yang diblokir browser otomatis beralih ke redirect.
+
+## Data
+
+**`users/{uid}` (privat: pemilik dan admin)**
+`uid, email, role, school, schoolType ("smpn3kaliwungu" | "other"), classId, fullName, isUnlistedName, publicUsername, isActive, onboardingCompleted, createdAt, updatedAt`
+
+**`publicProfiles/{uid}` (dibaca semua pengguna login, untuk multiplayer dan leaderboard)**
+`uid, publicUsername, avatarConfig, updatedAt`. Tidak boleh berisi email, nama asli, sekolah, kelas.
+
+**`schoolRosters/smpn3kaliwungu` (baca: pengguna login; tulis: admin)**
+`schoolName, academicYear, classes {"7A".."7F": string[]}, updatedAt`
+
+## Onboarding (`/onboarding`)
+Wajib sebelum masuk. SMPN 3 Kaliwungu: pilih kelas 7A-7F, lalu nama dari roster; centang "Nama saya tidak ada di daftar" (atau roster kosong) membuka input manual dan menandai `isUnlistedName: true`. Sekolah lain: sekolah, kelas, nama diketik. Simpan memakai satu `writeBatch` ke `users` dan `publicProfiles`. `publicUsername` dibuat otomatis, contoh `Aljabar-7K4M2` (`src/auth/publicUsername.ts`).
+
+## Hak akses (firestore.rules)
+- Siswa membuat `users/{uid}` dan `publicProfiles/{uid}` miliknya satu kali dengan bentuk yang dikunci (role harus `student`, field tidak boleh lebih atau kurang, email harus sama dengan email Google, `publicUsername` harus sama di dua dokumen).
+- Setelah itu siswa tidak bisa mengubah `users/{uid}`. Di `publicProfiles` hanya `avatarConfig` dan `updatedAt`.
+- Siswa tidak bisa membaca `users` siswa lain; bisa membaca `publicProfiles` siswa lain.
+- Admin: membaca semua `users`, mengubah identitas dan status, menulis roster.
+- Selain itu ditolak.
+
+## Dashboard admin (`/admin`)
+Ringkasan 6 kelas (`x / 32`, penyebut dari roster bila ada) dan Sekolah Lain; penanda nama manual dan duplikat (sekolah + kelas + nama sama pada akun aktif); impor roster `.txt`/`.json` dari perangkat admin dengan pratinjau; monitoring siswa dengan filter, pencarian, edit identitas, acak ulang `publicUsername`, aktif/nonaktif. Data dibaca sekali per muat (tanpa listener) untuk menghemat kuota Spark.
 
 ## Pengujian
-- `npm run test`: validasi kredensial dan pemetaan peran (jalan tanpa Firebase).
-- `npm run test:rules`: tes Security Rules dengan Firestore Emulator (butuh Java dan unduhan emulator). Cakupan: siswa tidak membaca siswa lain, siswa tidak bisa menaikkan XP atau mengubah peran, guru hanya melihat kelasnya, admin terisolasi per sekolah, wali hanya melihat anaknya, klien tidak bisa menulis kode aktivasi.
-- Fungsi Cloud belum punya tes otomatis; uji lewat emulator (`npm run emulators`) sebelum produksi.
+- `npm run test`: parser roster, generator username, identitas admin, `resolveHome`, validasi onboarding, analitik duplikat.
+- `npm run test:rules`: Security Rules dengan Firestore Emulator (butuh Java dan unduhan emulator; tidak bisa dijalankan di lingkungan pembuatan repo ini).
 
-## Batasan yang diketahui
-- Cloud Functions butuh paket **Blaze** di Firebase.
-- Aktivasi tanpa login memakai kode 8 karakter; aktifkan **App Check** dan batasi laju sebelum dipakai luas.
-- Tautan atur sandi (`resetLink`) memakai domain bawaan Firebase; sesuaikan template email di Console.
-- Admin hanya dipercaya saat menugaskan `teacherIds`; Rules tidak memeriksa bahwa UID itu benar-benar guru.
-- Tidak ada UI super admin; super admin dipakai lewat skrip.
+## Batasan
+- `publicUsername` praktis unik, bukan dijamin unik (tanpa server). Admin dapat mengacak ulang.
+- Kuota Spark: hindari listener berat pada koleksi `users`. Kehadiran multiplayer memakai RTDB (lihat ARCHITECTURE).
+- Cloud Functions diparkir (`functions/README.md`).

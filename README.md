@@ -16,9 +16,9 @@ cp .env.example .env.local   # isi nilai Firebase, lihat docs/FIREBASE_SETUP.md
 npm run dev                  # buka alamat yang tampil; dari HP: pakai alamat Network
 ```
 
-Halaman: `/login`, `/activate` (aktivasi siswa), `/student`, `/teacher`, `/admin`, `/guardian`, `/hub` (Central Hub 3D, perlu login), `/status` (tes Firebase).
+Halaman: `/login` (Google), `/onboarding`, `/student`, `/admin` (khusus master admin), `/inactive`, `/hub` (Central Hub 3D, perlu login), `/status` (tes Firebase).
 
-Akun pertama dibuat lewat skrip bootstrap. Alur lengkap dan peran: [docs/AUTH.md](docs/AUTH.md).
+Alur peran dan data: [docs/AUTH.md](docs/AUTH.md). Firebase Spark gratis, tanpa Cloud Functions.
 
 ## Perintah
 
@@ -41,10 +41,10 @@ src/config       Env (satu-satunya pembaca import.meta.env)
 src/firebase     Init, auth, nama koleksi, tes koneksi
 src/game         Engine Three.js: engine, world, avatar, camera, controls, npc, quests, inventory, effects
 src/learning     Materi, bank soal, penilaian
-src/marketplace  Creator Shop (Phase 5)
+src/school       Konstanta sekolah, parser roster, analitik
 src/payments     Klien pembayaran QRIS (Phase 6)
-src/pages        student, teacher, admin, guardian
-functions/       Cloud Functions: payments, orders, inventory, validation (Phase 6)
+src/pages        student, admin
+functions/       Cloud Functions (DIPARKIR sampai fase pembayaran, tidak dipakai frontend)
 prototype/       Prototipe satu file HTML sebagai acuan gameplay
 docs/            ARCHITECTURE, FIREBASE_SETUP, CODING_STANDARDS, STATUS
 ```
@@ -55,12 +55,12 @@ docs/            ARCHITECTURE, FIREBASE_SETUP, CODING_STANDARDS, STATUS
 npm run build
 npx firebase-tools login
 cp .firebaserc.example .firebaserc   # isi project ID
-npm --prefix functions install
-npx firebase-tools deploy --only hosting,firestore:rules,functions
+npx firebase-tools deploy --only hosting,firestore:rules
 ```
 
 ## Dokumen
 
+- [Master spec dan roadmap 15 fase](docs/MASTER_SPEC.md)
 - [Arsitektur](docs/ARCHITECTURE.md)
 - [Autentikasi dan peran](docs/AUTH.md)
 - [Setup Firebase](docs/FIREBASE_SETUP.md)

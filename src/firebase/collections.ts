@@ -2,6 +2,8 @@
 export const COLLECTIONS = {
   schools: "schools",
   users: "users",
+  publicProfiles: "publicProfiles",
+  schoolRosters: "schoolRosters",
   classes: "classes",
   worlds: "worlds",
   kingdoms: "kingdoms",
@@ -18,5 +20,4 @@ export const COLLECTIONS = {
   guardianApprovals: "guardianApprovals",
   notifications: "notifications",
   auditLogs: "auditLogs",
-  studentInvites: "studentInvites",
 } as const;

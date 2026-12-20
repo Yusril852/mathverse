@@ -3,70 +3,74 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- helper ----------
-    function signedIn() { return request.auth != null; }
-    function role() { return request.auth.token.get("role", ""); }
-    function schoolOf() { return request.auth.token.get("schoolId", ""); }
-    function isSuper() { return signedIn() && role() == "superAdmin"; }
-    function isSchoolAdmin(sid) { return signedIn() && role() == "schoolAdmin" && schoolOf() == sid; }
-    function classData(cid) { return get(/databases/$(database)/documents/classes/$(cid)).data; }
-    function teachesClass(cid) {
-      return signedIn() && role() == "teacher" && request.auth.uid in classData(cid).teacherIds;
-    }
-    function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
 
-    // ---------- sekolah: dibuat lewat Admin SDK ----------
-    match /schools/{sid} {
-      allow read: if signedIn() && (isSuper() || schoolOf() == sid);
-      allow write: if false;
+    // Master admin tunggal: email Google terverifikasi. Samakan dengan ADMIN_EMAIL di src/school/constants.ts.
+    function isAdmin() {
+      return isSignedIn()
+        && ('email' in request.auth.token)
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'ysril852@gmail.com'
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true;
     }
 
-    // ---------- profil pengguna ----------
+    // ---------- identitas privat ----------
     match /users/{uid} {
-      allow read: if signedIn() && (
-        request.auth.uid == uid
-        || isSuper()
-        || isSchoolAdmin(resource.data.schoolId)
-        || (resource.data.get("classId", "") != "" && teachesClass(resource.data.classId))
-        || request.auth.uid in resource.data.get("guardianUids", [])
-      );
-      // Pengguna hanya boleh mengubah nama panggilan sendiri. Role, kelas, XP: server saja.
-      allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["nickname", "updatedAt"])
-        && request.resource.data.nickname is string
-        && request.resource.data.nickname.size() >= 2
-        && request.resource.data.nickname.size() <= 12;
-      allow create, delete: if false;
-    }
+      allow read: if isOwner(uid) || isAdmin();
 
-    // ---------- kelas ----------
-    match /classes/{cid} {
-      allow read: if signedIn() && (
-        isSuper()
-        || isSchoolAdmin(resource.data.schoolId)
-        || request.auth.uid in resource.data.teacherIds
-        || (role() == "student" && myProfile().get("classId", "") == cid)
+      // Bentuk dokumen diperiksa lebih dulu agar field yang hilang tidak memicu evaluation error.
+      allow create: if isAdmin() || (
+        isOwner(uid)
+        && ('email' in request.auth.token)
+        && request.resource.data.keys().hasOnly(['uid','email','role','school','schoolType','classId','fullName','isUnlistedName','publicUsername','isActive','onboardingCompleted','createdAt','updatedAt'])
+        && request.resource.data.keys().hasAll(['uid','email','role','school','schoolType','classId','fullName','isUnlistedName','publicUsername','isActive','onboardingCompleted','createdAt','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'student'
+        && request.resource.data.isActive == true
+        && request.resource.data.onboardingCompleted == true
+        && request.resource.data.schoolType in ['smpn3kaliwungu','other']
+        && request.resource.data.school is string && request.resource.data.school.size() >= 2
+        && request.resource.data.classId is string && request.resource.data.classId.size() >= 1
+        && request.resource.data.fullName is string && request.resource.data.fullName.size() >= 2
+        && request.resource.data.isUnlistedName is bool
+        && request.resource.data.publicUsername is string && request.resource.data.publicUsername.size() >= 5
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
       );
-      allow create: if (isSuper() || isSchoolAdmin(request.resource.data.schoolId))
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
-        && request.resource.data.teacherIds is list;
-      allow update: if (isSuper() || isSchoolAdmin(resource.data.schoolId))
-        && request.resource.data.schoolId == resource.data.schoolId
-        && request.resource.data.teacherIds is list;
+
+      // Setelah onboarding, siswa tidak bisa mengubah apa pun. Koreksi hanya lewat admin.
+      allow update: if isAdmin();
       allow delete: if false;
     }
 
-    // ---------- kode aktivasi: dibuat dan dipakai lewat Cloud Functions ----------
-    match /studentInvites/{code} {
-      allow read: if signedIn() && (
-        isSuper() || isSchoolAdmin(resource.data.schoolId) || teachesClass(resource.data.classId)
+    // ---------- identitas publik (aman dibaca sesama pemain) ----------
+    match /publicProfiles/{uid} {
+      allow read: if isSignedIn();
+
+      allow create: if isAdmin() || (
+        isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid','publicUsername','avatarConfig','updatedAt'])
+        && request.resource.data.keys().hasAll(['uid','publicUsername','avatarConfig','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.publicUsername is string
+        && request.resource.data.publicUsername.size() >= 5
+        && getAfter(/databases/$(database)/documents/users/$(uid)).data.publicUsername == request.resource.data.publicUsername
       );
-      allow write: if false;
+
+      allow update: if isAdmin() || (
+        isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarConfig','updatedAt'])
+      );
+      allow delete: if false;
     }
 
-    match /auditLogs/{id} {
-      allow read: if signedIn() && (isSuper() || isSchoolAdmin(resource.data.schoolId));
-      allow write: if false;
+    // ---------- roster sekolah: diimpor admin dari file di perangkatnya ----------
+    match /schoolRosters/{schoolId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
     }
 
     // Default: tolak semua. Koleksi lain dibuka bertahap di fase berikutnya.

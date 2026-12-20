@@ -1,20 +1,22 @@
 # Status fase
 
-## Phase 1 (Fondasi): selesai
-Project React + Vite + TypeScript, Three.js, Firebase (kode), env, standar coding, dokumentasi. Koneksi ke proyek Firebase nyata diuji pemilik lewat `/status`.
+## Fase 1 (Fondasi): selesai
+Koneksi ke Firebase nyata diuji pemilik lewat `/status`.
 
-## Phase 2 (Autentikasi dan manajemen pengguna)
+## Fase 2 (Autentikasi dan pengguna), revisi Google Sign-In: selesai di kode, menunggu uji di Firebase
 
-| Pekerjaan | Status | Catatan |
-| --------- | ------ | ------- |
-| Login siswa, guru, admin, wali | Selesai (kode) | `/login` dengan 4 tab; tab dicocokkan dengan claim peran |
-| Aktivasi akun siswa | Selesai (kode) | `/activate` + `activateStudent` |
-| Akun orang tua/wali | Selesai (kode) | `createAccount` dari halaman guru/admin |
-| Role-based access | Selesai (kode) | Custom claims, `RequireRole`, `firestore.rules` |
-| Manajemen profil | Selesai | Siswa ubah nama panggilan; aturan melarang field lain |
-| Manajemen kelas | Selesai (kode) | Admin: buat kelas, tugaskan guru |
-| Guru hanya kelasnya | Selesai (kode) | `teacherIds` di Rules dan di Functions |
-| Terverifikasi di Firebase nyata | Menunggu pemilik | Deploy rules dan functions, jalankan bootstrap, uji alur |
-| Tes Security Rules dijalankan | Menunggu pemilik | File tes ada; emulator tidak bisa diunduh di lingkungan pembuatan |
+| Pekerjaan | Status |
+| --------- | ------ |
+| Login Google (popup + fallback redirect) | Kode selesai |
+| 2 peran, admin terkunci pada email terverifikasi | Kode dan rules selesai |
+| Onboarding wajib + `publicUsername` + `publicProfiles` | Kode selesai |
+| Dashboard admin: ringkasan, impor roster, monitoring, aksi | Kode selesai |
+| `firestore.rules` baru | Ditulis; belum dijalankan di emulator |
+| Cloud Functions dilepas dari frontend | Selesai; folder `functions/` diparkir |
+| Dokumentasi | Selaras |
 
-Terverifikasi di lingkungan pembuatan: typecheck, lint, 10 tes unit, build frontend, dan kompilasi Cloud Functions.
+Terverifikasi saat pembuatan: `typecheck`, `lint`, 33 tes unit, `build`. **Belum terverifikasi**: `npm run test:rules` (emulator tidak bisa diunduh di lingkungan pembuatan), login Google sungguhan, alur di HP.
+
+Exit gate Fase 2 menurut [MASTER_SPEC](MASTER_SPEC.md): login di HP/desktop tanpa Blaze, onboarding wajib, `publicUsername` tampil, admin memantau 6 kelas, dan **100% uji `firestore.rules` lulus tanpa `evaluation error`**. Butir terakhir dan uji di HP masih menunggu pemilik (lihat di atas).
+
+Berikutnya: **Fase 3 (UI/UX & Main Interface)**, hanya setelah Fase 2 disetujui.

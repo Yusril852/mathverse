@@ -5,6 +5,8 @@ import type { UserProfile } from "@/types";
 export interface AuthState {
   user: User | null;
   profile: UserProfile | null;
+  /** Email Google terverifikasi = master admin. */
+  isAdmin: boolean;
   loading: boolean;
   notice: string | null;
 }
@@ -12,6 +14,7 @@ export interface AuthState {
 export const AuthContext = createContext<AuthState>({
   user: null,
   profile: null,
+  isAdmin: false,
   loading: true,
   notice: null,
 });

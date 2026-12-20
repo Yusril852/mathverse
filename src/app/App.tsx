@@ -1,14 +1,13 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { RequireRole } from "@/components/RequireRole";
-import { ActivatePage } from "@/pages/ActivatePage";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { RequireHome } from "@/components/RequireHome";
+import { InactivePage } from "@/pages/InactivePage";
 import { LandingPage } from "@/pages/LandingPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { OnboardingPage } from "@/pages/OnboardingPage";
 import { SystemStatusPage } from "@/pages/SystemStatusPage";
 import { AdminPage } from "@/pages/admin/AdminPage";
-import { GuardianPage } from "@/pages/guardian/GuardianPage";
 import { HubPage } from "@/pages/student/HubPage";
 import { StudentHome } from "@/pages/student/StudentHome";
-import { TeacherPage } from "@/pages/teacher/TeacherPage";
 import { AuthProvider } from "./AuthProvider";
 
 export function App() {
@@ -18,48 +17,42 @@ export function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/activate" element={<ActivatePage />} />
+          <Route path="/activate" element={<Navigate to="/login" replace />} />
           <Route path="/status" element={<SystemStatusPage />} />
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route
+            path="/inactive"
+            element={
+              <RequireHome allow={["/inactive"]}>
+                <InactivePage />
+              </RequireHome>
+            }
+          />
           <Route
             path="/student"
             element={
-              <RequireRole roles={["student"]}>
+              <RequireHome allow={["/student"]}>
                 <StudentHome />
-              </RequireRole>
+              </RequireHome>
             }
           />
           <Route
             path="/hub"
             element={
-              <RequireRole roles={["student", "teacher", "schoolAdmin", "superAdmin"]}>
+              <RequireHome allow={["/student", "/admin"]}>
                 <HubPage />
-              </RequireRole>
-            }
-          />
-          <Route
-            path="/teacher"
-            element={
-              <RequireRole roles={["teacher"]}>
-                <TeacherPage />
-              </RequireRole>
+              </RequireHome>
             }
           />
           <Route
             path="/admin"
             element={
-              <RequireRole roles={["schoolAdmin", "superAdmin"]}>
+              <RequireHome allow={["/admin"]}>
                 <AdminPage />
-              </RequireRole>
+              </RequireHome>
             }
           />
-          <Route
-            path="/guardian"
-            element={
-              <RequireRole roles={["guardian"]}>
-                <GuardianPage />
-              </RequireRole>
-            }
-          />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

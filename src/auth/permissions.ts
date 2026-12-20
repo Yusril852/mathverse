@@ -1,23 +1,19 @@
-import type { Role } from "@/types";
+import type { Role, UserProfile } from "@/types";
 
-export type LoginGroup = "student" | "teacher" | "admin" | "guardian";
+export const isRole = (v: unknown): v is Role => v === "admin" || v === "student";
 
-export const GROUP_ROLES: Record<LoginGroup, readonly Role[]> = {
-  student: ["student"],
-  teacher: ["teacher"],
-  admin: ["schoolAdmin", "superAdmin"],
-  guardian: ["guardian"],
-};
+export type Home = "/admin" | "/onboarding" | "/inactive" | "/student";
 
-const HOME: Record<Role, string> = {
-  student: "/student",
-  teacher: "/teacher",
-  schoolAdmin: "/admin",
-  superAdmin: "/admin",
-  guardian: "/guardian",
-};
+interface HomeInput {
+  isAdmin: boolean;
+  profile: Pick<UserProfile, "isActive" | "onboardingCompleted"> | null;
+}
 
-export const roleHome = (role: Role): string => HOME[role];
-export const isRole = (v: unknown): v is Role => typeof v === "string" && Object.hasOwn(HOME, v);
-export const hasRole = (role: Role | undefined, allowed: readonly Role[]): boolean =>
-  role !== undefined && allowed.includes(role);
+/** Satu-satunya tempat yang menentukan ke mana pengguna yang sudah login diarahkan. */
+export function resolveHome({ isAdmin, profile }: HomeInput): Home {
+  if (isAdmin) return "/admin";
+  if (!profile) return "/onboarding";
+  if (profile.isActive === false) return "/inactive";
+  if (profile.onboardingCompleted !== true) return "/onboarding";
+  return "/student";
+}

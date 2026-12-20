@@ -1,0 +1,18 @@
+# Changelog
+
+Format: tanggal, fase, perubahan. Terbaru di atas.
+
+## Fase 2 (revisi): Google Sign-In dan fondasi multiplayer
+- Ganti sistem lama (email/sandi, 5 peran, kode aktivasi, Cloud Functions) dengan Google Sign-In di Firebase Spark.
+- RBAC 2 peran: `admin` (`ysril852@gmail.com` terverifikasi) dan `student`.
+- Onboarding wajib (`/onboarding`), `publicUsername` acak, pemisahan `users` (privat) dan `publicProfiles` (publik).
+- Dashboard `/admin`: ringkasan 6 kelas, impor roster `.txt`/`.json`, monitoring, edit identitas, acak username, aktif/nonaktif.
+- `firestore.rules` ditulis ulang; tes rules disiapkan (`npm run test:rules`), belum dijalankan di emulator.
+- `/activate` dialihkan ke `/login`; Cloud Functions diparkir hingga Fase 14.
+- Menambahkan `docs/MASTER_SPEC.md` sebagai acuan tunggal.
+
+## Fase 2 (versi awal, digantikan)
+- Login email/sandi, kode aktivasi siswa, manajemen kelas, 5 peran, Cloud Functions.
+
+## Fase 1: Fondasi
+- React + Vite + TypeScript strict, Three.js (engine, preset grafis, avatar dan hub dasar), Firebase, struktur modular, ESLint/Prettier/EditorConfig, dokumentasi awal.
