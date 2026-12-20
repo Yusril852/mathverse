@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>MATHVERSE VII</title>
+<meta name="claude:search" content="Game metaverse 3D voxel untuk belajar matematika SMP kelas VII. Siswa masuk dengan nama panggilan, menjelajahi Central Hub dengan joystick, berbicara dengan NPC Math Guardian, dan menyelesaikan satu quest bentuk aljabar. Mirip dunia voxel gaya Sandbox, navy dan cyan dengan aksen emas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a1230;--panel:#111c47;--cy:#22d3ee;--pu:#8b5cf6;--em:#10b981;--go:#fbbf24;--tx:#e8eeff;--mu:#9fb0e0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;touch-action:pan-y}
+#login{background:radial-gradient(circle at 50% 20%,#1b2f78,var(--bg) 70%);z-index:30}
+.card{background:var(--panel);border:2px solid var(--cy);border-radius:14px;padding:20px;width:min(440px,100%);box-shadow:0 0 0 4px #0a123099}
+h1{margin:0 0 4px;font-size:30px;letter-spacing:1px;color:var(--go)}
+h3{margin:0 0 10px;color:var(--cy)}
+p{line-height:1.45;margin:8px 0}
+.sub{color:var(--mu);margin:0 0 14px}
+input[type=text]{width:100%;padding:12px;font-size:17px;border-radius:8px;border:2px solid #34498f;background:#0a1230;color:var(--tx)}
+.btn{display:block;width:100%;margin-top:10px;padding:13px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:var(--em);color:#04281c;cursor:pointer}
+.btn.alt{background:#27397a;color:var(--tx)}
+.btn.opt{background:#1a2a64;color:var(--tx);text-align:left;border:2px solid #34498f}
+.btn.ok{background:var(--em);color:#04281c;border-color:var(--em)}
+.btn.no{background:#b4233c;color:#fff;border-color:#b4233c}
+.sw{display:flex;gap:10px;margin:12px 0}
+.sw i{flex:1;height:44px;border-radius:8px;border:3px solid transparent;cursor:pointer}
+.sw i.on{border-color:#fff}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#top{position:absolute;left:10px;top:10px;right:10px;display:flex;justify-content:space-between;gap:10px}
+#stat{background:#0a1230cc;border:2px solid var(--cy);border-radius:10px;padding:7px 11px;min-width:150px;font-size:14px}
+#bar{height:7px;background:#27397a;border-radius:4px;margin-top:5px;overflow:hidden}
+#bar b{display:block;height:100%;width:0;background:var(--go)}
+#qs{font-size:12px;color:var(--mu);margin-top:4px}
+#menuB{pointer-events:auto;background:#0a1230cc;color:var(--tx);border:2px solid var(--pu);border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;height:40px}
+#hint{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#0a1230ee;border:2px solid var(--go);border-radius:10px;padding:8px 12px;font-size:13px;pointer-events:auto;display:none;max-width:88%;text-align:center}
+@media (orientation:portrait){#hint.on{display:block}}
+#joy{position:absolute;left:22px;bottom:26px;width:130px;height:130px;border-radius:50%;background:#0a123099;border:3px solid var(--cy);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:var(--cy);opacity:.85}
+#acts{position:absolute;right:22px;bottom:26px;display:flex;flex-direction:column;gap:14px;align-items:flex-end}
+.ab{pointer-events:auto;touch-action:none;border-radius:50%;border:3px solid #fff;font-weight:700;color:#04162a}
+#jumpB{width:84px;height:84px;background:var(--go);font-size:15px}
+#actB{width:70px;height:70px;background:#5b6aa8;font-size:13px;opacity:.5}
+#actB.on{background:var(--em);opacity:1}
+#prompt{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#0a1230ee;border:2px solid var(--em);border-radius:10px;padding:7px 12px;font-size:14px;display:none;max-width:44%;text-align:center}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:var(--go);color:#2a1d00;padding:10px 18px;border-radius:12px;font-weight:700;z-index:50;display:none;text-align:center}
+#modal{background:#050a1fcc;z-index:40;display:none}
+#lite{z-index:5;background:radial-gradient(circle at 50% 30%,#1b2f78,var(--bg) 75%);display:none}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+select,input[type=range]{flex:1}
+select{padding:8px;background:#0a1230;color:var(--tx);border:2px solid #34498f;border-radius:8px}
+.q{font-size:18px;font-weight:700}
+.sm{font-size:13px;color:var(--mu)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="login" class="scr">
+  <div class="card">
+    <h1>MATHVERSE VII</h1>
+    <p class="sub">Explore, Solve, Build! Matematika SMP kelas VII.</p>
+    <label for="nm">Nama panggilan</label>
+    <input id="nm" type="text" maxlength="12" placeholder="Contoh: Rajawali" autocomplete="off">
+    <p class="sm">Pakai nama panggilan, bukan nama lengkap.</p>
+    <div class="sw" id="sw"></div>
+    <button class="btn" id="go">Masuk ke Central Hub</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="top">
+    <div id="stat"><div id="who"></div><div id="bar"><b></b></div><div id="qs"></div></div>
+    <button id="menuB">Menu</button>
+  </div>
+  <div id="hint"><span>Putar HP ke landscape agar lebih nyaman.</span> <u id="hx" style="margin-left:8px">Tutup</u></div>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="prompt"></div>
+  <div id="acts"><button class="ab" id="actB">Aksi</button><button class="ab" id="jumpB">Lompat</button></div>
+</div>
+
+<div id="lite" class="scr"><div class="card">
+  <h3>Mode ringan</h3>
+  <p>Perangkat ini tidak mendukung 3D (WebGL). Materi tetap bisa diakses lewat tombol di bawah.</p>
+  <button class="btn" id="liteQ">Bicara dengan Math Guardian</button>
+  <button class="btn alt" id="liteM">Menu</button>
+</div></div>
+
+<div id="modal" class="scr"><div class="card" id="mc"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* ---------- Penyimpanan lokal (adapter: ganti dengan Firebase Auth + Firestore di proyek asli) ---------- */
+const Store={
+  k:"mathverse7",
+  get(){try{return JSON.parse(localStorage.getItem(this.k))}catch(e){return null}},
+  set(v){try{localStorage.setItem(this.k,JSON.stringify(v))}catch(e){}},
+  clear(){try{localStorage.removeItem(this.k)}catch(e){}}
+};
+const COLORS=["#22d3ee","#8b5cf6","#10b981","#f43f5e"];
+let S=Store.get()||null, pickColor=COLORS[0];
+
+/* ---------- Bank soal MVP: Bentuk Aljabar (jawaban benar selalu indeks 0, lalu diacak) ---------- */
+const QB=[
+ {q:"Pada bentuk aljabar 4x + 9, koefisien dari x adalah …",o:["4","9","x","13"],e:"Koefisien adalah angka yang menempel pada variabel, yaitu 4."},
+ {q:"Konstanta pada bentuk 2a − 5b + 8 adalah …",o:["8","2","−5","a"],e:"Konstanta adalah suku tanpa variabel, yaitu 8."},
+ {q:"Bentuk sederhana dari 3x + 5x − 2 adalah …",o:["8x − 2","6x","8x² − 2","15x − 2"],e:"3x dan 5x sejenis: 3x + 5x = 8x. Suku −2 tetap."},
+ {q:"Harga 1 pensil p rupiah. Rani membeli 3 pensil dan 1 penghapus seharga Rp2.000. Model total harganya adalah …",o:["3p + 2.000","4p + 2.000","3p − 2.000","p + 6.000"],e:"3 pensil = 3p, ditambah penghapus Rp2.000: 3p + 2.000."},
+ {q:"Banyak suku pada bentuk 5x² − 3x + 7 adalah …",o:["3","2","5","1"],e:"Suku dipisah tanda + atau −: 5x², −3x, dan 7."}
+];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- UI helper ---------- */
+function show(h){$("mc").innerHTML=h;$("modal").style.display="flex";paused=true}
+function closeM(){$("modal").style.display="none";paused=false}
+const btn=(t,f,c)=>`<button class="btn ${c||""}" onclick="${f}">${t}</button>`;
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2400)}
+function lvl(){return Math.floor(S.xp/50)+1}
+function hud(){
+  $("who").innerHTML=`<b>${S.name}</b> &nbsp; Level ${lvl()} &nbsp; ${S.xp} XP`;
+  $("bar").firstChild.style.width=((S.xp%50)/50*100)+"%";
+  $("qs").textContent=S.q.done?"Quest: Mesin Aljabar selesai":"Quest: Perbaiki Mesin Aljabar";
+}
+function addXP(n){const a=lvl();S.xp+=n;Store.set(S);hud();if(lvl()>a)setTimeout(()=>toast("Naik ke Level "+lvl()+"!"),300)}
+
+/* ---------- Login ---------- */
+COLORS.forEach((c,i)=>{const d=document.createElement("i");d.style.background=c;if(!i)d.className="on";d.onclick=()=>{pickColor=c;[...$("sw").children].forEach(x=>x.className="");d.className="on"};$("sw").appendChild(d)});
+$("go").onclick=()=>{
+  const n=$("nm").value.trim();
+  if(!n){$("nm").focus();toast("Isi nama panggilan dulu.");return}
+  S={name:n.slice(0,12),color:pickColor,xp:0,q:{done:false,correct:0,tries:0},gfx:"medium",sens:1};
+  Store.set(S);enter();
+};
+function enter(){
+  $("login").style.display="none";$("hud").style.display="block";
+  hud();
+  if(!S.sens)S.sens=1;
+  if(initGL()){buildWorld();loop()}else{$("lite").style.display="flex";$("gl").style.display="none"}
+  if(innerHeight>innerWidth)$("hint").className="on";
+}
+$("hx").onclick=()=>$("hint").className="";
+
+/* ---------- Menu ---------- */
+function menu(){
+  show(`<h3>Menu</h3>
+  <div class="row">Grafis <select id="gfx" onchange="setGfx(this.value)"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+  <div class="row">Kamera <input id="sn" type="range" min="0.5" max="2" step="0.1" value="${S.sens}" oninput="S.sens=+this.value;Store.set(S)"></div>
+  <p class="sm">Progres tersimpan di perangkat ini. Sinkronisasi akun akan memakai Firebase di versi proyek lengkap.</p>
+  ${btn("Kembali bermain","closeM()")}
+  ${btn("Ganti pemain","logout()","alt")}`);
+  $("gfx").value=S.gfx;
+}
+function logout(){closeM();Store.clear();location.reload()}
+function setGfx(v){S.gfx=v;Store.set(S);applyGfx()}
+$("menuB").onclick=menu;$("liteM").onclick=menu;$("liteQ").onclick=npcTalk;
+
+/* ---------- Quest ---------- */
+let qs=[],qi=0,ok=0;
+function npcTalk(){
+  if(S.q.done)return show(`<h3>Math Guardian</h3><p>Mesin Aljabar menyala lagi berkat kamu, ${S.name}. Kerajaan lain segera dibuka.</p>${btn("Tutup","closeM()")}`);
+  show(`<h3>Math Guardian</h3><p>Mesin Aljabar di pabrik rusak. Jawab 4 pertanyaan untuk memperbaikinya. Benar minimal 3 untuk lulus.</p>${btn("Mulai quest","startQ()")}${btn("Nanti","closeM()","alt")}`);
+}
+function startQ(){qs=shuf(QB).slice(0,4).map(x=>{const c=x.o[0];return{q:x.q,e:x.e,c,o:shuf(x.o)}});qi=0;ok=0;ask()}
+function ask(){
+  const x=qs[qi];
+  show(`<p class="sm">Soal ${qi+1} dari ${qs.length}</p><p class="q">${x.q}</p>`+x.o.map((o,i)=>btn(o,`pick(${i})`,"opt")).join(""));
+}
+function pick(i){
+  const x=qs[qi],good=x.o[i]===x.c;if(good)ok++;
+  const bs=[...document.querySelectorAll("#mc .opt")];
+  bs.forEach((b,j)=>{b.onclick=null;if(x.o[j]===x.c)b.classList.add("ok");else if(j===i)b.classList.add("no")});
+  $("mc").insertAdjacentHTML("beforeend",`<p><b>${good?"Benar!":"Belum tepat."}</b> ${x.e}</p>`+btn(qi<qs.length-1?"Lanjut":"Lihat hasil","next()"));
+}
+function next(){qi++;qi<qs.length?ask():finish()}
+function finish(){
+  S.q.tries++;
+  if(ok>=3){
+    const g=ok*10+30;S.q.done=true;S.q.correct=ok;Store.set(S);addXP(g);
+    show(`<h3>Mesin Aljabar menyala!</h3><p>Skor ${ok} dari ${qs.length}. Kamu dapat <b>${g} XP</b>.</p>${btn("Tutup","closeM()")}`);
+  }else{
+    Store.set(S);
+    show(`<h3>Hampir!</h3><p>Skor ${ok} dari ${qs.length}. Perlu minimal 3 benar. Soal akan diacak ulang.</p>${btn("Coba lagi","startQ()")}${btn("Tutup","closeM()","alt")}`);
+  }
+}
+
+/* ---------- 3D ---------- */
+let R,scene,cam,player,ava,paused=false,yaw=0,pitch=.5,vy=0,onG=true,clock,near=null;
+const P={x:0,z:6},inter=[],cols=[],keys={},joy={x:0,z:0};
+const mats={};
+const mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+function B(w,h,d,c,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);(p||scene).add(m);return m}
+function label(t,col){
+  const c=document.createElement("canvas");c.width=256;c.height=64;const g=c.getContext("2d");
+  g.fillStyle="rgba(10,18,48,.85)";g.fillRect(0,0,256,64);g.strokeStyle=col||"#22d3ee";g.lineWidth=4;g.strokeRect(2,2,252,60);
+  g.fillStyle="#fff";g.font="bold 26px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t,128,34);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(4,1,1);return s;
+}
+function avatar(col){
+  const g=new THREE.Group();
+  B(.9,.9,.9,"#f1c27d",0,2.1,0,g);B(.96,.3,.96,"#3b2a1a",0,2.65,0,g);
+  B(1,1.1,.6,col,0,1.1,0,g);
+  const aL=B(.35,1,.35,"#f1c27d",-.7,1.1,0,g),aR=B(.35,1,.35,"#f1c27d",.7,1.1,0,g);
+  const lL=B(.4,.9,.4,"#243b8a",-.25,.0,0,g),lR=B(.4,.9,.4,"#243b8a",.25,.0,0,g);
+  [aL,aR,lL,lR].forEach(m=>m.geometry.translate(0,-.35,0));
+  aL.position.y=1.5;aR.position.y=1.5;lL.position.y=.55;lR.position.y=.55;
+  g.userData={aL,aR,lL,lR};return g;
+}
+function initGL(){
+  try{R=new THREE.WebGLRenderer({canvas:$("gl"),antialias:false})}catch(e){return false}
+  if(!R||!R.getContext())return false;
+  scene=new THREE.Scene();scene.background=new THREE.Color("#7ec8f5");
+  cam=new THREE.PerspectiveCamera(60,1,.1,200);
+  scene.add(new THREE.HemisphereLight("#ffffff","#4a6a3a",.85));
+  const d=new THREE.DirectionalLight("#fff3d0",.7);d.position.set(10,20,8);scene.add(d);
+  clock=new THREE.Clock();
+  addEventListener("resize",resize);applyGfx();resize();
+  return true;
+}
+function applyGfx(){
+  if(!R)return;
+  const r={low:.6,medium:1,high:Math.min(devicePixelRatio||1,2)}[S.gfx]||1;
+  R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false);
+  scene.fog=new THREE.Fog("#7ec8f5",S.gfx==="low"?18:30,S.gfx==="low"?50:90);
+}
+function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();applyGfx()}
+function addInter(x,z,txt,fn,r){inter.push({x,z,txt,fn});cols.push({x,z,r:r||1.4})}
+function buildWorld(){
+  B(70,1,70,"#5fbf5f",0,-.5,0);
+  B(16,.12,16,"#2a4aa0",0,.02,0);B(10,.14,10,"#22d3ee",0,.04,0);
+  player=new THREE.Group();ava=avatar(S.color);player.add(ava);scene.add(player);
+  /* Math Guardian (NPC) */
+  const n=avatar("#fbbf24");n.position.set(4,0,-4);n.rotation.y=-.6;scene.add(n);
+  B(1.2,.5,1.2,"#6d28d9",0,3.2,0,n);
+  const nl=label("Math Guardian","#fbbf24");nl.position.set(4,4.6,-4);scene.add(nl);
+  const ex=label(S.q.done?"Selesai":"!","#fbbf24");ex.scale.set(S.q.done?3:1,.8,1);ex.position.set(4,5.7,-4);scene.add(ex);scene.userData.ex=ex;
+  addInter(4,-4,"Bicara: Math Guardian",npcTalk,1);
+  /* Quest Board */
+  B(.3,2.4,.3,"#7a4a1e",-5,1.2,-4);B(3,1.8,.3,"#a9743a",-5,2.6,-4);
+  const bl=label("Quest Board");bl.position.set(-5,4.4,-4);scene.add(bl);
+  addInter(-5,-4,"Lihat Quest Board",()=>show(`<h3>Quest Board</h3><p><b>Perbaiki Mesin Aljabar</b><br>Kerajaan: Aljabar. Materi: unsur bentuk aljabar.<br>Status: ${S.q.done?"Selesai":"Belum selesai"}</p><p class="sm">Bicara dengan Math Guardian untuk memulai.</p>${btn("Tutup","closeM()")}`),1.6);
+  /* Portal kerajaan */
+  [["Algebra Kingdom",0,-20,"#10b981"],["Geometry Kingdom",-17,10,"#8b5cf6"],["Statistics Kingdom",17,10,"#fbbf24"]].forEach(([t,x,z,c])=>{
+    const g=new THREE.Group();g.position.set(x,0,z);g.lookAt(0,0,0);scene.add(g);
+    B(.8,6,.8,"#3a4570",-2.4,3,0,g);B(.8,6,.8,"#3a4570",2.4,3,0,g);B(5.6,.8,.8,"#3a4570",0,6.2,0,g);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(4,5.8),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.55,side:THREE.DoubleSide}));f.position.set(0,3,0);g.add(f);
+    const l=label(t,c);l.position.set(x,8.2,z);scene.add(l);
+    addInter(x,z,t,()=>show(`<h3>${t}</h3><p>Kerajaan ini dibuka di fase pengembangan berikutnya.</p>${btn("Tutup","closeM()")}`),2.6);
+  });
+  /* Pohon voxel */
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<40;i++){
+    const a=rnd()*6.283,r=15+rnd()*17,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(inter.some(o=>Math.hypot(o.x-x,o.z-z)<6))continue;
+    B(.7,2.2,.7,"#7a4a1e",x,1.1,z);B(2.6,2.2,2.6,"#2e9e4a",x,3.3,z);B(1.6,1.2,1.6,"#3fbf5e",x,4.8,z);
+    cols.push({x,z,r:.9});
+  }
+}
+/* ---------- Kontrol ---------- */
+const joyEl=$("joy"),knob=$("knob");let jid=null;
+function jmove(e){
+  const b=joyEl.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy),R0=50;
+  if(m>R0){dx*=R0/m;dy*=R0/m}
+  knob.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/R0;joy.z=-dy/R0;
+}
+joyEl.addEventListener("pointerdown",e=>{jid=e.pointerId;joyEl.setPointerCapture(jid);jmove(e)});
+joyEl.addEventListener("pointermove",e=>{if(e.pointerId===jid)jmove(e)});
+const jend=e=>{if(e.pointerId===jid){jid=null;joy.x=joy.z=0;knob.style.transform=""}};
+joyEl.addEventListener("pointerup",jend);joyEl.addEventListener("pointercancel",jend);
+$("jumpB").addEventListener("pointerdown",jump);
+$("actB").addEventListener("pointerdown",act);
+function jump(){if(onG&&!paused){vy=9;onG=false}}
+function act(){if(near&&!paused)near.fn()}
+addEventListener("keydown",e=>{keys[e.code]=1;if(e.code==="Space")jump();if(e.code==="KeyE")act()});
+addEventListener("keyup",e=>keys[e.code]=0);
+let cid=null,lx=0,ly=0;
+$("gl").addEventListener("pointerdown",e=>{if(cid===null){cid=e.pointerId;lx=e.clientX;ly=e.clientY;$("gl").setPointerCapture(cid)}});
+$("gl").addEventListener("pointermove",e=>{
+  if(e.pointerId!==cid)return;
+  yaw-=(e.clientX-lx)*.006*S.sens;pitch=Math.max(.15,Math.min(1.2,pitch+(e.clientY-ly)*.004*S.sens));lx=e.clientX;ly=e.clientY;
+});
+const cend=e=>{if(e.pointerId===cid)cid=null};
+$("gl").addEventListener("pointerup",cend);$("gl").addEventListener("pointercancel",cend);
+/* ---------- Loop ---------- */
+let tt=0;
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),.05);tt+=dt;
+  let ix=joy.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  let iz=joy.z+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+  const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m}
+  let sp=0;
+  if(!paused){
+    const mx=-Math.sin(yaw)*iz+Math.cos(yaw)*ix,mz=-Math.cos(yaw)*iz-Math.sin(yaw)*ix;
+    sp=Math.min(m,1);
+    P.x+=mx*7*dt;P.z+=mz*7*dt;
+    if(sp>.05)player.rotation.y=Math.atan2(mx,mz);
+    vy-=24*dt;player.position.y=Math.max(0,player.position.y+vy*dt);
+    if(player.position.y<=0){player.position.y=0;vy=0;onG=true}
+    for(const c of cols){
+      const dx=P.x-c.x,dz=P.z-c.z,d=Math.hypot(dx,dz),min=c.r+.5;
+      if(d<min&&d>0&&player.position.y<4){P.x=c.x+dx/d*min;P.z=c.z+dz/d*min}
+    }
+    const rr=Math.hypot(P.x,P.z);if(rr>32){P.x*=32/rr;P.z*=32/rr}
+    player.position.x=P.x;player.position.z=P.z;
+  }
+  const u=ava.userData,sw=Math.sin(tt*10)*sp*.9;
+  u.lL.rotation.x=sw;u.lR.rotation.x=-sw;u.aL.rotation.x=-sw;u.aR.rotation.x=sw;
+  /* objek terdekat */
+  near=null;let best=3.6;
+  for(const o of inter){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<best){best=d;near=o}}
+  const p=$("prompt"),a=$("actB");
+  if(near&&!paused){p.style.display="block";p.textContent=near.txt;a.classList.add("on")}else{p.style.display="none";a.classList.remove("on")}
+  if(scene.userData.ex&&!S.q.done)scene.userData.ex.position.y=5.7+Math.sin(tt*3)*.25;
+  const dist=9;
+  cam.position.set(P.x+Math.sin(yaw)*Math.cos(pitch)*dist,player.position.y+1.8+Math.sin(pitch)*dist,P.z+Math.cos(yaw)*Math.cos(pitch)*dist);
+  cam.lookAt(P.x,player.position.y+1.6,P.z);
+  R.render(scene,cam);
+}
+if(S&&S.name)enter();
+</script>
+</body>
+</html>

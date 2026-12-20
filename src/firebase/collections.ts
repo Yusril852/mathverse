@@ -1,0 +1,21 @@
+/** Nama koleksi Firestore. Jangan menulis string koleksi langsung di tempat lain. */
+export const COLLECTIONS = {
+  schools: "schools",
+  users: "users",
+  classes: "classes",
+  worlds: "worlds",
+  kingdoms: "kingdoms",
+  subtopics: "subtopics",
+  quests: "quests",
+  questionBank: "questionBank",
+  playerProgress: "playerProgress",
+  submissions: "submissions",
+  achievements: "achievements",
+  inventory: "inventory",
+  shopItems: "shopItems",
+  orders: "orders",
+  paymentTransactions: "paymentTransactions",
+  guardianApprovals: "guardianApprovals",
+  notifications: "notifications",
+  auditLogs: "auditLogs",
+} as const;

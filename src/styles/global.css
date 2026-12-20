@@ -1,0 +1,87 @@
+:root {
+  --navy: #0a1230;
+  --panel: #111c47;
+  --cyan: #22d3ee;
+  --purple: #8b5cf6;
+  --emerald: #10b981;
+  --gold: #fbbf24;
+  --text: #e8eeff;
+  --muted: #9fb0e0;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--navy);
+  color: var(--text);
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+h1 {
+  color: var(--gold);
+  margin: 0 0 8px;
+}
+.page {
+  padding: 20px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.page.center {
+  text-align: center;
+  padding-top: 12vh;
+}
+.muted {
+  color: var(--muted);
+}
+.stack {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+.btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--emerald);
+  color: #04281c;
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn.alt {
+  background: #27397a;
+  color: var(--text);
+}
+.btn:disabled {
+  opacity: 0.6;
+}
+.fill {
+  position: fixed;
+  inset: 0;
+}
+.game-canvas {
+  position: absolute;
+  inset: 0;
+}
+.overlay {
+  position: absolute;
+  left: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+  width: auto;
+  padding: 8px 14px;
+}
+.notice {
+  padding: 20px;
+}
