@@ -70,9 +70,9 @@ Di-deploy ke `https://mathverse-vii.web.app` (13 berkas, release complete). Lapt
 
 | Pekerjaan | Status |
 | --------- | ------ |
-| Langkah 1: joystick, swipe kamera + sensitivitas, Lompat, Aksi, Lari, multi-touch | Selesai di kode; **belum diuji di HP** |
-| Langkah 2: HUD mobile, petunjuk landscape, loading screen | Belum |
+| Langkah 1: joystick, swipe kamera + sensitivitas, Lompat, Aksi, Lari, multi-touch | Selesai; **lulus uji di Redmi Note 10 Pro** (FPS putar 60 pada low/medium/high) |
+| Langkah 2: HUD mobile, petunjuk landscape, loading screen | Selesai di kode; belum diuji di HP |
 | Langkah 3: preset ke `src/config/`, pilihan grafis, optimasi | Belum |
 | Langkah 4: fallback 2D | Belum |
 
-Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentuh emulasi Chromium. FPS saat memutar kamera di HP belum diukur.
+Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentuh emulasi Chromium. Angka tes dan emulasi di atas berlaku juga setelah Langkah 2.

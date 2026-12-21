@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 5 Langkah 2: layar muat dan HUD HP (2026-12-21)
+- Layar muat, pesan gagal muat, petunjuk landscape yang bisa ditutup, safe-area dan tata letak HUD.
+
 ## Fase 5 Langkah 1: kontrol sentuh (2026-12-21)
 - `game/controls/touch.ts` dan `TouchControls`: joystick analog, swipe kamera dengan sensitivitas, Lompat, Aksi, Lari, pelacakan `pointerId` terpisah.
 - Area Hub menolak gulir, zoom, dan seleksi teks. Kontrol desktop tidak berubah. Tes menjadi 119.

@@ -45,7 +45,7 @@ Catat halaman atau perangkat yang bermasalah sebagai bahan perbaikan sebelum Fas
 Desktop: `WASD`/panah gerak, `Shift` lari, `Spasi` lompat, `E` interaksi (muncul saat dekat objek), `V` animasi kemenangan (uji), seret mouse untuk memutar kamera.
 Layar sentuh (Fase 5 Langkah 1): joystick analog di kiri, swipe di kanan untuk kamera, tombol Lompat, Aksi (muncul dekat objek), Lari (ketuk untuk nyala/mati), dan "Kamera 1×" (ketuk untuk ganti sensitivitas).
 
-Uji sentuh di HP (belum dijalankan), potret dan lanskap:
+Uji sentuh di HP (Langkah 1 lulus di Redmi Note 10 Pro, FPS 60 pada ketiga preset; butir 5 tidak dilaporkan), potret dan lanskap:
 1. Geser joystick sedikit (jalan pelan) dan penuh (cepat); lepas, avatar berhenti.
 2. Joystick + swipe + Lompat bersamaan.
 3. Geser ke bawah dari atas layar: tidak boleh refresh, gulir, atau zoom; tahan lama tidak memilih teks.

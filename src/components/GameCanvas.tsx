@@ -24,22 +24,40 @@ export function GameCanvas() {
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [stats, setStats] = useState<GameStats | null>(null);
   const [touchInput] = useState(() => new TouchInput());
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [hideHint, setHideHint] = useState(false);
   const uid = profile?.uid;
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !supported) return;
-    const game = createGame(el, {
-      quality: QUALITY,
-      avatar: avatarRef.current,
-      touch: touch ? touchInput : undefined,
-      onPrompt: setPrompt,
-      onMessage: (text) => setToast({ id: Date.now(), text }),
-      onStats: DEBUG ? setStats : undefined,
+    let game: Game | null = null;
+    let raf = 0;
+    setStatus("loading");
+    const start = () => {
+      try {
+        game = createGame(el, {
+          quality: QUALITY,
+          avatar: avatarRef.current,
+          touch: touch ? touchInput : undefined,
+          onPrompt: setPrompt,
+          onMessage: (text) => setToast({ id: Date.now(), text }),
+          onStats: DEBUG ? setStats : undefined,
+        });
+        gameRef.current = game;
+        raf = requestAnimationFrame(() => setStatus("ready"));
+      } catch (e) {
+        console.error(e);
+        setStatus("error");
+      }
+    };
+    // Dua frame: layar muat sempat tergambar sebelum pembuatan dunia memblokir thread utama.
+    raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(start);
     });
-    gameRef.current = game;
     return () => {
-      game.dispose();
+      cancelAnimationFrame(raf);
+      game?.dispose();
       gameRef.current = null;
     };
   }, [supported, touch, touchInput]);
@@ -72,7 +90,31 @@ export function GameCanvas() {
   return (
     <>
       <div ref={ref} className="game-canvas" />
-      {touch && <TouchControls input={touchInput} canInteract={prompt !== null} />}
+      {status === "loading" && (
+        <div className="hub-state" role="status">
+          <div className="hub-spinner" aria-hidden="true" />
+          <p>Memuat dunia…</p>
+        </div>
+      )}
+      {status === "error" && (
+        <div className="hub-state" role="alert">
+          <p>Dunia 3D gagal dimuat.</p>
+          <button type="button" className="btn" onClick={() => window.location.reload()}>
+            Muat ulang
+          </button>
+        </div>
+      )}
+      {touch && status === "ready" && (
+        <TouchControls input={touchInput} canInteract={prompt !== null} />
+      )}
+      {touch && status === "ready" && !hideHint && (
+        <div className="rotate-hint">
+          <span>Putar HP ke posisi mendatar agar pandangan lebih luas.</span>
+          <button type="button" onClick={() => setHideHint(true)}>
+            Tutup
+          </button>
+        </div>
+      )}
       <div className={touch ? "hud touch" : "hud"} aria-live="polite">
         {toast && <p className="hud-toast">{toast.text}</p>}
         {prompt && <p className="hud-prompt">{touch ? prompt : `Tekan E · ${prompt}`}</p>}
