@@ -1,0 +1,40 @@
+# UI/UX dan antarmuka utama (Fase 3)
+
+## Peta halaman
+| Rute | Siapa | Isi |
+| ---- | ----- | --- |
+| `/` | Semua | Landing: tagline, tiga kerajaan (label "Segera hadir", bukan tombol), cara mulai, tombol Masuk/Lanjutkan |
+| `/login` | Belum login | Masuk dengan Google |
+| `/onboarding` | Siswa baru | Sekolah, kelas, nama; hasil: `publicUsername` |
+| `/student` | Siswa | Dasbor: avatar, Central Hub, identitas privat |
+| `/hub` | Siswa, admin | Central Hub 3D (dasar) |
+| `/admin` | Admin | Tab Ringkasan, Roster, Siswa |
+| `/inactive` | Akun nonaktif | Pemberitahuan + Keluar |
+| `/status` | Semua (menu hanya admin) | Tes env dan koneksi Firebase |
+
+Daftar rute ada di `src/app/routes.ts`. Hanya 2 peran; tidak ada halaman Teacher/Guardian.
+
+## Navigasi dan feature flag
+- `src/app/featureFlags.ts`: fitur yang belum dibangun bernilai `false` (quest, prestasi, papan peringkat, Creator Shop). Item menunya tersembunyi, sehingga tidak ada tombol mati.
+- `src/app/navigation.ts`: `visibleNav(role)` menyaring menu menurut peran dan flag. Tes memastikan setiap item yang tampil menuju rute yang ada dan menu siswa/admin tidak tercampur.
+- **Aturan mengaktifkan fitur**: ubah flag ke `true` hanya bersama rute, halaman, dan tes yang sudah ada.
+- `AppShell` dipakai halaman setelah login: merek, navigasi geser horizontal di HP, nama akun, Keluar, dan tombol Pasang (hanya muncul bila browser menawarkan instalasi).
+
+## PWA (kerangka)
+- `public/manifest.webmanifest`, ikon 192/512, maskable 512, apple-touch-icon, favicon; ditautkan di `index.html`.
+- **Belum ada service worker**: caching dan offline dasar dijadwalkan Fase 15. Ketersediaan tombol "Pasang" bergantung pada browser.
+- Ikon dibuat dari `public/icons/icon.svg` (kubus voxel navy, cyan, ungu, emerald, aksen emas).
+
+## Responsif (target 360px ke atas)
+Halaman memakai lebar fluid, grid `auto-fill`, navigasi yang bisa digeser, tombol minimal 40px, teks panjang dipatah (`word-break`). Area aman notch lewat `env(safe-area-inset-*)`.
+
+## Daftar uji manual di HP (wajib, belum dijalankan di lingkungan pembuatan)
+Uji di Android Chrome lebar 360px, potret dan lanskap:
+1. `/` terbaca penuh, tombol Masuk terjangkau ibu jari, tidak ada geser horizontal.
+2. Login Google, lalu onboarding: dropdown mudah dipilih, pesan galat terbaca.
+3. `/student`: avatar, kartu Hub, identitas tampil; tombol Central Hub membuka dunia 3D; Kembali berfungsi.
+4. `/admin`: tiga tab muat di layar; filter siswa bisa digeser; tombol aksi tidak terpotong; email panjang tidak melebar.
+5. Menu navigasi bisa digeser; item aktif bergaris emas.
+6. Menu Chrome > Pasang aplikasi / Tambahkan ke layar utama: ikon dan nama benar, aplikasi terbuka tanpa bilah alamat.
+7. Ulangi di desktop (lebar >1000px).
+Catat halaman atau perangkat yang bermasalah sebagai bahan perbaikan sebelum Fase 4.

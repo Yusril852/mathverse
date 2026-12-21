@@ -24,3 +24,20 @@ Hasil uji pemilik (lokal): `npm run test:rules` 19/19 lulus; login Google, impor
 Keputusan pemilik: preset grafis tetap di `src/game/engine/quality.ts` sampai Fase 5; `publicUsername` tetap 5 karakter; Fase 3 mengikuti 2 peran (admin, student) dan tidak membuat shell Teacher/Guardian Dashboard.
 
 Berikutnya: **Fase 3 (UI/UX & Main Interface)**, hanya setelah Fase 2 disetujui.
+
+## Fase 3 (UI/UX & Main Interface): selesai di kode, menunggu uji tampilan di HP
+
+| Pekerjaan | Status |
+| --------- | ------ |
+| Landing page | Selesai |
+| Polesan Login, Onboarding, Inactive, Status | Selesai |
+| Admin: tab Ringkasan, Roster, Siswa | Selesai |
+| Student Dashboard dasar (avatar, Hub, identitas) | Selesai |
+| Navigasi berbasis feature flag + `AppShell` | Selesai |
+| Kerangka PWA (manifest, ikon, tombol Pasang) | Selesai; service worker menunggu Fase 15 |
+| Responsif 360px ke atas | Gaya diterapkan; **belum diuji di perangkat** |
+| Tanpa tombol mati/dekorasi | Audit statis bersih; tes tautan menuju rute yang ada |
+
+Terverifikasi saat pembuatan: `typecheck`, `lint`, 42 tes unit, `build`. Belum: uji tampilan di HP/desktop (lihat `docs/UI_UX.md`), `npm run test:rules` setelah perbaikan rules (konfirmasi pemilik).
+
+Berhenti di sini; Fase 4 menunggu persetujuan.

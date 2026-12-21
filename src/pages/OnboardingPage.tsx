@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "@/app/authContext";
+import { Brand } from "@/components/Brand";
 import { validateOnboarding, type OnboardingInput } from "@/auth/onboarding";
 import { resolveHome } from "@/auth/permissions";
 import { CLASS_IDS, SMPN3, classLabel, isClassId } from "@/school/constants";
@@ -37,7 +38,8 @@ export function OnboardingPage() {
 
   if (doneName) {
     return (
-      <main className="page center">
+      <main className="page narrow center">
+        <Brand size={40} />
         <h1>Selamat datang!</h1>
         <section className="card">
           <p className="muted">Nama samaranmu di dunia MathVerse:</p>
@@ -83,7 +85,8 @@ export function OnboardingPage() {
   };
 
   return (
-    <main className="page">
+    <main className="page narrow">
+      <Brand size={40} />
       <h1>Kenalan dulu</h1>
       <p className="muted">Isi sekali saja. Data ini hanya bisa dilihat olehmu dan admin.</p>
       <form className="card" onSubmit={(e) => void submit(e)}>
@@ -208,7 +211,11 @@ export function OnboardingPage() {
           </>
         )}
 
-        {err && <p className="err">{err}</p>}
+        {err && (
+          <p className="err" role="alert">
+            {err}
+          </p>
+        )}
         <button className="btn" disabled={busy || !schoolType}>
           {busy ? "Menyimpan..." : "Simpan & Mulai"}
         </button>

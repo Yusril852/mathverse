@@ -1,0 +1,22 @@
+{
+  "name": "MATHVERSE VII",
+  "short_name": "MathVerse",
+  "description": "Metaverse 3D pembelajaran Matematika SMP kelas VII. Explore, Solve, Build!",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1230",
+  "theme_color": "#0a1230",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

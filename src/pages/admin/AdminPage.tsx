@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AccountBar } from "@/components/AccountBar";
+import { AppShell } from "@/components/AppShell";
 import { ClassSummary } from "@/components/admin/ClassSummary";
 import { RosterImport } from "@/components/admin/RosterImport";
 import { StudentMonitor } from "@/components/admin/StudentMonitor";
@@ -10,7 +10,10 @@ import { getRoster } from "@/services/roster";
 import { listStudents } from "@/services/users";
 import type { RosterDoc, UserProfile } from "@/types";
 
+type Tab = "ringkasan" | "roster" | "siswa";
+
 export function AdminPage() {
+  const [tab, setTab] = useState<Tab>("ringkasan");
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [roster, setRoster] = useState<RosterDoc | null>(null);
   const [err, setErr] = useState("");
@@ -36,29 +39,54 @@ export function AdminPage() {
   const duplicates = useMemo(() => findDuplicateUids(students), [students]);
   const unlisted = students.filter((s) => s.isUnlistedName).length;
 
+  const checkCount = students.filter((x) => x.isUnlistedName || duplicates.has(x.uid)).length;
   return (
-    <>
-      <AccountBar />
-      <main className="page wide">
-        <h1>Master admin</h1>
-        <div className="row">
-          <button className="btn alt slim" onClick={() => void load()} disabled={loading}>
-            {loading ? "Memuat..." : "Muat ulang"}
+    <AppShell wide>
+      <h1>Dasbor Admin</h1>
+      <div className="row">
+        <button className="btn alt slim" onClick={() => void load()} disabled={loading}>
+          {loading ? "Memuat..." : "Muat ulang"}
+        </button>
+        <Link className="btn alt slim" to="/hub">
+          Coba gameplay (Hub)
+        </Link>
+      </div>
+      {err && (
+        <p className="err" role="alert">
+          {err}
+        </p>
+      )}
+      <div className="tabs" role="tablist">
+        {(
+          [
+            ["ringkasan", "Ringkasan"],
+            ["roster", "Roster"],
+            ["siswa", `Siswa (${students.length})${checkCount ? ` · ${checkCount} dicek` : ""}`],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            className={tab === id ? "on" : ""}
+            onClick={() => setTab(id)}
+          >
+            {label}
           </button>
-          <Link className="btn alt slim" to="/hub">
-            Coba gameplay (Hub)
-          </Link>
-        </div>
-        {err && <p className="err">{err}</p>}
+        ))}
+      </div>
+      {tab === "ringkasan" && (
         <ClassSummary
           students={students}
           roster={roster}
           unlisted={unlisted}
           duplicates={duplicates.size}
         />
-        <RosterImport saved={roster} onSaved={() => void load()} />
+      )}
+      {tab === "roster" && <RosterImport saved={roster} onSaved={() => void load()} />}
+      {tab === "siswa" && (
         <StudentMonitor students={students} duplicates={duplicates} onChanged={() => void load()} />
-      </main>
-    </>
+      )}
+    </AppShell>
   );
 }

@@ -1,23 +1,72 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/app/authContext";
-import { AccountBar } from "@/components/AccountBar";
+import { FEATURE_FLAGS } from "@/app/featureFlags";
+import { ROUTES } from "@/app/routes";
+import { AppShell } from "@/components/AppShell";
+import { AvatarPreview } from "@/components/AvatarPreview";
+import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { classLabel } from "@/school/constants";
+import { getPublicProfile } from "@/services/publicProfile";
+import type { AvatarConfig } from "@/types";
 
 export function StudentHome() {
   const { profile } = useAuth();
+  const [avatar, setAvatar] = useState<AvatarConfig>(DEFAULT_AVATAR_CONFIG);
+  const uid = profile?.uid;
+  useEffect(() => {
+    if (uid)
+      getPublicProfile(uid)
+        .then((p) => p && setAvatar(p.avatarConfig))
+        .catch(() => undefined);
+  }, [uid]);
+
   if (!profile) return null;
   return (
-    <>
-      <AccountBar />
-      <main className="page">
-        <h1>Halo, {profile.publicUsername}</h1>
-        <p className="muted">
-          {profile.school} · {classLabel(profile.classId)}
+    <AppShell>
+      <section className="welcome">
+        <AvatarPreview config={avatar} />
+        <div>
+          <h1>Halo, {profile.publicUsername}</h1>
+          <p className="muted">Ini nama samaranmu di dunia MathVerse.</p>
+        </div>
+      </section>
+
+      {FEATURE_FLAGS.hub && (
+        <section className="card">
+          <h3>Dunia MathVerse</h3>
+          <p className="muted">Jelajahi Central Hub, pusat dari tiga kerajaan matematika.</p>
+          <Link className="btn" to={ROUTES.hub}>
+            Masuk ke Central Hub
+          </Link>
+        </section>
+      )}
+
+      <section className="card">
+        <h3>Identitasmu</h3>
+        <dl className="facts">
+          <dt>Nama</dt>
+          <dd>{profile.fullName}</dd>
+          <dt>Sekolah</dt>
+          <dd>{profile.school}</dd>
+          <dt>Kelas</dt>
+          <dd>
+            {profile.schoolType === "smpn3kaliwungu"
+              ? classLabel(profile.classId)
+              : profile.classId}
+          </dd>
+          <dt>Nama samaran</dt>
+          <dd>{profile.publicUsername}</dd>
+        </dl>
+        <p className="muted small">
+          Hanya nama samaran yang terlihat pemain lain. Salah data? Minta guru atau admin
+          memperbaikinya.
         </p>
-        <Link className="btn" to="/hub">
-          Masuk ke Central Hub
-        </Link>
-      </main>
-    </>
+      </section>
+
+      <p className="muted small">
+        Quest, soal latihan, dan papan peringkat dibuka di pembaruan berikutnya.
+      </p>
+    </AppShell>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { isFirebaseConfigured, missingEnvKeys } from "@/config/env";
 import { checkFirebase, type HealthReport } from "@/firebase/health";
 import { useAuth } from "@/app/authContext";
+import { Brand } from "@/components/Brand";
 
 export function SystemStatusPage() {
   const { user, loading } = useAuth();
@@ -16,7 +17,8 @@ export function SystemStatusPage() {
   };
 
   return (
-    <main className="page">
+    <main className="page narrow">
+      <Brand size={32} />
       <h1>Status sistem</h1>
       <ul>
         <li>

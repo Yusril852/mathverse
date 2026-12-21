@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/app/authContext";
 import { resolveHome } from "@/auth/permissions";
+import { Brand } from "@/components/Brand";
 import { signInWithGoogle } from "@/firebase/auth";
 import { errorMessage, isSilentAuthError } from "@/services/errors";
 
@@ -25,14 +26,19 @@ export function LoginPage() {
   };
 
   return (
-    <main className="page center">
-      <h1>MATHVERSE VII</h1>
-      <p className="muted">Masuk dengan akun Google untuk mulai menjelajah.</p>
+    <main className="page narrow center">
+      <Brand size={40} />
+      <h1>Masuk</h1>
+      <p className="muted">Pakai akun Google untuk menjelajah dunia MathVerse.</p>
       <section className="card">
         <button className="btn" disabled={busy || loading} onClick={() => void login()}>
-          {busy ? "Membuka Google..." : "Masuk dengan Google"}
+          {busy ? "Membuka Google..." : loading ? "Memeriksa sesi..." : "Masuk dengan Google"}
         </button>
-        {(err || notice) && <p className="err">{err || notice}</p>}
+        {(err || notice) && (
+          <p className="err" role="alert">
+            {err || notice}
+          </p>
+        )}
         <p className="muted small">
           Jika gagal masuk dari browser WhatsApp, ketuk menu titik tiga lalu pilih Buka di Chrome.
         </p>

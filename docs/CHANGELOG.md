@@ -2,6 +2,14 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 3: UI/UX dan antarmuka utama
+- Landing page, `AppShell` (merek, navigasi, akun, Keluar), `Brand`, `AvatarPreview`.
+- Navigasi berbasis feature flag (`featureFlags.ts`, `navigation.ts`, `routes.ts`); fitur belum jadi disembunyikan.
+- Dasbor siswa dasar; dasbor admin dengan tab Ringkasan, Roster, Siswa.
+- Kerangka PWA: manifest, ikon, apple-touch-icon, tombol Pasang kondisional. Service worker ditunda ke Fase 15.
+- Tes: navigasi tanpa tautan mati, manifest dan ikon valid (total 42 tes).
+- `AccountBar` dihapus (diganti `AppShell`). Tidak ada shell Teacher/Guardian.
+
 ## Fase 2 (revisi): Google Sign-In dan fondasi multiplayer
 - Rapikan `firestore.rules`: `allow` dipisah per kondisi, helper `validStudentDoc`/`validPublicProfile`, akses field dan token via `get()` untuk menghilangkan `evaluation error` di stderr; tambah batas panjang teks.
 - Ganti sistem lama (email/sandi, 5 peran, kode aktivasi, Cloud Functions) dengan Google Sign-In di Firebase Spark.

@@ -9,19 +9,20 @@ import { AdminPage } from "@/pages/admin/AdminPage";
 import { HubPage } from "@/pages/student/HubPage";
 import { StudentHome } from "@/pages/student/StudentHome";
 import { AuthProvider } from "./AuthProvider";
+import { ROUTES } from "./routes";
 
 export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
+          <Route path={ROUTES.landing} element={<LandingPage />} />
+          <Route path={ROUTES.login} element={<LoginPage />} />
           <Route path="/activate" element={<Navigate to="/login" replace />} />
-          <Route path="/status" element={<SystemStatusPage />} />
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path={ROUTES.status} element={<SystemStatusPage />} />
+          <Route path={ROUTES.onboarding} element={<OnboardingPage />} />
           <Route
-            path="/inactive"
+            path={ROUTES.inactive}
             element={
               <RequireHome allow={["/inactive"]}>
                 <InactivePage />
@@ -29,7 +30,7 @@ export function App() {
             }
           />
           <Route
-            path="/student"
+            path={ROUTES.student}
             element={
               <RequireHome allow={["/student"]}>
                 <StudentHome />
@@ -37,7 +38,7 @@ export function App() {
             }
           />
           <Route
-            path="/hub"
+            path={ROUTES.hub}
             element={
               <RequireHome allow={["/student", "/admin"]}>
                 <HubPage />
@@ -45,7 +46,7 @@ export function App() {
             }
           />
           <Route
-            path="/admin"
+            path={ROUTES.admin}
             element={
               <RequireHome allow={["/admin"]}>
                 <AdminPage />
