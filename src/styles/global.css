@@ -477,3 +477,117 @@ h2 {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Fase 5 langkah 1: kontrol sentuh ---------- */
+.hub {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hub .overlay {
+  z-index: 6;
+}
+.touch-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+.touch-layer * {
+  touch-action: none;
+}
+.touch-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.touch-zone.stick {
+  left: 0;
+  width: 45%;
+}
+.touch-zone.look {
+  right: 0;
+  width: 55%;
+}
+.stick-base {
+  position: absolute;
+  left: calc(84px + env(safe-area-inset-left));
+  top: calc(100% - 96px - env(safe-area-inset-bottom));
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  background: #0a123066;
+  opacity: 0.65;
+  pointer-events: none;
+}
+.stick-base.active {
+  opacity: 1;
+}
+.stick-knob {
+  position: absolute;
+  left: 30px;
+  top: 30px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.touch-btn,
+.touch-sens {
+  position: absolute;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: #0a1230cc;
+  border: 2px solid var(--cyan);
+}
+.touch-btn {
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  font-size: 13px;
+  padding: 0;
+}
+.touch-btn:active {
+  background: #27397a;
+}
+.touch-jump {
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  width: 80px;
+  height: 80px;
+}
+.touch-sprint {
+  right: calc(110px + env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+}
+.touch-sprint[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
+}
+.touch-interact {
+  right: calc(26px + env(safe-area-inset-right));
+  bottom: calc(122px + env(safe-area-inset-bottom));
+  border-color: var(--emerald);
+}
+.touch-sens {
+  right: calc(10px + env(safe-area-inset-right));
+  top: calc(52px + env(safe-area-inset-top));
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.hud.touch .hud-toast {
+  top: calc(104px + env(safe-area-inset-top));
+  width: max-content;
+}
+.hud.touch .hud-prompt {
+  bottom: calc(210px + env(safe-area-inset-bottom));
+  width: max-content;
+}

@@ -62,3 +62,17 @@ Terverifikasi saat pembuatan: `typecheck`, `lint`, 109 tes unit (17 berkas), `bu
 Di luar lingkup (sesuai batas): joystick, swipe kamera, preset UI, mode 2D (Fase 5); Central Hub penuh, NPC, kehadiran RTDB aktif (Fase 6). HP belum punya kontrol sentuh.
 
 Menunggu: uji Fase 4 oleh pemilik, lalu persetujuan Fase 5.
+
+## Produksi Fase 4 (laporan pemilik)
+Di-deploy ke `https://mathverse-vii.web.app` (13 berkas, release complete). Laptop (akun admin): berfungsi baik. Redmi Note 10 Pro (Chrome Android): `/hub?debug=1&q=low` tampil normal, FPS diam stabil 60; `/login` dan `/admin` tidak terpotong; belum bisa bergerak (belum ada kontrol sentuh). Catatan "Menunggu" Fase 3 dan 4 di atas tentang deploy sudah usang.
+
+## Fase 5 (Mobile Control & Performance): Langkah 1 dari 4 selesai di kode
+
+| Pekerjaan | Status |
+| --------- | ------ |
+| Langkah 1: joystick, swipe kamera + sensitivitas, Lompat, Aksi, Lari, multi-touch | Selesai di kode; **belum diuji di HP** |
+| Langkah 2: HUD mobile, petunjuk landscape, loading screen | Belum |
+| Langkah 3: preset ke `src/config/`, pilihan grafis, optimasi | Belum |
+| Langkah 4: fallback 2D | Belum |
+
+Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentuh emulasi Chromium. FPS saat memutar kamera di HP belum diukur.

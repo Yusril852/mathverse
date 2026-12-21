@@ -28,7 +28,9 @@ Daftar rute ada di `src/app/routes.ts`. Hanya 2 peran; tidak ada halaman Teacher
 ## Responsif (target 360px ke atas)
 Halaman memakai lebar fluid, grid `auto-fill`, navigasi yang bisa digeser, tombol minimal 40px, teks panjang dipatah (`word-break`). Area aman notch lewat `env(safe-area-inset-*)`.
 
-## Daftar uji manual di HP (wajib, belum dijalankan di lingkungan pembuatan)
+## Daftar uji manual di HP (wajib)
+Hasil pemilik di Redmi Note 10 Pro (Chrome Android), produksi Fase 4: `/login` dan `/admin` tidak ada elemen terpotong; `/hub?debug=1&q=low` tampil normal, FPS diam 60. Butir lain di bawah belum dilaporkan.
+
 Uji di Android Chrome lebar 360px, potret dan lanskap:
 1. `/` terbaca penuh, tombol Masuk terjangkau ibu jari, tidak ada geser horizontal.
 2. Login Google, lalu onboarding: dropdown mudah dipilih, pesan galat terbaca.
@@ -41,7 +43,15 @@ Catat halaman atau perangkat yang bermasalah sebagai bahan perbaikan sebelum Fas
 
 ## Kontrol dan uji performa Hub (Fase 4)
 Desktop: `WASD`/panah gerak, `Shift` lari, `Spasi` lompat, `E` interaksi (muncul saat dekat objek), `V` animasi kemenangan (uji), seret mouse untuk memutar kamera.
-Layar sentuh: **belum ada kontrol** (joystick dan swipe kamera di Fase 5); HP hanya bisa melihat dunia dan mengukur FPS.
+Layar sentuh (Fase 5 Langkah 1): joystick analog di kiri, swipe di kanan untuk kamera, tombol Lompat, Aksi (muncul dekat objek), Lari (ketuk untuk nyala/mati), dan "Kamera 1×" (ketuk untuk ganti sensitivitas).
+
+Uji sentuh di HP (belum dijalankan), potret dan lanskap:
+1. Geser joystick sedikit (jalan pelan) dan penuh (cepat); lepas, avatar berhenti.
+2. Joystick + swipe + Lompat bersamaan.
+3. Geser ke bawah dari atas layar: tidak boleh refresh, gulir, atau zoom; tahan lama tidak memilih teks.
+4. Dekati kristal atau gerbang, tekan Aksi.
+5. Pindah aplikasi saat joystick ditahan, lalu kembali: avatar diam.
+6. Catat FPS saat memutar kamera (`q=low`, `medium`, `high`).
 
 Parameter URL untuk uji performa (tanpa menu tambahan):
 - `?debug=1`: tampilkan FPS, jumlah draw call, dan segitiga.

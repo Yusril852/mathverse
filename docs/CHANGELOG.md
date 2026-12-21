@@ -2,6 +2,10 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 5 Langkah 1: kontrol sentuh (2026-12-21)
+- `game/controls/touch.ts` dan `TouchControls`: joystick analog, swipe kamera dengan sensitivitas, Lompat, Aksi, Lari, pelacakan `pointerId` terpisah.
+- Area Hub menolak gulir, zoom, dan seleksi teks. Kontrol desktop tidak berubah. Tes menjadi 119.
+
 ## Fase 4: Core 3D Game Engine
 - Engine: fisika pemain (gerak, lari, lompat, gravitasi) dengan sub-langkah ≤1/60 s, tabrakan kotak/lingkaran bertinggi, pijakan di atas objek.
 - Kamera orang ketiga halus; kontrol keyboard; avatar voxel dengan 9 slot aksesori; 6 animasi dengan transisi mulus.

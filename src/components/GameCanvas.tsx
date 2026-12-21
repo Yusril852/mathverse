@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/app/authContext";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
+import { TouchControls } from "@/components/TouchControls";
+import { TouchInput } from "@/game/controls/touch";
 import { createGame, type Game, type GameStats } from "@/game/createGame";
 import { parseQuality } from "@/game/engine/quality";
 import { isWebGLAvailable } from "@/game/engine/support";
@@ -21,6 +23,7 @@ export function GameCanvas() {
   const [prompt, setPrompt] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [stats, setStats] = useState<GameStats | null>(null);
+  const [touchInput] = useState(() => new TouchInput());
   const uid = profile?.uid;
 
   useEffect(() => {
@@ -29,6 +32,7 @@ export function GameCanvas() {
     const game = createGame(el, {
       quality: QUALITY,
       avatar: avatarRef.current,
+      touch: touch ? touchInput : undefined,
       onPrompt: setPrompt,
       onMessage: (text) => setToast({ id: Date.now(), text }),
       onStats: DEBUG ? setStats : undefined,
@@ -38,7 +42,7 @@ export function GameCanvas() {
       game.dispose();
       gameRef.current = null;
     };
-  }, [supported]);
+  }, [supported, touch, touchInput]);
 
   useEffect(() => {
     if (!uid) return;
@@ -68,15 +72,11 @@ export function GameCanvas() {
   return (
     <>
       <div ref={ref} className="game-canvas" />
-      <div className="hud" aria-live="polite">
+      {touch && <TouchControls input={touchInput} canInteract={prompt !== null} />}
+      <div className={touch ? "hud touch" : "hud"} aria-live="polite">
         {toast && <p className="hud-toast">{toast.text}</p>}
         {prompt && <p className="hud-prompt">{touch ? prompt : `Tekan E · ${prompt}`}</p>}
-        {touch ? (
-          <p className="hud-help">
-            Kontrol sentuh (joystick) dibuka di pembaruan berikutnya. Saat ini kamu bisa melihat
-            dunianya.
-          </p>
-        ) : (
+        {!touch && (
           <p className="hud-help">
             WASD / panah: gerak · Shift: lari · Spasi: lompat · E: interaksi · V: animasi kemenangan
             · seret mouse: putar kamera

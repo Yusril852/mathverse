@@ -3,6 +3,7 @@ import { AnimationController } from "./avatar/animation";
 import { createAvatarRig, type AvatarAppearance } from "./avatar/createAvatar";
 import { ThirdPersonCamera } from "./camera/thirdPersonCamera";
 import { KeyboardInput } from "./controls/keyboard";
+import { combineMove, type TouchInput } from "./controls/touch";
 import { supportHeight } from "./engine/collision";
 import { createEngine } from "./engine/createEngine";
 import { clamp } from "./engine/mathUtils";
@@ -21,6 +22,8 @@ export interface GameStats {
 export interface GameOptions {
   quality: QualityLevel;
   avatar: AvatarAppearance;
+  /** Sumber input sentuh tambahan; keyboard tetap aktif. */
+  touch?: TouchInput;
   onPrompt: (text: string | null) => void;
   onMessage: (text: string) => void;
   /** Hanya dipanggil bila diberikan (mode debug). */
@@ -34,7 +37,7 @@ export interface Game {
   dispose: () => void;
 }
 
-/** Merakit engine, dunia, avatar, kontrol keyboard, kamera, dan animasi menjadi satu sesi permainan. */
+/** Merakit engine, dunia, avatar, kontrol keyboard dan sentuh, kamera, dan animasi menjadi satu sesi permainan. */
 export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const engine = createEngine(container, opts.quality);
   addLighting(engine.scene);
@@ -61,7 +64,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   cam.snapTo(player.x, player.y, player.z);
   const anim = new AnimationController();
 
-  // Putar kamera dengan menyeret mouse (sentuhan menyusul di Fase 5).
+  // Putar kamera dengan menyeret mouse (sentuhan ditangani TouchInput).
   const el = engine.canvas;
   let dragging = false;
   const onDown = (e: PointerEvent) => {
@@ -92,10 +95,16 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   };
 
   const off = engine.onFrame((dt) => {
-    const move = input.read();
+    const touch = opts.touch;
+    const move = touch ? combineMove(input.read(), touch.read()) : input.read();
+    // Kedua sumber selalu dikonsumsi agar tidak ada aksi tertunda.
+    const keyJump = input.consumeJump();
+    const touchJump = touch?.consumeJump() ?? false;
+    const look = touch?.consumeLook();
+    if (look) cam.rotate(look.x, look.y);
     updatePlayer(
       player,
-      { ...move, jump: input.consumeJump() },
+      { ...move, jump: keyJump || touchJump },
       cam.yaw,
       world.colliders,
       dt,
@@ -112,7 +121,9 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       nearId = id;
       opts.onPrompt(near ? near.prompt : null);
     }
-    if (input.consumeInteract() && near) act(near);
+    const keyAct = input.consumeInteract();
+    const touchAct = touch?.consumeInteract() ?? false;
+    if ((keyAct || touchAct) && near) act(near);
     if (input.consumeVictory()) anim.play("victory");
 
     anim.update(dt, { grounded: player.grounded, speed });

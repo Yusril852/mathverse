@@ -6,7 +6,7 @@ import { GameCanvas } from "@/components/GameCanvas";
 export function HubPage() {
   const { profile, isAdmin } = useAuth();
   return (
-    <div className="fill">
+    <div className="fill hub">
       <GameCanvas />
       <Link className="btn overlay" to={resolveHome({ isAdmin, profile })}>
         Kembali
