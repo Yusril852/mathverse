@@ -3,6 +3,7 @@
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
 ## Fase 2 (revisi): Google Sign-In dan fondasi multiplayer
+- Rapikan `firestore.rules`: `allow` dipisah per kondisi, helper `validStudentDoc`/`validPublicProfile`, akses field dan token via `get()` untuk menghilangkan `evaluation error` di stderr; tambah batas panjang teks.
 - Ganti sistem lama (email/sandi, 5 peran, kode aktivasi, Cloud Functions) dengan Google Sign-In di Firebase Spark.
 - RBAC 2 peran: `admin` (`ysril852@gmail.com` terverifikasi) dan `student`.
 - Onboarding wajib (`/onboarding`), `publicUsername` acak, pemisahan `users` (privat) dan `publicProfiles` (publik).

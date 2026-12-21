@@ -7,39 +7,63 @@ service cloud.firestore {
     function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
 
     // Master admin tunggal: email Google terverifikasi. Samakan dengan ADMIN_EMAIL di src/school/constants.ts.
+    // Semua pembacaan token memakai get() berdefault, jadi token tanpa email atau email_verified tidak memicu galat.
+    function tokenEmail() { return request.auth.token.get('email', ''); }
     function isAdmin() {
       return isSignedIn()
-        && ('email' in request.auth.token)
-        && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'ysril852@gmail.com'
-        && ('email_verified' in request.auth.token)
-        && request.auth.token.email_verified == true;
+        && tokenEmail() is string
+        && tokenEmail().lower() == 'ysril852@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function isText(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function studentFields() {
+      return ['uid','email','role','school','schoolType','classId','fullName','isUnlistedName','publicUsername','isActive','onboardingCompleted','createdAt','updatedAt'];
+    }
+
+    // Dokumen onboarding siswa yang sah. Field dibaca dengan get() agar field hilang tidak memicu galat.
+    function validStudentDoc(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(studentFields())
+        && d.keys().hasAll(studentFields())
+        && d.get('uid', '') == uid
+        && d.get('email', '') == tokenEmail()
+        && d.get('role', '') == 'student'
+        && d.get('isActive', false) == true
+        && d.get('onboardingCompleted', false) == true
+        && d.get('schoolType', '') in ['smpn3kaliwungu', 'other']
+        && isText(d.get('school', null), 2, 80)
+        && isText(d.get('classId', null), 1, 20)
+        && isText(d.get('fullName', null), 2, 80)
+        && d.get('isUnlistedName', null) is bool
+        && isText(d.get('publicUsername', null), 5, 30)
+        && d.get('createdAt', null) is timestamp
+        && d.get('updatedAt', null) is timestamp;
+    }
+
+    function publicFields() { return ['uid','publicUsername','avatarConfig','updatedAt']; }
+
+    function validPublicProfile(uid) {
+      let d = request.resource.data;
+      let userPath = /databases/$(database)/documents/users/$(uid);
+      return d.keys().hasOnly(publicFields())
+        && d.keys().hasAll(publicFields())
+        && d.get('uid', '') == uid
+        && isText(d.get('publicUsername', null), 5, 30)
+        && existsAfter(userPath)
+        && getAfter(userPath).data.get('publicUsername', '') == d.get('publicUsername', null);
     }
 
     // ---------- identitas privat ----------
     match /users/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
+      allow read: if isAdmin();
+      allow read: if isOwner(uid);
 
-      // Bentuk dokumen diperiksa lebih dulu agar field yang hilang tidak memicu evaluation error.
-      allow create: if isAdmin() || (
-        isOwner(uid)
-        && ('email' in request.auth.token)
-        && request.resource.data.keys().hasOnly(['uid','email','role','school','schoolType','classId','fullName','isUnlistedName','publicUsername','isActive','onboardingCompleted','createdAt','updatedAt'])
-        && request.resource.data.keys().hasAll(['uid','email','role','school','schoolType','classId','fullName','isUnlistedName','publicUsername','isActive','onboardingCompleted','createdAt','updatedAt'])
-        && request.resource.data.uid == uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.role == 'student'
-        && request.resource.data.isActive == true
-        && request.resource.data.onboardingCompleted == true
-        && request.resource.data.schoolType in ['smpn3kaliwungu','other']
-        && request.resource.data.school is string && request.resource.data.school.size() >= 2
-        && request.resource.data.classId is string && request.resource.data.classId.size() >= 1
-        && request.resource.data.fullName is string && request.resource.data.fullName.size() >= 2
-        && request.resource.data.isUnlistedName is bool
-        && request.resource.data.publicUsername is string && request.resource.data.publicUsername.size() >= 5
-        && request.resource.data.createdAt is timestamp
-        && request.resource.data.updatedAt is timestamp
-      );
+      allow create: if isAdmin();
+      allow create: if isOwner(uid) && validStudentDoc(uid);
 
       // Setelah onboarding, siswa tidak bisa mengubah apa pun. Koreksi hanya lewat admin.
       allow update: if isAdmin();
@@ -50,20 +74,12 @@ service cloud.firestore {
     match /publicProfiles/{uid} {
       allow read: if isSignedIn();
 
-      allow create: if isAdmin() || (
-        isOwner(uid)
-        && request.resource.data.keys().hasOnly(['uid','publicUsername','avatarConfig','updatedAt'])
-        && request.resource.data.keys().hasAll(['uid','publicUsername','avatarConfig','updatedAt'])
-        && request.resource.data.uid == uid
-        && request.resource.data.publicUsername is string
-        && request.resource.data.publicUsername.size() >= 5
-        && getAfter(/databases/$(database)/documents/users/$(uid)).data.publicUsername == request.resource.data.publicUsername
-      );
+      allow create: if isAdmin();
+      allow create: if isOwner(uid) && validPublicProfile(uid);
 
-      allow update: if isAdmin() || (
-        isOwner(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarConfig','updatedAt'])
-      );
+      allow update: if isAdmin();
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarConfig', 'updatedAt']);
       allow delete: if false;
     }
 
