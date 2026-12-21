@@ -23,6 +23,23 @@ Pages (React) -> Components -> game/ (Three.js, tanpa React)
 ## Rencana kanal real-time (multiplayer)
 Firestore dihitung per baca/tulis, sehingga posisi pemain yang sering berubah akan menghabiskan kuota Spark. Kehadiran dan posisi pemain direncanakan lewat **Firebase Realtime Database** (Fase 4/6), dengan Firestore hanya untuk data jarang berubah (profil, progres). Pemain lain dikenali lewat `publicProfiles` (username samaran dan avatar), tanpa data pribadi.
 
+## Modul game (Fase 4)
+```
+game/
+  engine/    createEngine (renderer, loop, dispose), collision, player (fisika), mathUtils, quality
+  camera/    cameraMath, thirdPersonCamera (kamera orang ketiga, peredam eksponensial)
+  controls/  keyboard (WASD/panah, Shift, Spasi, E, V)
+  avatar/    createAvatar (rig voxel + 9 slot aksesori), animation (idle/walk/run/jump/interact/victory)
+  world/     hubWorld (arena uji: collider + objek interaksi), lighting
+  interaction.ts   findInteractable
+  net/       presence (kontrak RTDB, throttling, interpolasi; BELUM tersambung)
+  createGame.ts    perakit sesi permainan (dipakai components/GameCanvas)
+```
+Aturan: `game/` tidak mengimpor React maupun Firebase. Fisika bersifat murni dan dites; langkah waktu dipecah ≤1/60 detik agar tabrakan akurat di FPS rendah. Tabrakan memakai lingkaran badan terhadap kotak/lingkaran bertinggi; objek lebih rendah dari kaki bisa dilangkahi atau dipijak.
+
+## Kontrak kehadiran multiplayer (disiapkan di Fase 4, dipasang di Fase 6)
+Jalur RTDB `presence/{worldId}/{uid}`: `{ x, y, z, rotY, anim, t }` dibulatkan 2 desimal, dikirim paling cepat tiap 100 ms dan hanya bila bergerak, berputar, atau ganti animasi. Pemain lain dirender dengan interpolasi, ditunda 120 ms. Nama tampil dan avatar diambil dari `publicProfiles/{uid}`; `users/{uid}` tidak pernah masuk jalur ini. `onDisconnect().remove()` membersihkan kehadiran. Aturan RTDB dan env `databaseURL` ditambahkan di Fase 6.
+
 ## Peta fase
 Sumber tunggal: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 13 (6 tahap, 15 fase). Kolom modul adalah perkiraan awal.
 

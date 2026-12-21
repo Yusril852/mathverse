@@ -40,4 +40,25 @@ Berikutnya: **Fase 3 (UI/UX & Main Interface)**, hanya setelah Fase 2 disetujui.
 
 Terverifikasi saat pembuatan: `typecheck`, `lint`, 42 tes unit, `build`. Belum: uji tampilan di HP/desktop (lihat `docs/UI_UX.md`), `npm run test:rules` setelah perbaikan rules (konfirmasi pemilik).
 
-Menunggu: deploy produksi dan uji tampilan HP Fase 3 oleh pemilik, lalu persetujuan Fase 4.
+Menunggu: deploy produksi dan uji tampilan HP Fase 3 oleh pemilik.
+
+## Fase 4 (Core 3D Game Engine): selesai di kode, menunggu uji di browser dan HP
+
+| Pekerjaan | Status |
+| --------- | ------ |
+| Three.js scene + pencahayaan ringan (tanpa shadow map), bayangan bulat murah | Selesai |
+| Kamera orang ketiga halus (peredam eksponensial, putar dengan seret mouse) | Selesai |
+| Avatar voxel dasar + 9 slot aksesori (head, body, armor, costume, weapon, effect, mount, shoeL, shoeR) | Selesai |
+| Gerak keyboard relatif kamera, jalan/lari, percepatan halus | Selesai |
+| Tabrakan (kotak, lingkaran, tinggi), langkah-bawah-FPS tanpa menembus dinding | Selesai, teruji unit |
+| Lompat, gravitasi, mendarat di atas kotak, melompati rintangan rendah | Selesai, teruji unit |
+| 6 animasi: idle, walk, run, jump, interact, victory (transisi mulus) | Selesai |
+| Interaksi objek dasar (tombol E, petunjuk, gerbang terkunci, kristal) | Selesai |
+| Fondasi RTDB: tipe, throttling, interpolasi (belum tersambung) | Selesai, teruji unit |
+| Parameter uji `?debug=1&q=...` untuk FPS di HP | Selesai |
+
+Terverifikasi saat pembuatan: `typecheck`, `lint`, 109 tes unit (17 berkas), `build`. **Belum terverifikasi**: tampilan dan rasa permainan di browser sungguhan, FPS di HP (lingkungan pembuatan tanpa browser/GPU), `test:rules` pasca-Fase 3.
+
+Di luar lingkup (sesuai batas): joystick, swipe kamera, preset UI, mode 2D (Fase 5); Central Hub penuh, NPC, kehadiran RTDB aktif (Fase 6). HP belum punya kontrol sentuh.
+
+Menunggu: uji Fase 4 oleh pemilik, lalu persetujuan Fase 5.

@@ -7,7 +7,7 @@
 | `/login` | Belum login | Masuk dengan Google |
 | `/onboarding` | Siswa baru | Sekolah, kelas, nama; hasil: `publicUsername` |
 | `/student` | Siswa | Dasbor: avatar, Central Hub, identitas privat |
-| `/hub` | Siswa, admin | Central Hub 3D (dasar) |
+| `/hub` | Siswa, admin | Arena 3D yang bisa dimainkan (kontrol keyboard; Hub penuh di Fase 6) |
 | `/admin` | Admin | Tab Ringkasan, Roster, Siswa |
 | `/inactive` | Akun nonaktif | Pemberitahuan + Keluar |
 | `/status` | Semua (menu hanya admin) | Tes env dan koneksi Firebase |
@@ -38,3 +38,17 @@ Uji di Android Chrome lebar 360px, potret dan lanskap:
 6. Menu Chrome > Pasang aplikasi / Tambahkan ke layar utama: ikon dan nama benar, aplikasi terbuka tanpa bilah alamat.
 7. Ulangi di desktop (lebar >1000px).
 Catat halaman atau perangkat yang bermasalah sebagai bahan perbaikan sebelum Fase 4.
+
+## Kontrol dan uji performa Hub (Fase 4)
+Desktop: `WASD`/panah gerak, `Shift` lari, `Spasi` lompat, `E` interaksi (muncul saat dekat objek), `V` animasi kemenangan (uji), seret mouse untuk memutar kamera.
+Layar sentuh: **belum ada kontrol** (joystick dan swipe kamera di Fase 5); HP hanya bisa melihat dunia dan mengukur FPS.
+
+Parameter URL untuk uji performa (tanpa menu tambahan):
+- `?debug=1`: tampilkan FPS, jumlah draw call, dan segitiga.
+- `?q=low|medium|high`: pilih preset grafis (default `medium`).
+Contoh: `https://mathverse-vii.web.app/hub?debug=1&q=low`.
+
+Uji performa di HP (bagian dari exit gate Fase 4):
+1. Buka alamat di atas di Android Chrome, login dulu bila diminta.
+2. Catat FPS diam dan saat memutar tampilan, untuk `q=low`, `medium`, `high`. Target spec: ≥30 FPS di HP kelas bawah, 45-60 FPS di kelas menengah ke atas.
+3. Laporkan tipe HP, preset, FPS, draw call, dan segitiga sebagai bahan Fase 5.

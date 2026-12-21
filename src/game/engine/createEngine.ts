@@ -1,8 +1,15 @@
 import * as THREE from "three";
 import { getQualityPreset, type QualityLevel } from "./quality";
 
+export interface RenderStats {
+  calls: number;
+  triangles: number;
+}
+
 export interface Engine {
   scene: THREE.Scene;
+  canvas: HTMLCanvasElement;
+  renderStats: () => RenderStats;
   camera: THREE.PerspectiveCamera;
   setQuality: (level: QualityLevel) => void;
   onFrame: (cb: (dt: number) => void) => () => void;
@@ -48,6 +55,11 @@ export function createEngine(container: HTMLElement, quality: QualityLevel = "me
 
   return {
     scene,
+    canvas: renderer.domElement,
+    renderStats: () => ({
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+    }),
     camera,
     setQuality,
     onFrame: (cb) => {

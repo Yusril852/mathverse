@@ -16,3 +16,8 @@ export function getQualityPreset(level: QualityLevel): QualityPreset {
       return { pixelRatio: Math.min(dpr, 2), fogFar: 140 };
   }
 }
+
+/** Pilihan grafis dari parameter URL (?q=low|medium|high) untuk uji performa di HP. Default medium. */
+export function parseQuality(v: string | null | undefined): QualityLevel {
+  return v === "low" || v === "medium" || v === "high" ? v : "medium";
+}

@@ -2,6 +2,13 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 4: Core 3D Game Engine
+- Engine: fisika pemain (gerak, lari, lompat, gravitasi) dengan sub-langkah ≤1/60 s, tabrakan kotak/lingkaran bertinggi, pijakan di atas objek.
+- Kamera orang ketiga halus; kontrol keyboard; avatar voxel dengan 9 slot aksesori; 6 animasi dengan transisi mulus.
+- Arena uji (gerbang kerajaan, tangga kotak, rintangan, pohon, kristal interaktif), interaksi tombol E, HUD petunjuk.
+- Fondasi presence RTDB (tipe, throttling, interpolasi) tanpa koneksi; kontrak di ARCHITECTURE.
+- Parameter URL `?debug=1&q=` untuk uji FPS. Tes bertambah menjadi 109. `createAvatar` lama diganti `createAvatarRig`.
+
 ## Dokumentasi: HANDOFF
 - Menambahkan `docs/HANDOFF.md` (estafet antar sesi dan akun). Wajib diperbarui di akhir setiap sesi.
 

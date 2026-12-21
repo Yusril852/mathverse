@@ -1,0 +1,157 @@
+import * as THREE from "three";
+import { AnimationController } from "./avatar/animation";
+import { createAvatarRig, type AvatarAppearance } from "./avatar/createAvatar";
+import { ThirdPersonCamera } from "./camera/thirdPersonCamera";
+import { KeyboardInput } from "./controls/keyboard";
+import { supportHeight } from "./engine/collision";
+import { createEngine } from "./engine/createEngine";
+import { clamp } from "./engine/mathUtils";
+import { createPlayer, horizontalSpeed, updatePlayer } from "./engine/player";
+import type { QualityLevel } from "./engine/quality";
+import { findInteractable, type Interactable } from "./interaction";
+import { addLighting } from "./world/lighting";
+import { buildHubWorld } from "./world/hubWorld";
+
+export interface GameStats {
+  fps: number;
+  calls: number;
+  triangles: number;
+}
+
+export interface GameOptions {
+  quality: QualityLevel;
+  avatar: AvatarAppearance;
+  onPrompt: (text: string | null) => void;
+  onMessage: (text: string) => void;
+  /** Hanya dipanggil bila diberikan (mode debug). */
+  onStats?: (s: GameStats) => void;
+}
+
+export interface Game {
+  setAvatar: (a: AvatarAppearance) => void;
+  setQuality: (q: QualityLevel) => void;
+  celebrate: () => void;
+  dispose: () => void;
+}
+
+/** Merakit engine, dunia, avatar, kontrol keyboard, kamera, dan animasi menjadi satu sesi permainan. */
+export function createGame(container: HTMLElement, opts: GameOptions): Game {
+  const engine = createEngine(container, opts.quality);
+  addLighting(engine.scene);
+  const world = buildHubWorld(engine.scene);
+  const rig = createAvatarRig(opts.avatar);
+  engine.scene.add(rig.object);
+
+  // Bayangan bulat murah (tanpa shadow map); mengecil saat pemain melompat.
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.9, 16),
+    new THREE.MeshBasicMaterial({
+      color: "#000000",
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  engine.scene.add(shadow);
+
+  const player = createPlayer(world.spawn.x, world.spawn.z, world.spawn.rotY);
+  const input = new KeyboardInput(window);
+  const cam = new ThirdPersonCamera(engine.camera);
+  cam.snapTo(player.x, player.y, player.z);
+  const anim = new AnimationController();
+
+  // Putar kamera dengan menyeret mouse (sentuhan menyusul di Fase 5).
+  const el = engine.canvas;
+  let dragging = false;
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    dragging = true;
+    el.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: PointerEvent) => {
+    if (dragging) cam.rotate(e.movementX, e.movementY);
+  };
+  const onUp = () => {
+    dragging = false;
+  };
+  const onMenu = (e: Event) => e.preventDefault();
+  el.addEventListener("pointerdown", onDown);
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerup", onUp);
+  el.addEventListener("pointercancel", onUp);
+  el.addEventListener("contextmenu", onMenu);
+
+  let nearId: string | null = null;
+  let frames = 0;
+  let acc = 0;
+
+  const act = (it: Interactable) => {
+    opts.onMessage(it.action.text);
+    anim.play(it.action.type === "celebrate" ? "victory" : "interact");
+  };
+
+  const off = engine.onFrame((dt) => {
+    const move = input.read();
+    updatePlayer(
+      player,
+      { ...move, jump: input.consumeJump() },
+      cam.yaw,
+      world.colliders,
+      dt,
+      world.bound,
+    );
+
+    rig.object.position.set(player.x, player.y, player.z);
+    rig.object.rotation.y = player.rotY;
+    const speed = horizontalSpeed(player);
+
+    const near = findInteractable(player.x, player.z, world.interactables);
+    const id = near?.id ?? null;
+    if (id !== nearId) {
+      nearId = id;
+      opts.onPrompt(near ? near.prompt : null);
+    }
+    if (input.consumeInteract() && near) act(near);
+    if (input.consumeVictory()) anim.play("victory");
+
+    anim.update(dt, { grounded: player.grounded, speed });
+    rig.applyPose(anim.pose);
+
+    const ground = supportHeight(
+      { x: player.x, y: player.y, z: player.z, r: 0.5 },
+      world.colliders,
+    );
+    shadow.position.set(player.x, ground + 0.03, player.z);
+    shadow.scale.setScalar(1 - clamp((player.y - ground) / 6, 0, 0.5));
+
+    cam.update(dt, player.x, player.y, player.z);
+
+    if (opts.onStats) {
+      frames++;
+      acc += dt;
+      if (acc >= 0.5) {
+        opts.onStats({ fps: Math.round(frames / acc), ...engine.renderStats() });
+        frames = 0;
+        acc = 0;
+      }
+    }
+  });
+
+  return {
+    setAvatar: (a) => rig.setAppearance(a),
+    setQuality: (q) => engine.setQuality(q),
+    celebrate: () => anim.play("victory"),
+    dispose: () => {
+      off();
+      input.dispose();
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("contextmenu", onMenu);
+      rig.dispose();
+      engine.dispose();
+    },
+  };
+}

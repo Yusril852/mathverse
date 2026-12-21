@@ -23,23 +23,26 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Fase 1:** selesai.
 - **Fase 2 (Google Sign-In, onboarding 1 langkah, `publicUsername`, admin roster):** selesai di kode dan `firestore.rules` rev 3 lolos 19/19 tes.
 - **Fase 3 (UI/UX & AppShell + PWA Manifest):** selesai di kode (`AppShell`, `routes.ts`, `featureFlags.ts`, `navigation.ts`, `Brand`, `AvatarPreview`, `useInstallPrompt`, `publicProfile.ts`, `manifest.webmanifest`, 6 ikon PWA, responsif `360px+`, 42 tes unit / 8 berkas lulus, build sukses) dan sudah disatukan ke repo utama.
+- **Fase 4 (Core 3D Game Engine):** selesai di kode (fisika+tabrakan+lompat, kamera orang ketiga halus, avatar voxel + 9 slot, 6 animasi, interaksi tombol E, arena uji, fondasi presence RTDB belum tersambung, HUD, `?debug=1&q=`; 109 tes unit / 17 berkas, build sukses). Belum diuji di browser/HP nyata.
 - **Pending verifikasi pengguna:** deploy produksi `npm run build` + `npx firebase-tools deploy --only hosting,firestore:rules`, uji login Google & tampilan HP di `https://mathverse-vii.web.app` (termasuk impor roster di `/admin` dan uji nonaktifkan akun).
 
 ## 4. Tugas Berikutnya
-- **Fase 4 — Core 3D Game Engine:**
-  - Scene Three.js, kamera third-person mulus, avatar 3D voxel dasar (dengan anchor/slot kustomisasi siap untuk Fase 13), kontrol keyboard desktop, collision akurat, lompat, 6 animasi (`idle`, `walk`, `run`, `jump`, `interact`, `victory`), pencahayaan, dan interaksi objek dasar.
-  - Gunakan `prototype/` sebagai acuan gameplay dan pertahankan pemisahan `publicProfiles/{uid}` agar siap dihubungkan ke presence multiplayer RTDB di fase berikutnya.
-  - **Batas keras:** tetap 2 role; jangan melompat ke Fase 5 (virtual joystick, camera swipe, preset grafis ke `src/config/`, mode 2D alternatif) atau Fase 6 (Central Hub penuh).
-  - Akhiri fase dengan laporan `typecheck`, `lint`, `test`, `build`, lalu perbarui dokumen ini.
+- **Fase 5 — Mobile Control & Performance Optimization:**
+  - Virtual joystick kiri, swipe kamera dengan sensitivitas, tombol jump/interact/sprint, mobile HUD, panduan landscape (tanpa memaksa fullscreen), preset grafis Low/Medium/High (pindahkan ke `src/config/`), optimasi tekstur/model, loading screen, **mode 2D alternatif** bila WebGL tidak ada.
+  - Pakai `KeyboardInput` sebagai acuan antarmuka: tambahkan sumber input sentuh yang menghasilkan `MoveInput` + aksi yang sama; jangan ubah fisika di `game/engine/player.ts`.
+  - Gunakan hasil uji FPS HP dari Fase 4 (`/hub?debug=1&q=low|medium|high`) untuk menentukan preset.
+  - **Batas keras:** tetap 2 role; jangan membangun Central Hub penuh, NPC, atau kehadiran RTDB aktif (Fase 6).
+  - Akhiri dengan laporan `typecheck`, `lint`, `test`, `build`, lalu perbarui dokumen ini.
 
 ## 5. Aturan Komunikasi Antar Akun
 - Jangan mengasumsikan riwayat chat sebelumnya. Seluruh konteks berasal dari `docs/HANDOFF.md`, `docs/MASTER_SPEC.md`, `docs/STATUS.md`, `docs/CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/UI_UX.md`, dan `docs/CODING_STANDARDS.md`.
 - Saat selesai atau mendekati limit, selalu perbarui `docs/HANDOFF.md` dengan: apa yang baru diubah, hasil tes terakhir, kendala terbuka, dan satu langkah berikutnya yang pasti.
 
-## 6. Pembaruan sesi (HANDOFF dipasang ke repo)
-- **Baru diubah:** `docs/HANDOFF.md` ditambahkan (bagian 1-5 persis dari pemilik); `STATUS.md`, `CHANGELOG.md`, `CODING_STANDARDS.md`, `README.md` disesuaikan. Tidak ada perubahan kode.
-- **Hasil tes terakhir (lingkungan pembuatan, tanpa emulator):** `typecheck` bersih, `lint` bersih, 42 tes unit lulus (8 berkas), `build` sukses. `test:rules`: 19/19 lulus di lokal pemilik; tidak bisa dijalankan di lingkungan pembuatan.
+## 6. Pembaruan sesi (Fase 4)
+- **Baru diubah:** modul `src/game/*` (engine/collision/player/mathUtils, camera, controls/keyboard, avatar rig+animasi, world/hubWorld+lighting, interaction, net/presence, createGame), `components/GameCanvas`, HUD CSS, `createEngine` (canvas dan statistik), `quality.parseQuality`; dokumen `STATUS`, `CHANGELOG`, `ARCHITECTURE`, `UI_UX`, `HANDOFF`. `createAvatar` lama diganti `createAvatarRig`.
+- **Hasil tes terakhir (lingkungan pembuatan):** `typecheck` bersih, `lint` bersih, 109 tes unit lulus (17 berkas), `build` sukses. `test:rules` tidak dijalankan di sini (emulator tidak tersedia); rules tidak diubah sejak revisi-3.
 - **Kendala terbuka:**
-  1. Sisa `evaluation error` di `L66`, `L78`, `L81` pada `firestore.rules` (semuanya `allow` jalur pemilik). Spec Fase 2 menuntut stderr bersih; saat ini hanya dicatat sebagai tahap spekulatif emulator, penyebab pastinya belum dibuktikan.
-  2. Deploy produksi dan uji tampilan HP Fase 3 belum dilaporkan.
-- **Satu langkah berikutnya yang pasti:** pemilik melaporkan hasil deploy dan uji HP Fase 3 serta menyetujui; setelah itu mulai Fase 4 sesuai bagian 4.
+  1. Sisa `evaluation error` di `L66`, `L78`, `L81` `firestore.rules` (jalur pemilik, tahap spekulatif emulator menurut pemilik).
+  2. Deploy produksi dan uji HP Fase 3 belum dilaporkan.
+  3. Fase 4 belum diuji di browser/HP nyata: rasa kontrol, kehalusan kamera, FPS di Android. HP belum punya kontrol sentuh sampai Fase 5.
+- **Satu langkah berikutnya yang pasti:** pemilik menjalankan `npm run dev`, mencoba `/hub` di desktop (WASD, Spasi, E, V, seret mouse), lalu mengukur FPS HP lewat `/hub?debug=1&q=low`, melaporkan hasil, dan menyetujui Fase 5.
