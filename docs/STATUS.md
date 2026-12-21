@@ -19,7 +19,7 @@ Terverifikasi saat pembuatan: `typecheck`, `lint`, 33 tes unit, `build`. **Belum
 
 Exit gate Fase 2 menurut [MASTER_SPEC](MASTER_SPEC.md): login di HP/desktop tanpa Blaze, onboarding wajib, `publicUsername` tampil, admin memantau 6 kelas, dan **100% uji `firestore.rules` lulus tanpa `evaluation error`**. Butir terakhir dan uji di HP masih menunggu pemilik (lihat di atas).
 
-Hasil uji pemilik (lokal): `npm run test:rules` 19/19 lulus; login Google, impor roster, dan nonaktifkan akun lancar. Sisa: 5 tes penolakan menampilkan `evaluation error` di stderr (L24, L53, L63 pada rules lama). `firestore.rules` sudah dirapikan (pecah `||` jadi `allow` terpisah, semua akses field dan token memakai `get()`); **menunggu konfirmasi stderr bersih dari pemilik**.
+Hasil uji pemilik (lokal): `npm run test:rules` 19/19 lulus; login Google, impor roster, dan nonaktifkan akun lancar. Sisa: 5 tes penolakan menampilkan `evaluation error` di stderr (L24, L53, L63 pada rules lama). `firestore.rules` sudah dirapikan (pecah `||` jadi `allow` terpisah, semua akses field dan token memakai `get()`); **Hasil uji pemilik setelah perbaikan: 19/19 lulus (code 0); aturan admin bersih; sisa `evaluation error` hanya di jalur pemilik (L66, L78, L81) pada tahap spekulatif emulator.** Exit gate "tanpa evaluation error" belum sepenuhnya terpenuhi menurut spec; dicatat sebagai kendala terbuka di `HANDOFF.md`.
 
 Keputusan pemilik: preset grafis tetap di `src/game/engine/quality.ts` sampai Fase 5; `publicUsername` tetap 5 karakter; Fase 3 mengikuti 2 peran (admin, student) dan tidak membuat shell Teacher/Guardian Dashboard.
 
@@ -40,4 +40,4 @@ Berikutnya: **Fase 3 (UI/UX & Main Interface)**, hanya setelah Fase 2 disetujui.
 
 Terverifikasi saat pembuatan: `typecheck`, `lint`, 42 tes unit, `build`. Belum: uji tampilan di HP/desktop (lihat `docs/UI_UX.md`), `npm run test:rules` setelah perbaikan rules (konfirmasi pemilik).
 
-Berhenti di sini; Fase 4 menunggu persetujuan.
+Menunggu: deploy produksi dan uji tampilan HP Fase 3 oleh pemilik, lalu persetujuan Fase 4.

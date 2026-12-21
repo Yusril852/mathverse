@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Dokumentasi: HANDOFF
+- Menambahkan `docs/HANDOFF.md` (estafet antar sesi dan akun). Wajib diperbarui di akhir setiap sesi.
+
 ## Fase 3: UI/UX dan antarmuka utama
 - Landing page, `AppShell` (merek, navigasi, akun, Keluar), `Brand`, `AvatarPreview`.
 - Navigasi berbasis feature flag (`featureFlags.ts`, `navigation.ts`, `routes.ts`); fitur belum jadi disembunyikan.
