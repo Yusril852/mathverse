@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import type { Collider } from "@/game/engine/collision";
 import type { Interactable } from "@/game/interaction";
+import { TEACHER_NAME, TEACHER_TOPICS, type TeacherPlaceId } from "@/game/npc/teacherData";
+import { buildTeacher } from "@/game/npc/teacherModel";
 
 export interface WorldData {
   colliders: Collider[];
@@ -9,11 +11,13 @@ export interface WorldData {
   bound: number;
 }
 
-const WORLD_BOUND = 32;
+const WORLD_BOUND = 34;
 
 /**
- * Arena Central Hub sementara untuk menguji engine (Fase 4): plaza, tiga gerbang kerajaan,
- * tangga kotak, rintangan, pohon, dan satu kristal interaktif. Hub penuh dibangun di Fase 6.
+ * Central Hub (Fase 6): Spawn, Main Portal, Quest Board, Community Plaza, NPC Math Guardian,
+ * tiga gerbang kerajaan, serta Achievement Hall dan Item Shop yang masih terkunci. Tangga kotak,
+ * rintangan, dan kristal dari Fase 4 tetap ada untuk menguji gerak. Dialog dan misi menyusul di
+ * fase berikutnya, jadi objek di sini hanya menampilkan pesan singkat.
  */
 export function buildHubWorld(scene: THREE.Scene): WorldData {
   const colliders: Collider[] = [];
@@ -56,7 +60,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   };
 
   // Tanah dan plaza
-  add(scene, 70, 1, 70, "#5fbf5f", 0, -0.5, 0);
+  add(scene, 76, 1, 76, "#5fbf5f", 0, -0.5, 0);
   add(scene, 16, 0.12, 16, "#2a4aa0", 0, 0.02, 0);
   add(scene, 10, 0.14, 10, "#22d3ee", 0, 0.04, 0);
 
@@ -114,7 +118,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
       z: g.z + (g.rot === 0 ? towardCenter.z * 1.6 : 0),
       range: 3.2,
       prompt: g.name,
-      action: { type: "message", text: `${g.name} masih terkunci. Dibuka di fase berikutnya.` },
+      action: { type: "message", text: `${g.name} masih terkunci. Segera hadir.` },
     });
   }
 
@@ -141,6 +145,136 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     action: { type: "celebrate", text: "Kristal berpendar! Animasi kemenangan diputar." },
   });
 
+  // Main Portal: cincin bercahaya di atas alas di tengah plaza
+  solid(0, 0, 2.6, 2.6, 0.6, "#3a4570");
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.6, 0.22, 8, 28),
+    new THREE.MeshLambertMaterial({ color: "#22d3ee", emissive: "#0b6b7a" }),
+  );
+  ring.position.set(0, 2.5, 0);
+  scene.add(ring);
+  interactables.push({
+    id: "main-portal",
+    x: 0,
+    z: 3.2,
+    prompt: "Portal Utama",
+    action: {
+      type: "message",
+      text: "Portal Utama menghubungkan tiga kerajaan. Lewati gerbang di utara, barat, atau timur.",
+    },
+  });
+
+  // Quest Board: papan kayu dengan dua tiang
+  solid(-8, 11, 0.4, 0.4, 2.2, "#7a4a1e");
+  solid(-5.6, 11, 0.4, 0.4, 2.2, "#7a4a1e");
+  add(scene, 3.4, 1.5, 0.25, "#e8d9a8", -6.8, 2.3, 11);
+  interactables.push({
+    id: "quest-board",
+    x: -6.8,
+    z: 13.2,
+    prompt: "Baca Papan Misi",
+    action: { type: "message", text: "Papan Misi masih kosong. Misi pertama segera hadir." },
+  });
+
+  // NPC Math Guardian
+  const guardian = new THREE.Group();
+  guardian.position.set(4, 0, -13);
+  guardian.rotation.y = Math.PI * 0.15;
+  scene.add(guardian);
+  add(guardian, 0.9, 1.3, 0.6, "#5b3fc4", 0, 0.65, 0);
+  add(guardian, 0.62, 0.62, 0.62, "#e0b48a", 0, 1.62, 0);
+  add(guardian, 0.8, 0.3, 0.8, "#fbbf24", 0, 2.08, 0);
+  colliders.push({ kind: "circle", x: 4, z: -13, r: 0.7, top: 2.2 });
+  interactables.push({
+    id: "math-guardian",
+    x: 4,
+    z: -11,
+    prompt: "Bicara dengan Math Guardian",
+    action: {
+      type: "message",
+      text: "Math Guardian: Selamat datang, petualang! Segera aku akan memberimu misi pertama.",
+    },
+  });
+
+  // Community Plaza: lantai ubin, bangku, dan dua tiang lampu
+  add(scene, 12, 0.1, 9, "#d9c9a3", 0, 0.03, 20);
+  for (const bx of [-3.5, 3.5]) solid(bx, 23, 2.4, 0.8, 0.5, "#a76a2b");
+  for (const lx of [-5.2, 5.2]) {
+    solid(lx, 17.5, 0.4, 0.4, 3, "#3a4570");
+    add(scene, 0.9, 0.5, 0.9, "#fde68a", lx, 3.25, 17.5);
+  }
+  interactables.push({
+    id: "community-plaza",
+    x: 0,
+    z: 18,
+    range: 3.4,
+    prompt: "Plaza Komunitas",
+    action: {
+      type: "message",
+      text: "Plaza Komunitas: tempat berkumpul. Pemain lain yang sedang online segera terlihat di sini.",
+    },
+  });
+
+  // Achievement Hall dan Item Shop: bangunan terkunci (pintu menghadap ke tengah)
+  const locked = [
+    {
+      id: "achievement-hall",
+      x: -18,
+      color: "#8b5cf6",
+      prompt: "Aula Prestasi",
+      text: "Aula Prestasi masih terkunci. Segera hadir.",
+    },
+    {
+      id: "item-shop",
+      x: 18,
+      color: "#10b981",
+      prompt: "Toko Item",
+      text: "Toko Item masih terkunci. Segera hadir.",
+    },
+  ];
+  for (const b of locked) {
+    solid(b.x, 14, 8, 6, 5, b.color);
+    add(scene, 8.6, 0.6, 6.6, "#3a4570", b.x, 5.3, 14);
+    add(scene, 1.8, 3, 0.2, "#1b2554", b.x, 1.5, 10.9);
+    add(scene, 0.5, 0.5, 0.25, "#fbbf24", b.x, 1.6, 10.8);
+    interactables.push({
+      id: b.id,
+      x: b.x,
+      z: 9,
+      range: 3.2,
+      prompt: b.prompt,
+      action: { type: "message", text: b.text },
+    });
+  }
+
+  // Pak Yusril di setiap tempat: berdiri di samping tempatnya, menghadap titik interaksi.
+  const teachers: { place: TeacherPlaceId; x: number; z: number; fx: number; fz: number }[] = [
+    { place: "spawn", x: 3.5, z: 8, fx: 2, fz: 8 },
+    { place: "main-portal", x: -5, z: 1, fx: -3.4, fz: 1.4 },
+    { place: "quest-board", x: -12, z: 12, fx: -10.4, fz: 12.4 },
+    { place: "community-plaza", x: -8, z: 20, fx: -6.4, fz: 20.4 },
+    { place: "achievement-hall", x: -23, z: 8, fx: -21.4, fz: 8.4 },
+    { place: "item-shop", x: 23, z: 8, fx: 21.4, fz: 8.4 },
+    { place: "gate-aljabar", x: -5, z: -20, fx: -3.4, fz: -19.6 },
+    { place: "gate-geometri", x: -20, z: -5, fx: -20, fz: -3.4 },
+    { place: "gate-statistika", x: 20, z: 5, fx: 20, fz: 3.4 },
+  ];
+  for (const t of teachers) {
+    const npc = buildTeacher();
+    npc.position.set(t.x, 0, t.z);
+    npc.rotation.y = Math.atan2(t.fx - t.x, t.fz - t.z);
+    scene.add(npc);
+    colliders.push({ kind: "circle", x: t.x, z: t.z, r: 0.8, top: 4.2 });
+    interactables.push({
+      id: `teacher-${t.place}`,
+      x: t.fx,
+      z: t.fz,
+      range: 3,
+      prompt: `Tanya ${TEACHER_NAME}`,
+      action: { type: "teacher", place: t.place, text: TEACHER_TOPICS[t.place].greeting },
+    });
+  }
+
   // Pohon (batang menjadi penghalang)
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -154,6 +288,12 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
       { x: -8, z: -5 },
       { x: 8, z: -8 },
       { x: 0, z: 8 },
+      { x: -6.8, z: 11 },
+      { x: 4, z: -13 },
+      { x: 0, z: 20 },
+      { x: -18, z: 14 },
+      { x: 18, z: 14 },
+      ...teachers,
     ].every((p) => Math.hypot(p.x - x, p.z - z) > 6);
     if (!clear) continue;
     add(scene, 0.8, 2.4, 0.8, "#7a4a1e", x, 1.2, z);

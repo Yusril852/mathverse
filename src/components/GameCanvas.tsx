@@ -3,6 +3,7 @@ import { useAuth } from "@/app/authContext";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { Hub2D } from "@/components/Hub2D";
 import { GraphicsMenu } from "@/components/GraphicsMenu";
+import { TeacherDialog } from "@/components/TeacherDialog";
 import { TouchControls } from "@/components/TouchControls";
 import {
   readStoredQuality,
@@ -13,6 +14,7 @@ import {
 import { readStoredMode, resolveMode, saveMode, type HubMode } from "@/config/mode";
 import { TouchInput } from "@/game/controls/touch";
 import { createGame, type Game, type GameStats } from "@/game/createGame";
+import type { TeacherPlaceId } from "@/game/npc/teacherData";
 import { isWebGLAvailable } from "@/game/engine/support";
 import { getPublicProfile } from "@/services/publicProfile";
 import type { AvatarConfig } from "@/types";
@@ -44,6 +46,7 @@ export function GameCanvas() {
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const [talk, setTalk] = useState<TeacherPlaceId | null>(null);
   const [stats, setStats] = useState<GameStats | null>(null);
   const [touchInput] = useState(() => new TouchInput());
   const [status, setStatus] = useState<"loading" | "ready">("loading");
@@ -66,6 +69,7 @@ export function GameCanvas() {
           touch: touch ? touchInput : undefined,
           onPrompt: setPrompt,
           onMessage: (text) => setToast({ id: Date.now(), text }),
+          onTalk: setTalk,
           onStats: DEBUG ? setStats : undefined,
         });
         gameRef.current = game;
@@ -103,6 +107,11 @@ export function GameCanvas() {
     const t = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(t);
   }, [toast]);
+
+  useEffect(() => {
+    gameRef.current?.setPaused(talk !== null);
+    if (talk) touchInput.releaseAll();
+  }, [talk, touchInput]);
 
   const changeQuality = (q: QualityLevel) => {
     qualityRef.current = q;
@@ -145,6 +154,7 @@ export function GameCanvas() {
           </button>
         </div>
       )}
+      {talk && <TeacherDialog place={talk} onClose={() => setTalk(null)} />}
       <div className={touch ? "hud touch" : "hud"} aria-live="polite">
         {toast && <p className="hud-toast">{toast.text}</p>}
         {prompt && <p className="hud-prompt">{touch ? prompt : `Tekan E · ${prompt}`}</p>}

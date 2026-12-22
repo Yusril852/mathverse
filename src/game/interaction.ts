@@ -1,5 +1,9 @@
+import type { TeacherPlaceId } from "@/game/npc/teacherData";
+
 export type InteractAction =
-  { type: "message"; text: string } | { type: "celebrate"; text: string };
+  | { type: "message"; text: string }
+  | { type: "celebrate"; text: string }
+  | { type: "teacher"; place: TeacherPlaceId; text: string };
 
 export interface Interactable {
   id: string;

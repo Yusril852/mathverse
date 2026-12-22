@@ -2,6 +2,12 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 6: Pak Yusril (2026-12-21)
+- Guru "Pak Yusril" (tinggi dewasa, baju dinas biru tua) di 9 tempat; dialog tanya-jawab teks tetap; `setPaused` saat dialog. Tes menjadi 137.
+
+## Fase 6 Langkah 1: Central Hub (2026-12-21)
+- Main Portal, Quest Board, NPC Math Guardian, Community Plaza, Aula Prestasi dan Toko Item (terkunci); gerbang kerajaan terkunci. Tes menjadi 130.
+
 ## Fase 5 Langkah 4: mode 2D (2026-12-21)
 - `config/mode.ts` dan `Hub2D`: otomatis saat tanpa WebGL atau galat dunia, atau dipilih dari menu Grafis; `?mode=` diutamakan. Tes menjadi 126.
 

@@ -75,4 +75,16 @@ Di-deploy ke `https://mathverse-vii.web.app` (13 berkas, release complete). Lapt
 | Langkah 3: preset ke `src/config/`, pilihan grafis Rendah/Sedang/Tinggi | Selesai di kode; belum diuji di HP |
 | Langkah 4: mode 2D (otomatis tanpa WebGL atau saat dunia gagal, juga pilihan manual) | Selesai di kode; belum diuji di HP |
 
+Fase 5 ditutup atas persetujuan pemilik.
+
+## Fase 6 (Central Hub & World Navigation): Langkah 1 dari 4 selesai di kode
+
+| Pekerjaan | Status |
+| --------- | ------ |
+| Langkah 1: layout Central Hub (area wajib, bangunan dan gerbang terkunci) | Selesai di kode; belum diuji di HP |
+| Tambahan: Pak Yusril di 9 tempat dengan dialog tanya-jawab teks tetap | Selesai di kode; belum diuji di HP |
+| Langkah 2: RTDB sisi klien dan rules | Belum |
+| Langkah 3: avatar pemain lain | Belum |
+| Langkah 4: uji rules RTDB, uji HP, dokumen | Belum |
+
 Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentuh emulasi Chromium. Angka tes dan emulasi di atas berlaku juga setelah Langkah 2.

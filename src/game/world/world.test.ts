@@ -26,6 +26,39 @@ describe("buildHubWorld", () => {
       expect(Math.hypot(f.x - it.x, f.z - it.z)).toBeLessThan(0.01);
     }
   });
+  it("Central Hub memiliki semua area yang disyaratkan Fase 6", () => {
+    const ids = world.interactables.map((i) => i.id);
+    for (const id of [
+      "main-portal",
+      "quest-board",
+      "math-guardian",
+      "community-plaza",
+      "achievement-hall",
+      "item-shop",
+    ])
+      expect(ids).toContain(id);
+  });
+  it("gerbang kerajaan, Aula Prestasi, dan Toko Item berstatus terkunci", () => {
+    const locked = world.interactables.filter(
+      (i) => i.id.startsWith("gate-") || i.id === "achievement-hall" || i.id === "item-shop",
+    );
+    expect(locked).toHaveLength(5);
+    for (const it of locked) expect(it.action.text).toMatch(/terkunci/);
+  });
+  it("semua objek interaksi dan spawn berada di dalam batas dunia", () => {
+    for (const it of world.interactables) {
+      expect(Math.abs(it.x)).toBeLessThan(world.bound);
+      expect(Math.abs(it.z)).toBeLessThan(world.bound);
+    }
+  });
+  it("tidak ada dua objek interaksi yang saling berimpit", () => {
+    const l = world.interactables;
+    for (let i = 0; i < l.length; i++)
+      for (let j = i + 1; j < l.length; j++)
+        expect(
+          Math.hypot((l[i]?.x ?? 0) - (l[j]?.x ?? 0), (l[i]?.z ?? 0) - (l[j]?.z ?? 0)),
+        ).toBeGreaterThan(3);
+  });
   it("findInteractable memilih yang terdekat dan menolak yang jauh", () => {
     const crystal = world.interactables.find((i) => i.id === "crystal");
     expect(findInteractable(6, 6, world.interactables)?.id).toBe("crystal");
@@ -33,7 +66,7 @@ describe("buildHubWorld", () => {
   });
   it("tangga kotak dapat didaki: selisih tinggi antar anak tangga di bawah tinggi lompat", () => {
     const tops = world.colliders
-      .filter((c) => c.kind === "box" && c.minX < -6.5 && c.maxX > -9.5)
+      .filter((c) => c.kind === "box" && c.minX < -6.5 && c.maxX > -9.5 && c.maxZ < 0)
       .map((c) => c.top)
       .sort((a, b) => a - b);
     expect(tops).toEqual([0.8, 1.6, 2.4]);

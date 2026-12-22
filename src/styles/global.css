@@ -713,3 +713,42 @@ h2 {
   padding: 56px 0 24px;
   background: var(--navy);
 }
+
+/* ---------- Fase 6: dialog Pak Yusril ---------- */
+.teacher-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #0a123066;
+}
+.teacher-dialog {
+  width: min(520px, 100%);
+  max-height: 80%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-user-select: text;
+  user-select: text;
+  padding: 16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+  background: var(--panel);
+  border: 2px solid var(--gold);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+.teacher-name {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.teacher-options {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+.teacher-options .btn {
+  margin-top: 4px;
+  text-align: left;
+}

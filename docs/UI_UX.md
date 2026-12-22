@@ -68,3 +68,9 @@ Tombol "Grafis: Sedang" di HUD membuka tiga pilihan (Rendah, Sedang, Tinggi) dan
 
 ## Mode 2D (Fase 5 Langkah 4)
 Halaman ringan tanpa WebGL; berisi penjelasan, dan konten misi menyusul di Fase 7–8. Uji di HP (belum dijalankan): menu Grafis lalu "Mode 2D (ringan)"; muat ulang, mode bertahan; "Coba dunia 3D" mengembalikan dunia; `/hub?mode=2d` dan `/hub?mode=3d` bekerja; halaman bisa digulir di lanskap.
+
+## Central Hub (Fase 6 Langkah 1)
+Uji di HP (belum dijalankan): jalan ke Main Portal, Papan Misi, Math Guardian, Plaza Komunitas, Aula Prestasi, Toko Item, dan tiga gerbang; tiap tombol Aksi memunculkan pesan singkat tanpa tombol mati; avatar tidak tersangkut; catat FPS `q=low|medium|high` (draw call kini sekitar 134).
+
+## Pak Yusril (Fase 6)
+Uji di HP (belum dijalankan): di titik awal tombol Aksi muncul dan membuka dialog; pilih tiap pertanyaan, jawaban tampil dan pertanyaan lain tetap bisa dipilih; teks terbaca di layar 360 px tanpa terpotong; avatar diam saat dialog; "Tutup" atau ketuk di luar panel menutup dialog, joystick bekerja lagi; Pak Yusril terlihat lebih tinggi dari avatar dan namanya terbaca dari jauh; ulangi di 9 tempat.

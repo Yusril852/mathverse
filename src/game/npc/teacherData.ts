@@ -1,0 +1,194 @@
+/** Data Pak Yusril, guru yang menjaga setiap tempat di dunia. Jawaban berupa teks tetap, bukan AI. */
+export const TEACHER_NAME = "Pak Yusril";
+
+export type TeacherPlaceId =
+  | "spawn"
+  | "main-portal"
+  | "quest-board"
+  | "community-plaza"
+  | "achievement-hall"
+  | "item-shop"
+  | "gate-aljabar"
+  | "gate-geometri"
+  | "gate-statistika";
+
+export interface TeacherQA {
+  id: string;
+  q: string;
+  a: string;
+}
+
+export interface TeacherTopic {
+  place: string;
+  greeting: string;
+  questions: TeacherQA[];
+}
+
+const ASK_LESSON: TeacherQA = {
+  id: "tanya-materi",
+  q: "Aku punya pertanyaan tentang pelajaran.",
+  a: "Pertanyaan pelajaran akan kamu temui lewat misi dan soal latihan, lengkap dengan pembahasannya. Sementara itu, catat pertanyaanmu dan tanyakan langsung kepada gurumu di kelas.",
+};
+
+export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
+  spawn: {
+    place: "Titik Awal",
+    greeting: "Selamat datang di MathVerse VII! Bapak Pak Yusril, gurumu di sini. Mau tanya apa?",
+    questions: [
+      {
+        id: "gerak",
+        q: "Bagaimana cara bergerak?",
+        a: "Di komputer: WASD atau panah untuk jalan, Shift untuk lari, Spasi untuk lompat, E untuk berinteraksi, dan seret mouse untuk memutar kamera. Di HP: joystick di kiri, geser jari di kanan untuk kamera, lalu tombol Lompat, Lari, dan Aksi.",
+      },
+      {
+        id: "apa-ini",
+        q: "Apa itu MathVerse VII?",
+        a: "Dunia petualangan untuk belajar matematika kelas VII semester II. Ada tiga kerajaan: Aljabar, Kesebangunan, serta Data dan Diagram. Misi dan soalnya akan hadir bertahap.",
+      },
+      {
+        id: "nama",
+        q: "Apakah nama asliku terlihat pemain lain?",
+        a: "Tidak. Pemain lain hanya akan melihat nama samaran dan avatarmu, bukan nama aslimu.",
+      },
+      ASK_LESSON,
+    ],
+  },
+  "main-portal": {
+    place: "Portal Utama",
+    greeting: "Ini Portal Utama, pusat perjalananmu. Ada yang ingin ditanyakan?",
+    questions: [
+      {
+        id: "fungsi",
+        q: "Apa fungsi Portal Utama?",
+        a: "Dari sini kamu menuju tiga kerajaan lewat gerbangnya: Aljabar di utara, Geometri di barat, dan Statistika di timur.",
+      },
+      {
+        id: "urutan",
+        q: "Kerajaan mana yang sebaiknya dikunjungi dulu?",
+        a: "Semua gerbang masih terkunci dan akan dibuka bertahap. Urutan belajar yang Bapak sarankan: Aljabar, lalu Kesebangunan, lalu Data dan Diagram.",
+      },
+      ASK_LESSON,
+    ],
+  },
+  "quest-board": {
+    place: "Papan Misi",
+    greeting: "Selamat datang di Papan Misi. Mau tahu apa?",
+    questions: [
+      {
+        id: "apa-misi",
+        q: "Apa itu Papan Misi?",
+        a: "Tempat kamu menemukan misi dari para penjaga. Saat ini papannya masih kosong, misi pertama segera hadir.",
+      },
+      {
+        id: "menunggu",
+        q: "Apa yang bisa kulakukan sambil menunggu?",
+        a: "Jelajahi Hub, coba melompati tangga kotak, dan kenali tempat-tempatnya. Sapa Bapak di setiap tempat kalau ada yang ingin ditanyakan.",
+      },
+      ASK_LESSON,
+    ],
+  },
+  "community-plaza": {
+    place: "Plaza Komunitas",
+    greeting: "Ini Plaza Komunitas, tempat berkumpul. Silakan bertanya.",
+    questions: [
+      {
+        id: "fungsi",
+        q: "Untuk apa Plaza Komunitas?",
+        a: "Tempat bertemu teman yang sedang online di waktu yang sama. Pemain lain akan terlihat di dunia ini setelah fitur itu selesai.",
+      },
+      {
+        id: "aman",
+        q: "Bagaimana bermain bersama dengan aman?",
+        a: "Yang terlihat hanya nama samaran dan avatar. Tetap bersikap sopan, dan jangan membagikan data pribadi seperti nama lengkap, alamat, atau nomor telepon.",
+      },
+      ASK_LESSON,
+    ],
+  },
+  "achievement-hall": {
+    place: "Aula Prestasi",
+    greeting: "Aula Prestasi masih terkunci, tapi Bapak bisa jelaskan isinya.",
+    questions: [
+      {
+        id: "isi",
+        q: "Apa isi Aula Prestasi?",
+        a: "Lencana pencapaian dan papan peringkat. Aula ini dibuka setelah misi dan XP selesai dibuat.",
+      },
+      {
+        id: "peringkat",
+        q: "Apakah peringkat memperlihatkan nama asliku?",
+        a: "Tidak. Peringkat memakai nama samaran dan avatar, dan XP permainan terpisah dari nilai pelajaranmu.",
+      },
+      ASK_LESSON,
+    ],
+  },
+  "item-shop": {
+    place: "Toko Item",
+    greeting: "Toko Item masih terkunci. Ada yang ingin kamu tanyakan?",
+    questions: [
+      {
+        id: "isi",
+        q: "Apa yang akan dijual di Toko Item?",
+        a: "Aksesori untuk mempercantik avatarmu. Toko ini belum aktif dan belum ada pembayaran apa pun.",
+      },
+      {
+        id: "nilai",
+        q: "Apakah item membuat nilaiku naik?",
+        a: "Tidak. Item hanya mengubah tampilan avatar. Item tidak menambah XP, nilai, maupun memberi bocoran jawaban.",
+      },
+      ASK_LESSON,
+    ],
+  },
+  "gate-aljabar": {
+    place: "Gerbang Kerajaan Aljabar",
+    greeting: "Ini gerbang Kerajaan Aljabar. Mau tahu apa di baliknya?",
+    questions: [
+      {
+        id: "isi",
+        q: "Apa yang dipelajari di Kerajaan Aljabar?",
+        a: "Bentuk aljabar: unsur-unsurnya, sifat dan operasinya, serta cara memodelkan masalah dengan bentuk aljabar.",
+      },
+      {
+        id: "buka",
+        q: "Kapan gerbangnya dibuka?",
+        a: "Gerbang ini masih terkunci dan segera hadir.",
+      },
+      ASK_LESSON,
+    ],
+  },
+  "gate-geometri": {
+    place: "Gerbang Kerajaan Geometri",
+    greeting: "Ini gerbang Kerajaan Geometri. Silakan bertanya.",
+    questions: [
+      {
+        id: "isi",
+        q: "Apa yang dipelajari di Kerajaan Geometri?",
+        a: "Kesebangunan: hubungan antarsudut, arti kesebangunan, dan kesebangunan pada segitiga.",
+      },
+      {
+        id: "buka",
+        q: "Kapan gerbangnya dibuka?",
+        a: "Gerbang ini masih terkunci dan segera hadir.",
+      },
+      ASK_LESSON,
+    ],
+  },
+  "gate-statistika": {
+    place: "Gerbang Kerajaan Statistika",
+    greeting: "Ini gerbang Kerajaan Statistika. Ada pertanyaan?",
+    questions: [
+      {
+        id: "isi",
+        q: "Apa yang dipelajari di Kerajaan Statistika?",
+        a: "Data dan diagram: investigasi statistika, macam-macam data, diagram dalam statistika, diagram batang, diagram lingkaran, dan memilih diagram yang tepat.",
+      },
+      {
+        id: "buka",
+        q: "Kapan gerbangnya dibuka?",
+        a: "Gerbang ini masih terkunci dan segera hadir.",
+      },
+      ASK_LESSON,
+    ],
+  },
+};
+
+export const TEACHER_PLACES = Object.keys(TEACHER_TOPICS) as TeacherPlaceId[];

@@ -10,6 +10,7 @@ import { createEngine } from "./engine/createEngine";
 import { clamp } from "./engine/mathUtils";
 import { createPlayer, horizontalSpeed, updatePlayer } from "./engine/player";
 import { findInteractable, type Interactable } from "./interaction";
+import type { TeacherPlaceId } from "./npc/teacherData";
 import { addLighting } from "./world/lighting";
 import { buildHubWorld } from "./world/hubWorld";
 
@@ -26,6 +27,8 @@ export interface GameOptions {
   touch?: TouchInput;
   onPrompt: (text: string | null) => void;
   onMessage: (text: string) => void;
+  /** Dipanggil saat pemain mengajak bicara guru di sebuah tempat. */
+  onTalk: (place: TeacherPlaceId) => void;
   /** Hanya dipanggil bila diberikan (mode debug). */
   onStats?: (s: GameStats) => void;
 }
@@ -34,6 +37,8 @@ export interface Game {
   setAvatar: (a: AvatarAppearance) => void;
   setQuality: (q: QualityLevel) => void;
   celebrate: () => void;
+  /** Saat dijeda (mis. dialog terbuka), pemain diam dan input diabaikan. */
+  setPaused: (paused: boolean) => void;
   dispose: () => void;
 }
 
@@ -89,22 +94,29 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   let frames = 0;
   let acc = 0;
 
+  let paused = false;
   const act = (it: Interactable) => {
+    if (it.action.type === "teacher") {
+      anim.play("interact");
+      opts.onTalk(it.action.place);
+      return;
+    }
     opts.onMessage(it.action.text);
     anim.play(it.action.type === "celebrate" ? "victory" : "interact");
   };
 
   const off = engine.onFrame((dt) => {
     const touch = opts.touch;
-    const move = touch ? combineMove(input.read(), touch.read()) : input.read();
+    const rawMove = touch ? combineMove(input.read(), touch.read()) : input.read();
+    const move = paused ? { moveX: 0, moveZ: 0, sprint: false } : rawMove;
     // Kedua sumber selalu dikonsumsi agar tidak ada aksi tertunda.
     const keyJump = input.consumeJump();
     const touchJump = touch?.consumeJump() ?? false;
     const look = touch?.consumeLook();
-    if (look) cam.rotate(look.x, look.y);
+    if (look && !paused) cam.rotate(look.x, look.y);
     updatePlayer(
       player,
-      { ...move, jump: keyJump || touchJump },
+      { ...move, jump: !paused && (keyJump || touchJump) },
       cam.yaw,
       world.colliders,
       dt,
@@ -123,7 +135,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     }
     const keyAct = input.consumeInteract();
     const touchAct = touch?.consumeInteract() ?? false;
-    if ((keyAct || touchAct) && near) act(near);
+    if (!paused && (keyAct || touchAct) && near) act(near);
     if (input.consumeVictory()) anim.play("victory");
 
     anim.update(dt, { grounded: player.grounded, speed });
@@ -153,6 +165,9 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     setAvatar: (a) => rig.setAppearance(a),
     setQuality: (q) => engine.setQuality(q),
     celebrate: () => anim.play("victory"),
+    setPaused: (p) => {
+      paused = p;
+    },
     dispose: () => {
       off();
       input.dispose();
