@@ -73,6 +73,6 @@ Di-deploy ke `https://mathverse-vii.web.app` (13 berkas, release complete). Lapt
 | Langkah 1: joystick, swipe kamera + sensitivitas, Lompat, Aksi, Lari, multi-touch | Selesai; **lulus uji di Redmi Note 10 Pro** (FPS putar 60 pada low/medium/high) |
 | Langkah 2: HUD mobile, petunjuk landscape, loading screen | Selesai; **lulus uji di Redmi Note 10 Pro** |
 | Langkah 3: preset ke `src/config/`, pilihan grafis Rendah/Sedang/Tinggi | Selesai di kode; belum diuji di HP |
-| Langkah 4: fallback 2D | Belum |
+| Langkah 4: mode 2D (otomatis tanpa WebGL atau saat dunia gagal, juga pilihan manual) | Selesai di kode; belum diuji di HP |
 
 Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentuh emulasi Chromium. Angka tes dan emulasi di atas berlaku juga setelah Langkah 2.

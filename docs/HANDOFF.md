@@ -27,8 +27,9 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Produksi (laporan pemilik):** Fase 4 sudah di-deploy ke `https://mathverse-vii.web.app` (13 berkas di `dist`, release complete). Akun admin di laptop berfungsi baik. Redmi Note 10 Pro (Chrome Android): `/hub?debug=1&q=low` tampil normal, FPS diam stabil 60; `/login` dan `/admin` tidak terpotong; avatar belum bisa digerakkan (kontrol sentuh belum ada di Fase 4).
 - **Fase 5 Langkah 1 (kontrol sentuh):** di-deploy dan lulus uji pemilik di Redmi Note 10 Pro (potret/lanskap, multi-touch, tanpa pull-to-refresh, tombol Aksi, ukuran dan sensitivitas nyaman); FPS saat memutar kamera 60 pada low/medium/high; desktop normal.
 - **Fase 5 Langkah 2 (layar muat, petunjuk landscape, HUD HP):** di-deploy dan lulus kelima butir uji pemilik di Redmi Note 10 Pro.
-- **Fase 5 Langkah 3 (preset ke `src/config/`, pilihan grafis):** selesai di kode, belum di-deploy. **Jangan mulai Langkah 4 (fallback 2D) tanpa persetujuan pemilik.**
-- **Pending verifikasi pengguna:** deploy dan uji Langkah 3; login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
+- **Fase 5 Langkah 3 (preset ke `src/config/`, pilihan grafis):** selesai di kode; pemilik menyetujui lanjut ke Langkah 4.
+- **Fase 5 Langkah 4 (mode 2D):** selesai di kode, belum di-deploy. Fase 5 lengkap di kode. **Jangan mulai Fase 6 tanpa persetujuan pemilik.**
+- **Pending verifikasi pengguna:** deploy dan uji Langkah 3 dan 4; login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
 
 ## 4. Tugas Berikutnya
 - **Fase 5 — Mobile Control & Performance Optimization** (Langkah 1 selesai; **jangan mulai Langkah 2–4 sebelum pemilik menguji sentuh di HP**):
@@ -52,8 +53,9 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
   3. Fase 4 belum diuji di browser/HP nyata: rasa kontrol, kehalusan kamera, FPS di Android. HP belum punya kontrol sentuh sampai Fase 5.
 - **Satu langkah berikutnya yang pasti:** pemilik menjalankan `npm run dev`, mencoba `/hub` di desktop (WASD, Spasi, E, V, seret mouse), lalu mengukur FPS HP lewat `/hub?debug=1&q=low`, melaporkan hasil, dan menyetujui Fase 5.
 
-## 7. Pembaruan sesi (Fase 5 Langkah 3)
-- **Diubah:** `src/config/quality.ts` + tes (pengganti `game/engine/quality.ts`), `components/GraphicsMenu.tsx`, `GameCanvas.tsx`, `createEngine.ts`, `createGame.ts`, CSS. Kontrol sentuh dan keyboard tidak diubah. Mengganti grafis berlaku langsung tanpa memuat ulang dunia, jadi posisi pemain tetap.
-- **Hasil tes:** `typecheck` dan `lint` bersih, 123 tes (18 berkas) lulus, `build` sukses. Emulasi Chromium: resolusi kanvas berubah saat memilih Tinggi, pilihan bertahan setelah muat ulang, `?q=low` menang atas pilihan tersimpan, gerak dan lompat normal.
-- **Kendala terbuka:** `evaluation error` `L66`, `L78`, `L81`; HP kelas bawah belum teruji.
-- **Satu langkah berikutnya yang pasti:** pemilik deploy dan menguji Langkah 3 di HP, lalu memutuskan Langkah 4.
+## 7. Pembaruan sesi (Fase 5 Langkah 4)
+- **Diubah:** `src/config/mode.ts` + tes, `components/Hub2D.tsx`, `GameCanvas.tsx`, `GraphicsMenu.tsx` (pilihan "Mode 2D (ringan)"), CSS.
+- **Perilaku:** mode 2D aktif otomatis bila WebGL tidak ada (tanpa tombol 3D) atau pembuatan dunia gagal (dengan tombol "Coba dunia 3D"; tidak disimpan). Siswa juga bisa memilihnya dari menu Grafis; pilihan disimpan di `localStorage` kunci `mv.mode`, `?mode=3d|2d` mengalahkannya. Isi halaman 2D masih penjelasan singkat, karena misi dan bank soal baru ada di Fase 7–8; tidak ada tombol palsu.
+- **Hasil tes:** `typecheck` dan `lint` bersih, 126 tes lulus, `build` sukses. Emulasi Chromium: menu ke 2D, tersimpan setelah muat ulang, `?mode=3d` menang, tombol kembali ke 3D, galat dunia ke 2D, tanpa WebGL ke 2D.
+- **Kendala terbuka:** `evaluation error` `L66`, `L78`, `L81`; HP kelas bawah belum teruji; deteksi otomatis performa rendah belum ada (pilihan manual dan default RAM ≤ 2 GB saja).
+- **Satu langkah berikutnya yang pasti:** pemilik deploy dan menguji Langkah 4 di HP, lalu memutuskan Fase 6.

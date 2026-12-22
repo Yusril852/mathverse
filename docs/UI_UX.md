@@ -65,3 +65,6 @@ Uji performa di HP (bagian dari exit gate Fase 4):
 
 ## Pilihan grafis (Fase 5 Langkah 3)
 Tombol "Grafis: Sedang" di HUD membuka tiga pilihan (Rendah, Sedang, Tinggi) dan berlaku langsung. Uji di HP (belum dijalankan): pilih tiap level; muat ulang, pilihan bertahan; `?q=low` mengalahkan pilihan tersimpan; joystick dan tombol tetap lancar; di desktop Spasi tetap lompat setelah memilih.
+
+## Mode 2D (Fase 5 Langkah 4)
+Halaman ringan tanpa WebGL; berisi penjelasan, dan konten misi menyusul di Fase 7–8. Uji di HP (belum dijalankan): menu Grafis lalu "Mode 2D (ringan)"; muat ulang, mode bertahan; "Coba dunia 3D" mengembalikan dunia; `/hub?mode=2d` dan `/hub?mode=3d` bekerja; halaman bisa digulir di lanskap.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/app/authContext";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
+import { Hub2D } from "@/components/Hub2D";
 import { GraphicsMenu } from "@/components/GraphicsMenu";
 import { TouchControls } from "@/components/TouchControls";
 import {
@@ -9,6 +10,7 @@ import {
   saveQuality,
   type QualityLevel,
 } from "@/config/quality";
+import { readStoredMode, resolveMode, saveMode, type HubMode } from "@/config/mode";
 import { TouchInput } from "@/game/controls/touch";
 import { createGame, type Game, type GameStats } from "@/game/createGame";
 import { isWebGLAvailable } from "@/game/engine/support";
@@ -31,12 +33,20 @@ export function GameCanvas() {
   const gameRef = useRef<Game | null>(null);
   const avatarRef = useRef<AvatarConfig>(DEFAULT_AVATAR_CONFIG);
   const [supported] = useState(isWebGLAvailable);
+  const [mode, setMode] = useState<HubMode>(() =>
+    resolveMode(
+      params.get("mode"),
+      readStoredMode(() => window.localStorage),
+      supported,
+    ),
+  );
+  const [failed, setFailed] = useState(false);
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [stats, setStats] = useState<GameStats | null>(null);
   const [touchInput] = useState(() => new TouchInput());
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [status, setStatus] = useState<"loading" | "ready">("loading");
   const [hideHint, setHideHint] = useState(false);
   const [quality, setQuality] = useState(initialQuality);
   const qualityRef = useRef(quality);
@@ -44,7 +54,7 @@ export function GameCanvas() {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !supported) return;
+    if (!el || mode === "2d") return;
     let game: Game | null = null;
     let raf = 0;
     setStatus("loading");
@@ -62,7 +72,8 @@ export function GameCanvas() {
         raf = requestAnimationFrame(() => setStatus("ready"));
       } catch (e) {
         console.error(e);
-        setStatus("error");
+        setFailed(true);
+        setMode("2d");
       }
     };
     // Dua frame: layar muat sempat tergambar sebelum pembuatan dunia memblokir thread utama.
@@ -74,7 +85,7 @@ export function GameCanvas() {
       game?.dispose();
       gameRef.current = null;
     };
-  }, [supported, touch, touchInput]);
+  }, [mode, touch, touchInput]);
 
   useEffect(() => {
     if (!uid) return;
@@ -100,12 +111,15 @@ export function GameCanvas() {
     gameRef.current?.setQuality(q);
   };
 
-  if (!supported) {
-    return (
-      <p className="notice">
-        Perangkat ini tidak mendukung WebGL. Mode 2D alternatif menyusul di Fase 5.
-      </p>
-    );
+  const choose = (m: HubMode) => {
+    setFailed(false);
+    setMode(m);
+    saveMode(() => window.localStorage, m);
+  };
+
+  if (mode === "2d") {
+    const reason = !supported ? "unsupported" : failed ? "error" : "chosen";
+    return <Hub2D reason={reason} onUse3D={supported ? () => choose("3d") : undefined} />;
   }
 
   return (
@@ -117,18 +131,12 @@ export function GameCanvas() {
           <p>Memuat dunia…</p>
         </div>
       )}
-      {status === "error" && (
-        <div className="hub-state" role="alert">
-          <p>Dunia 3D gagal dimuat.</p>
-          <button type="button" className="btn" onClick={() => window.location.reload()}>
-            Muat ulang
-          </button>
-        </div>
-      )}
       {touch && status === "ready" && (
         <TouchControls input={touchInput} canInteract={prompt !== null} />
       )}
-      {status === "ready" && <GraphicsMenu value={quality} onChange={changeQuality} />}
+      {status === "ready" && (
+        <GraphicsMenu value={quality} onChange={changeQuality} onUse2D={() => choose("2d")} />
+      )}
       {touch && status === "ready" && !hideHint && (
         <div className="rotate-hint">
           <span>Putar HP ke posisi mendatar agar pandangan lebih luas.</span>

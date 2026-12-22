@@ -703,3 +703,13 @@ h2 {
   background: var(--cyan);
   color: var(--navy);
 }
+
+/* ---------- Fase 5 langkah 4: mode 2D ---------- */
+.hub-2d {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: 56px 0 24px;
+  background: var(--navy);
+}

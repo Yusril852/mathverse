@@ -4,9 +4,11 @@ import { QUALITY_LABELS, QUALITY_LEVELS, type QualityLevel } from "@/config/qual
 export function GraphicsMenu({
   value,
   onChange,
+  onUse2D,
 }: {
   value: QualityLevel;
   onChange: (q: QualityLevel) => void;
+  onUse2D: () => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -31,6 +33,9 @@ export function GraphicsMenu({
               {QUALITY_LABELS[q]}
             </button>
           ))}
+          <button type="button" onClick={onUse2D}>
+            Mode 2D (ringan)
+          </button>
         </div>
       )}
     </div>

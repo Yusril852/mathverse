@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 5 Langkah 4: mode 2D (2026-12-21)
+- `config/mode.ts` dan `Hub2D`: otomatis saat tanpa WebGL atau galat dunia, atau dipilih dari menu Grafis; `?mode=` diutamakan. Tes menjadi 126.
+
 ## Fase 5 Langkah 3: pilihan grafis (2026-12-21)
 - Preset dipindah ke `src/config/quality.ts`. Menu "Grafis" (Rendah/Sedang/Tinggi) disimpan di `localStorage`; `?q=` tetap diutamakan. Default Rendah untuk RAM ≤ 2 GB. Tes menjadi 123.
 
