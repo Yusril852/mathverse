@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { QualityLevel } from "@/config/quality";
 import { AnimationController } from "./avatar/animation";
 import { createAvatarRig, type AvatarAppearance } from "./avatar/createAvatar";
 import { ThirdPersonCamera } from "./camera/thirdPersonCamera";
@@ -8,7 +9,6 @@ import { supportHeight } from "./engine/collision";
 import { createEngine } from "./engine/createEngine";
 import { clamp } from "./engine/mathUtils";
 import { createPlayer, horizontalSpeed, updatePlayer } from "./engine/player";
-import type { QualityLevel } from "./engine/quality";
 import { findInteractable, type Interactable } from "./interaction";
 import { addLighting } from "./world/lighting";
 import { buildHubWorld } from "./world/hubWorld";

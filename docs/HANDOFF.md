@@ -15,7 +15,7 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
   - `users/{uid}`: data privat siswa/admin
   - `publicProfiles/{uid}`: data publik terautentikasi (`publicUsername` acak 5 karakter aman tanpa `0/O/1/I`, contoh `Aljabar-7K4M2`)
   - `schoolRosters/smpn3kaliwungu`: 6 kelas (`7A`–`7F`), diimpor dari `.txt`/`.json` melalui `/admin` (total uji: 192 siswa / 32 per kelas)
-- **Preset grafis:** tetap di `src/game/engine/quality.ts` sampai evaluasi/pemindahan pada Fase 5.
+- **Preset grafis:** di `src/config/quality.ts` (dipindah pada Fase 5 Langkah 3). Prioritas: `?q=` di URL, lalu pilihan tersimpan (`localStorage` kunci `mv.graphics`), lalu default perangkat (RAM ≤ 2 GB mulai dari Rendah, selain itu Sedang).
 - **Keamanan `firestore.rules` (revisi-3):** aturan `allow` dipecah (admin vs pemilik), semua akses field memakai `.get()` berdefault, serta `existsAfter` sebelum `getAfter`. Hasil `npm run test:rules`: **19/19 lulus (`code 0`)**; seluruh aturan admin bersih, `evaluation error` hanya muncul pada tahap spekulatif emulator (`L66`, `L78`, `L81`) untuk `writeBatch`/`serverTimestamp` pemilik sementara evaluasi tahap akhir bersih `false`.
 - **Dilarang masuk repo / ZIP:** `.env.local`, `.firebaserc`, `service-account*.json`, `*daftar_nama*`, `firestore-debug.log`, `node_modules/`, `dist/`.
 
@@ -26,8 +26,9 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Fase 4 (Core 3D Game Engine):** selesai di kode (fisika+tabrakan+lompat, kamera orang ketiga halus, avatar voxel + 9 slot, 6 animasi, interaksi tombol E, arena uji, fondasi presence RTDB belum tersambung, HUD, `?debug=1&q=`; 109 tes unit / 17 berkas, build sukses). Belum diuji di browser/HP nyata.
 - **Produksi (laporan pemilik):** Fase 4 sudah di-deploy ke `https://mathverse-vii.web.app` (13 berkas di `dist`, release complete). Akun admin di laptop berfungsi baik. Redmi Note 10 Pro (Chrome Android): `/hub?debug=1&q=low` tampil normal, FPS diam stabil 60; `/login` dan `/admin` tidak terpotong; avatar belum bisa digerakkan (kontrol sentuh belum ada di Fase 4).
 - **Fase 5 Langkah 1 (kontrol sentuh):** di-deploy dan lulus uji pemilik di Redmi Note 10 Pro (potret/lanskap, multi-touch, tanpa pull-to-refresh, tombol Aksi, ukuran dan sensitivitas nyaman); FPS saat memutar kamera 60 pada low/medium/high; desktop normal.
-- **Fase 5 Langkah 2 (layar muat, petunjuk landscape, HUD HP):** selesai di kode, belum di-deploy. **Jangan mulai Langkah 3 tanpa persetujuan pemilik.**
-- **Pending verifikasi pengguna:** deploy dan uji Langkah 2; login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
+- **Fase 5 Langkah 2 (layar muat, petunjuk landscape, HUD HP):** di-deploy dan lulus kelima butir uji pemilik di Redmi Note 10 Pro.
+- **Fase 5 Langkah 3 (preset ke `src/config/`, pilihan grafis):** selesai di kode, belum di-deploy. **Jangan mulai Langkah 4 (fallback 2D) tanpa persetujuan pemilik.**
+- **Pending verifikasi pengguna:** deploy dan uji Langkah 3; login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
 
 ## 4. Tugas Berikutnya
 - **Fase 5 — Mobile Control & Performance Optimization** (Langkah 1 selesai; **jangan mulai Langkah 2–4 sebelum pemilik menguji sentuh di HP**):
@@ -51,7 +52,8 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
   3. Fase 4 belum diuji di browser/HP nyata: rasa kontrol, kehalusan kamera, FPS di Android. HP belum punya kontrol sentuh sampai Fase 5.
 - **Satu langkah berikutnya yang pasti:** pemilik menjalankan `npm run dev`, mencoba `/hub` di desktop (WASD, Spasi, E, V, seret mouse), lalu mengukur FPS HP lewat `/hub?debug=1&q=low`, melaporkan hasil, dan menyetujui Fase 5.
 
-## 7. Pembaruan sesi (Fase 5 Langkah 2)
-- **Diubah:** `components/GameCanvas.tsx` (layar muat, pesan gagal + muat ulang, petunjuk landscape yang bisa ditutup, tanpa fullscreen atau kunci orientasi) dan `styles/global.css` (safe-area, tata letak HUD potret/lanskap).
-- **Kendala terbuka:** `evaluation error` `L66`, `L78`, `L81`.
-- **Satu langkah berikutnya yang pasti:** pemilik deploy dan menguji Langkah 2 di HP, lalu memutuskan Langkah 3.
+## 7. Pembaruan sesi (Fase 5 Langkah 3)
+- **Diubah:** `src/config/quality.ts` + tes (pengganti `game/engine/quality.ts`), `components/GraphicsMenu.tsx`, `GameCanvas.tsx`, `createEngine.ts`, `createGame.ts`, CSS. Kontrol sentuh dan keyboard tidak diubah. Mengganti grafis berlaku langsung tanpa memuat ulang dunia, jadi posisi pemain tetap.
+- **Hasil tes:** `typecheck` dan `lint` bersih, 123 tes (18 berkas) lulus, `build` sukses. Emulasi Chromium: resolusi kanvas berubah saat memilih Tinggi, pilihan bertahan setelah muat ulang, `?q=low` menang atas pilihan tersimpan, gerak dan lompat normal.
+- **Kendala terbuka:** `evaluation error` `L66`, `L78`, `L81`; HP kelas bawah belum teruji.
+- **Satu langkah berikutnya yang pasti:** pemilik deploy dan menguji Langkah 3 di HP, lalu memutuskan Langkah 4.

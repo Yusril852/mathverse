@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { getQualityPreset, type QualityLevel } from "./quality";
+import { getQualityPreset, type QualityLevel } from "@/config/quality";
 
 export interface RenderStats {
   calls: number;

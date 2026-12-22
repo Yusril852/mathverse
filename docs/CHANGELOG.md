@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 5 Langkah 3: pilihan grafis (2026-12-21)
+- Preset dipindah ke `src/config/quality.ts`. Menu "Grafis" (Rendah/Sedang/Tinggi) disimpan di `localStorage`; `?q=` tetap diutamakan. Default Rendah untuk RAM ≤ 2 GB. Tes menjadi 123.
+
 ## Fase 5 Langkah 2: layar muat dan HUD HP (2026-12-21)
 - Layar muat, pesan gagal muat, petunjuk landscape yang bisa ditutup, safe-area dan tata letak HUD.
 

@@ -1,17 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/app/authContext";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
+import { GraphicsMenu } from "@/components/GraphicsMenu";
 import { TouchControls } from "@/components/TouchControls";
+import {
+  readStoredQuality,
+  resolveQuality,
+  saveQuality,
+  type QualityLevel,
+} from "@/config/quality";
 import { TouchInput } from "@/game/controls/touch";
 import { createGame, type Game, type GameStats } from "@/game/createGame";
-import { parseQuality } from "@/game/engine/quality";
 import { isWebGLAvailable } from "@/game/engine/support";
 import { getPublicProfile } from "@/services/publicProfile";
 import type { AvatarConfig } from "@/types";
 
 const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
-const QUALITY = parseQuality(params.get("q"));
 const DEBUG = params.get("debug") === "1";
+
+const initialQuality = () =>
+  resolveQuality(
+    params.get("q"),
+    readStoredQuality(() => window.localStorage),
+    (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+  );
 
 export function GameCanvas() {
   const { profile } = useAuth();
@@ -26,6 +38,8 @@ export function GameCanvas() {
   const [touchInput] = useState(() => new TouchInput());
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [hideHint, setHideHint] = useState(false);
+  const [quality, setQuality] = useState(initialQuality);
+  const qualityRef = useRef(quality);
   const uid = profile?.uid;
 
   useEffect(() => {
@@ -37,7 +51,7 @@ export function GameCanvas() {
     const start = () => {
       try {
         game = createGame(el, {
-          quality: QUALITY,
+          quality: qualityRef.current,
           avatar: avatarRef.current,
           touch: touch ? touchInput : undefined,
           onPrompt: setPrompt,
@@ -79,6 +93,13 @@ export function GameCanvas() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  const changeQuality = (q: QualityLevel) => {
+    qualityRef.current = q;
+    setQuality(q);
+    saveQuality(() => window.localStorage, q);
+    gameRef.current?.setQuality(q);
+  };
+
   if (!supported) {
     return (
       <p className="notice">
@@ -89,7 +110,7 @@ export function GameCanvas() {
 
   return (
     <>
-      <div ref={ref} className="game-canvas" />
+      <div ref={ref} className={touch ? "game-canvas" : "game-canvas desktop"} />
       {status === "loading" && (
         <div className="hub-state" role="status">
           <div className="hub-spinner" aria-hidden="true" />
@@ -107,6 +128,7 @@ export function GameCanvas() {
       {touch && status === "ready" && (
         <TouchControls input={touchInput} canInteract={prompt !== null} />
       )}
+      {status === "ready" && <GraphicsMenu value={quality} onChange={changeQuality} />}
       {touch && status === "ready" && !hideHint && (
         <div className="rotate-hint">
           <span>Putar HP ke posisi mendatar agar pandangan lebih luas.</span>
@@ -127,7 +149,7 @@ export function GameCanvas() {
         {stats && (
           <p className="hud-stats">
             {stats.fps} FPS · {stats.calls} draw · {Math.round(stats.triangles / 1000)}k segitiga ·{" "}
-            {QUALITY}
+            {quality}
           </p>
         )}
       </div>

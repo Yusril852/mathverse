@@ -62,3 +62,6 @@ Uji performa di HP (bagian dari exit gate Fase 4):
 1. Buka alamat di atas di Android Chrome, login dulu bila diminta.
 2. Catat FPS diam dan saat memutar tampilan, untuk `q=low`, `medium`, `high`. Target spec: ≥30 FPS di HP kelas bawah, 45-60 FPS di kelas menengah ke atas.
 3. Laporkan tipe HP, preset, FPS, draw call, dan segitiga sebagai bahan Fase 5.
+
+## Pilihan grafis (Fase 5 Langkah 3)
+Tombol "Grafis: Sedang" di HUD membuka tiga pilihan (Rendah, Sedang, Tinggi) dan berlaku langsung. Uji di HP (belum dijalankan): pilih tiap level; muat ulang, pilihan bertahan; `?q=low` mengalahkan pilihan tersimpan; joystick dan tombol tetap lancar; di desktop Spasi tetap lompat setelah memilih.

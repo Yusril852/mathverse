@@ -21,7 +21,7 @@ Exit gate Fase 2 menurut [MASTER_SPEC](MASTER_SPEC.md): login di HP/desktop tanp
 
 Hasil uji pemilik (lokal): `npm run test:rules` 19/19 lulus; login Google, impor roster, dan nonaktifkan akun lancar. Sisa: 5 tes penolakan menampilkan `evaluation error` di stderr (L24, L53, L63 pada rules lama). `firestore.rules` sudah dirapikan (pecah `||` jadi `allow` terpisah, semua akses field dan token memakai `get()`); **Hasil uji pemilik setelah perbaikan: 19/19 lulus (code 0); aturan admin bersih; sisa `evaluation error` hanya di jalur pemilik (L66, L78, L81) pada tahap spekulatif emulator.** Exit gate "tanpa evaluation error" belum sepenuhnya terpenuhi menurut spec; dicatat sebagai kendala terbuka di `HANDOFF.md`.
 
-Keputusan pemilik: preset grafis tetap di `src/game/engine/quality.ts` sampai Fase 5; `publicUsername` tetap 5 karakter; Fase 3 mengikuti 2 peran (admin, student) dan tidak membuat shell Teacher/Guardian Dashboard.
+Keputusan pemilik: preset grafis semula di `src/game/engine/quality.ts`, sejak Fase 5 Langkah 3 ada di `src/config/quality.ts`; `publicUsername` tetap 5 karakter; Fase 3 mengikuti 2 peran (admin, student) dan tidak membuat shell Teacher/Guardian Dashboard.
 
 Berikutnya: **Fase 3 (UI/UX & Main Interface)**, hanya setelah Fase 2 disetujui.
 
@@ -71,8 +71,8 @@ Di-deploy ke `https://mathverse-vii.web.app` (13 berkas, release complete). Lapt
 | Pekerjaan | Status |
 | --------- | ------ |
 | Langkah 1: joystick, swipe kamera + sensitivitas, Lompat, Aksi, Lari, multi-touch | Selesai; **lulus uji di Redmi Note 10 Pro** (FPS putar 60 pada low/medium/high) |
-| Langkah 2: HUD mobile, petunjuk landscape, loading screen | Selesai di kode; belum diuji di HP |
-| Langkah 3: preset ke `src/config/`, pilihan grafis, optimasi | Belum |
+| Langkah 2: HUD mobile, petunjuk landscape, loading screen | Selesai; **lulus uji di Redmi Note 10 Pro** |
+| Langkah 3: preset ke `src/config/`, pilihan grafis Rendah/Sedang/Tinggi | Selesai di kode; belum diuji di HP |
 | Langkah 4: fallback 2D | Belum |
 
 Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentuh emulasi Chromium. Angka tes dan emulasi di atas berlaku juga setelah Langkah 2.
