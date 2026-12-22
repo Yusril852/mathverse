@@ -82,7 +82,7 @@ Fase 5 ditutup atas persetujuan pemilik.
 | Pekerjaan | Status |
 | --------- | ------ |
 | Langkah 1: layout Central Hub (area wajib, bangunan dan gerbang terkunci) | Selesai di kode; belum diuji di HP |
-| Tambahan: Pak Yusril di 9 tempat dengan dialog tanya-jawab teks tetap | Selesai di kode; belum diuji di HP |
+| Revisi Hub: 1 Pak Yusril, tanya-jawab pada benda, Math Guardian orb, draw call turun | Selesai di kode; belum diuji di HP |
 | Langkah 2: RTDB sisi klien dan rules | Belum |
 | Langkah 3: avatar pemain lain | Belum |
 | Langkah 4: uji rules RTDB, uji HP, dokumen | Belum |

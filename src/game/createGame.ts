@@ -47,6 +47,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const engine = createEngine(container, opts.quality);
   addLighting(engine.scene);
   const world = buildHubWorld(engine.scene);
+  world.setQuality(opts.quality);
   const rig = createAvatarRig(opts.avatar);
   engine.scene.add(rig.object);
 
@@ -96,11 +97,12 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
 
   let paused = false;
   const act = (it: Interactable) => {
-    if (it.action.type === "teacher") {
+    if (it.action.type === "teacher" || it.action.type === "info") {
       anim.play("interact");
       opts.onTalk(it.action.place);
       return;
     }
+    world.onInteract(it.id);
     opts.onMessage(it.action.text);
     anim.play(it.action.type === "celebrate" ? "victory" : "interact");
   };
@@ -148,6 +150,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     shadow.position.set(player.x, ground + 0.03, player.z);
     shadow.scale.setScalar(1 - clamp((player.y - ground) / 6, 0, 0.5));
 
+    world.update(dt, player.x, player.z);
     cam.update(dt, player.x, player.y, player.z);
 
     if (opts.onStats) {
@@ -163,7 +166,10 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
 
   return {
     setAvatar: (a) => rig.setAppearance(a),
-    setQuality: (q) => engine.setQuality(q),
+    setQuality: (q) => {
+      engine.setQuality(q);
+      world.setQuality(q);
+    },
     celebrate: () => anim.play("victory"),
     setPaused: (p) => {
       paused = p;

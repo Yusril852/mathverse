@@ -70,8 +70,12 @@ export function createEngine(container: HTMLElement, quality: QualityLevel = "me
       renderer.setAnimationLoop(null);
       observer.disconnect();
       scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          obj.geometry.dispose();
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) obj.geometry.dispose();
+        if (
+          obj instanceof THREE.Mesh ||
+          obj instanceof THREE.Points ||
+          obj instanceof THREE.Sprite
+        ) {
           const m = obj.material as THREE.Material | THREE.Material[];
           (Array.isArray(m) ? m : [m]).forEach((x) => x.dispose());
         }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TEACHER_NAME, TEACHER_TOPICS, type TeacherPlaceId } from "@/game/npc/teacherData";
 
-/** Dialog tanya-jawab dengan Pak Yusril. Pertanyaan dan jawabannya berupa teks tetap per tempat. */
+/** Dialog tanya-jawab (Pak Yusril atau catatan di benda pajangan). Teks tetap per tempat. */
 export function TeacherDialog({ place, onClose }: { place: TeacherPlaceId; onClose: () => void }) {
   const topic = TEACHER_TOPICS[place];
   const [answerId, setAnswerId] = useState<string | null>(null);
@@ -24,7 +24,15 @@ export function TeacherDialog({ place, onClose }: { place: TeacherPlaceId; onClo
         onClick={(e) => e.stopPropagation()}
       >
         <p className="teacher-name">
-          {TEACHER_NAME} <span className="muted">· {topic.place}</span>
+          {place === "spawn" ? (
+            <>
+              {TEACHER_NAME} <span className="muted">· {topic.place}</span>
+            </>
+          ) : (
+            <>
+              {topic.place} <span className="muted">· catatan dari {TEACHER_NAME}</span>
+            </>
+          )}
         </p>
         <p>{answer ? answer.a : topic.greeting}</p>
         <div className="teacher-options">

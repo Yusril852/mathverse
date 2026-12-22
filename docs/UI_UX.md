@@ -72,5 +72,10 @@ Halaman ringan tanpa WebGL; berisi penjelasan, dan konten misi menyusul di Fase 
 ## Central Hub (Fase 6 Langkah 1)
 Uji di HP (belum dijalankan): jalan ke Main Portal, Papan Misi, Math Guardian, Plaza Komunitas, Aula Prestasi, Toko Item, dan tiga gerbang; tiap tombol Aksi memunculkan pesan singkat tanpa tombol mati; avatar tidak tersangkut; catat FPS `q=low|medium|high` (draw call kini sekitar 134).
 
-## Pak Yusril (Fase 6)
-Uji di HP (belum dijalankan): di titik awal tombol Aksi muncul dan membuka dialog; pilih tiap pertanyaan, jawaban tampil dan pertanyaan lain tetap bisa dipilih; teks terbaca di layar 360 px tanpa terpotong; avatar diam saat dialog; "Tutup" atau ketuk di luar panel menutup dialog, joystick bekerja lagi; Pak Yusril terlihat lebih tinggi dari avatar dan namanya terbaca dari jauh; ulangi di 9 tempat.
+## Pak Yusril, benda info, dan orb (Fase 6, revisi)
+Uji di HP (belum dijalankan):
+1. Masuk Hub: Pak Yusril dan orb terlihat dari spawn; tombol Aksi muncul di dekat Pak Yusril, ia menoleh dan melambai, dialog menyebut orb.
+2. Dekati orb (±5 satuan): orb turun, menoleh, cincin lebih cepat; Aksi memunculkan pesan, ikon "!" meredup.
+3. Delapan benda info: kios portal, Papan Misi, papan aturan plaza, podium, etalase, tiga pilar gerbang; petunjuk HUD muncul saat dekat dan dialog terbaca penuh di 360 px.
+4. Avatar diam saat dialog; setelah "Tutup" joystick bekerja; tidak tersangkut di benda.
+5. FPS `q=low|medium|high` dan bandingkan dengan sebelum revisi (di emulasi: draw call maks 123 turun menjadi 52); pastikan `q=low` tanpa kerucut cahaya.

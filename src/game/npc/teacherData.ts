@@ -33,7 +33,8 @@ const ASK_LESSON: TeacherQA = {
 export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   spawn: {
     place: "Titik Awal",
-    greeting: "Selamat datang di MathVerse VII! Bapak Pak Yusril, gurumu di sini. Mau tanya apa?",
+    greeting:
+      "Selamat datang di MathVerse VII! Bapak Pak Yusril, gurumu di sini. Oh ya, hampiri orb cahaya di sebelah Papan Misi. Itu Math Guardian, penjaga yang akan memberimu misi. Mau tanya apa?",
     questions: [
       {
         id: "gerak",
@@ -55,7 +56,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "main-portal": {
     place: "Portal Utama",
-    greeting: "Ini Portal Utama, pusat perjalananmu. Ada yang ingin ditanyakan?",
+    greeting: "Kios Portal Utama, pusat perjalananmu menuju tiga kerajaan. Mau tahu apa?",
     questions: [
       {
         id: "fungsi",
@@ -72,7 +73,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "quest-board": {
     place: "Papan Misi",
-    greeting: "Selamat datang di Papan Misi. Mau tahu apa?",
+    greeting: "Papan Misi. Mau tahu apa?",
     questions: [
       {
         id: "apa-misi",
@@ -82,14 +83,14 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "menunggu",
         q: "Apa yang bisa kulakukan sambil menunggu?",
-        a: "Jelajahi Hub, coba melompati tangga kotak, dan kenali tempat-tempatnya. Sapa Bapak di setiap tempat kalau ada yang ingin ditanyakan.",
+        a: "Jelajahi Hub, coba melompati tangga kotak, dan kenali tempat-tempatnya. Sapa Pak Yusril di dekat titik awal kalau ada yang ingin ditanyakan.",
       },
       ASK_LESSON,
     ],
   },
   "community-plaza": {
     place: "Plaza Komunitas",
-    greeting: "Ini Plaza Komunitas, tempat berkumpul. Silakan bertanya.",
+    greeting: "Papan aturan Plaza Komunitas, tempat berkumpul. Mau tahu apa?",
     questions: [
       {
         id: "fungsi",
@@ -106,7 +107,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "achievement-hall": {
     place: "Aula Prestasi",
-    greeting: "Aula Prestasi masih terkunci, tapi Bapak bisa jelaskan isinya.",
+    greeting: "Podium Aula Prestasi. Aulanya masih terkunci, tapi ini penjelasan isinya.",
     questions: [
       {
         id: "isi",
@@ -123,7 +124,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "item-shop": {
     place: "Toko Item",
-    greeting: "Toko Item masih terkunci. Ada yang ingin kamu tanyakan?",
+    greeting: "Etalase Toko Item. Tokonya masih terkunci. Mau tahu apa?",
     questions: [
       {
         id: "isi",
@@ -140,7 +141,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "gate-aljabar": {
     place: "Gerbang Kerajaan Aljabar",
-    greeting: "Ini gerbang Kerajaan Aljabar. Mau tahu apa di baliknya?",
+    greeting: "Pilar Kerajaan Aljabar. Gerbangnya masih terkunci. Mau tahu apa di baliknya?",
     questions: [
       {
         id: "isi",
@@ -157,7 +158,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "gate-geometri": {
     place: "Gerbang Kerajaan Geometri",
-    greeting: "Ini gerbang Kerajaan Geometri. Silakan bertanya.",
+    greeting: "Pilar Kerajaan Geometri. Gerbangnya masih terkunci. Silakan bertanya.",
     questions: [
       {
         id: "isi",
@@ -174,7 +175,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "gate-statistika": {
     place: "Gerbang Kerajaan Statistika",
-    greeting: "Ini gerbang Kerajaan Statistika. Ada pertanyaan?",
+    greeting: "Pilar Kerajaan Statistika. Gerbangnya masih terkunci. Ada pertanyaan?",
     questions: [
       {
         id: "isi",

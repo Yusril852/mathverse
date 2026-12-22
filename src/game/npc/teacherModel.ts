@@ -4,6 +4,7 @@ import { TEACHER_NAME } from "./teacherData";
 
 /** Skala dewasa terhadap avatar pemain (tinggi pemain ±3,1 satuan). */
 export const TEACHER_SCALE = 1.3;
+export const TEACHER_NEAR = 7;
 
 const C = {
   skin: "#e0b48a",
@@ -19,8 +20,8 @@ const C = {
 
 type Part = [w: number, h: number, d: number, x: number, y: number, z: number, color: string];
 
-// Baju dinas biru tua dengan lencana emas dan papan nama putih, celana gelap. Menghadap +z.
-const PARTS: Part[] = [
+// Baju dinas biru tua dengan lencana emas dan papan nama, celana gelap. Menghadap +z.
+const BODY: Part[] = [
   [0.4, 0.85, 0.4, -0.25, 0.575, 0, C.pants],
   [0.4, 0.85, 0.4, 0.25, 0.575, 0, C.pants],
   [0.42, 0.2, 0.54, -0.25, 0.1, 0.05, C.shoes],
@@ -34,25 +35,30 @@ const PARTS: Part[] = [
   [0.3, 0.07, 0.5, -0.5, 2.1, 0, C.gold],
   [0.3, 0.07, 0.5, 0.5, 2.1, 0, C.gold],
   [0.37, 0.85, 0.37, -0.7, 1.58, 0, C.shirt],
-  [0.37, 0.85, 0.37, 0.7, 1.58, 0, C.shirt],
   [0.35, 0.25, 0.35, -0.7, 1.03, 0, C.skin],
-  [0.35, 0.25, 0.35, 0.7, 1.03, 0, C.skin],
   [0.9, 0.9, 0.9, 0, 2.55, 0, C.skin],
   [0.96, 0.3, 0.96, 0, 2.95, 0, C.hair],
   [0.14, 0.14, 0.05, -0.2, 2.6, 0.46, C.eye],
   [0.14, 0.14, 0.05, 0.2, 2.6, 0.46, C.eye],
 ];
 
-let sharedGeometry: THREE.BufferGeometry | null = null;
-let sharedMaterial: THREE.MeshLambertMaterial | null = null;
-let sharedLabel: THREE.SpriteMaterial | null = null;
+// Lengan kanan terpisah (berputar dari bahu) agar bisa melambai.
+const SHOULDER = { x: 0.7, y: 2.0 };
+const ARM: Part[] = [
+  [0.37, 0.85, 0.37, 0, -0.42, 0, C.shirt],
+  [0.35, 0.25, 0.35, 0, -0.97, 0, C.skin],
+];
 
-function geometry(): THREE.BufferGeometry {
-  if (sharedGeometry) return sharedGeometry;
+let bodyGeo: THREE.BufferGeometry | null = null;
+let armGeo: THREE.BufferGeometry | null = null;
+let material: THREE.MeshLambertMaterial | null = null;
+let label: THREE.SpriteMaterial | null = null;
+
+function merge(parts: Part[], dx = 0, dy = 0): THREE.BufferGeometry {
   const color = new THREE.Color();
-  const parts = PARTS.map(([w, h, d, x, y, z, c]) => {
+  const geos = parts.map(([w, h, d, x, y, z, c]) => {
     const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
-    g.translate(x, y, z);
+    g.translate(x + dx, y + dy, z);
     color.set(c);
     const n = g.getAttribute("position").count;
     const arr = new Float32Array(n * 3);
@@ -60,14 +66,14 @@ function geometry(): THREE.BufferGeometry {
     g.setAttribute("color", new THREE.BufferAttribute(arr, 3));
     return g;
   });
-  sharedGeometry = mergeGeometries(parts, false);
-  parts.forEach((p) => p.dispose());
-  return sharedGeometry as THREE.BufferGeometry;
+  const out = mergeGeometries(geos) as THREE.BufferGeometry;
+  geos.forEach((g) => g.dispose());
+  return out;
 }
 
 /** Label nama di atas kepala. Tanpa DOM (mis. pengujian) label dilewati. */
 function labelMaterial(): THREE.SpriteMaterial | null {
-  if (sharedLabel) return sharedLabel;
+  if (label) return label;
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   canvas.width = 256;
@@ -88,24 +94,64 @@ function labelMaterial(): THREE.SpriteMaterial | null {
   ctx.fillText(TEACHER_NAME, 128, 34);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  sharedLabel = new THREE.SpriteMaterial({ map: tex, transparent: true });
-  return sharedLabel;
+  label = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  return label;
 }
 
-/** Pak Yusril: satu mesh gabungan (satu draw call) berskala dewasa, plus label nama. */
-export function buildTeacher(): THREE.Group {
-  sharedMaterial ??= new THREE.MeshLambertMaterial({ vertexColors: true });
+const angleDelta = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+export interface Teacher {
+  object: THREE.Group;
+  update: (dt: number, t: number, px: number, pz: number) => void;
+}
+
+/**
+ * Pak Yusril: dua mesh (badan dan lengan kanan) berskala dewasa plus label nama. Diam di tempat,
+ * bernapas pelan, menoleh ke pemain dan melambai bila didekati.
+ */
+export function buildTeacher(x: number, z: number, baseYaw: number): Teacher {
+  bodyGeo ??= merge(BODY);
+  armGeo ??= merge(ARM);
+  material ??= new THREE.MeshLambertMaterial({ vertexColors: true });
+
   const root = new THREE.Group();
   root.name = "teacher";
-  const body = new THREE.Mesh(geometry(), sharedMaterial);
-  body.scale.setScalar(TEACHER_SCALE);
-  root.add(body);
-  const label = labelMaterial();
-  if (label) {
-    const s = new THREE.Sprite(label);
+  root.position.set(x, 0, z);
+  root.rotation.y = baseYaw;
+
+  const figure = new THREE.Group();
+  figure.scale.setScalar(TEACHER_SCALE);
+  root.add(figure);
+  figure.add(new THREE.Mesh(bodyGeo, material));
+  const shoulder = new THREE.Group();
+  shoulder.position.set(SHOULDER.x, SHOULDER.y, 0);
+  shoulder.add(new THREE.Mesh(armGeo, material));
+  figure.add(shoulder);
+
+  const mat = labelMaterial();
+  if (mat) {
+    const s = new THREE.Sprite(mat);
     s.scale.set(3.2, 0.8, 1);
     s.position.y = 3.2 * TEACHER_SCALE + 0.7;
     root.add(s);
   }
-  return root;
+
+  let wave = 0;
+  return {
+    object: root,
+    update: (dt, t, px, pz) => {
+      const dx = px - x;
+      const dz = pz - z;
+      const near = Math.hypot(dx, dz) < TEACHER_NEAR;
+      const k = Math.min(1, dt * 4);
+      root.rotation.y += angleDelta(root.rotation.y, near ? Math.atan2(dx, dz) : baseYaw) * k;
+      wave += ((near ? 1 : 0) - wave) * k;
+      const breathe = Math.sin(t * 1.6);
+      figure.scale.set(TEACHER_SCALE, TEACHER_SCALE * (1 + 0.012 * breathe), TEACHER_SCALE);
+      figure.rotation.z = Math.sin(t * 0.9) * 0.012;
+      const idle = Math.sin(t * 1.3) * 0.05;
+      const raised = 2.5 + Math.sin(t * 7) * 0.22;
+      shoulder.rotation.z = idle * (1 - wave) + raised * wave;
+    },
+  };
 }

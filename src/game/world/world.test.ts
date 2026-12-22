@@ -38,12 +38,12 @@ describe("buildHubWorld", () => {
     ])
       expect(ids).toContain(id);
   });
-  it("gerbang kerajaan, Aula Prestasi, dan Toko Item berstatus terkunci", () => {
+  it("gerbang kerajaan, Aula Prestasi, dan Toko Item bertanda segera hadir di petunjuk", () => {
     const locked = world.interactables.filter(
       (i) => i.id.startsWith("gate-") || i.id === "achievement-hall" || i.id === "item-shop",
     );
     expect(locked).toHaveLength(5);
-    for (const it of locked) expect(it.action.text).toMatch(/terkunci/);
+    for (const it of locked) expect(it.prompt).toMatch(/segera hadir/);
   });
   it("semua objek interaksi dan spawn berada di dalam batas dunia", () => {
     for (const it of world.interactables) {

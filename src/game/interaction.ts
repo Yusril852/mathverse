@@ -3,7 +3,10 @@ import type { TeacherPlaceId } from "@/game/npc/teacherData";
 export type InteractAction =
   | { type: "message"; text: string }
   | { type: "celebrate"; text: string }
-  | { type: "teacher"; place: TeacherPlaceId; text: string };
+  /** Pak Yusril di dekat titik awal. */
+  | { type: "teacher"; place: TeacherPlaceId; text: string }
+  /** Benda pajangan yang membuka tanya-jawab (papan, kios, pilar). */
+  | { type: "info"; place: TeacherPlaceId; text: string };
 
 export interface Interactable {
   id: string;
