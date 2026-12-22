@@ -2,8 +2,9 @@ import { angleDiff, lerp } from "@/game/engine/mathUtils";
 import type { AnimState } from "@/game/avatar/animation";
 
 /**
- * Kontrak kehadiran multiplayer (RTDB, jalur `presence/{worldId}/{uid}`). Fase 4 hanya menyiapkan
- * tipe, throttling, dan interpolasi. Penyambungan ke RTDB dikerjakan di Fase 6.
+ * Kontrak kehadiran multiplayer (RTDB, jalur `presence/{worldId}/{uid}`). Fase 4 menyiapkan
+ * tipe, throttling, dan interpolasi; Fase 6 Langkah 2 menyambungkan pengiriman posisi sendiri
+ * (`PresencePublisher`, `services/presence.ts`). Menampilkan pemain lain menyusul di Langkah 3.
  * Tidak berisi data pribadi: nama tampil diambil dari publicProfiles/{uid}.
  */
 export interface PresenceState {
@@ -16,11 +17,15 @@ export interface PresenceState {
   t: number;
 }
 
+/** Jalur RTDB satu-satunya dunia saat ini. Aturan database.rules.json hanya menerima nilai ini. */
+export const WORLD_ID = "hub";
+
 export const PRESENCE = {
-  sendIntervalMs: 100,
+  // 200 ms (5 Hz) menjaga unduhan RTDB Spark (10 GB/bulan) aman untuk satu kelas yang bergerak bersamaan.
+  sendIntervalMs: 200,
   minMove: 0.05,
   minRot: 0.05,
-  interpDelayMs: 120,
+  interpDelayMs: 250,
   maxBuffer: 20,
 } as const;
 

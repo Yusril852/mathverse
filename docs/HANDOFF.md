@@ -29,13 +29,13 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Fase 5 Langkah 2 (layar muat, petunjuk landscape, HUD HP):** di-deploy dan lulus kelima butir uji pemilik di Redmi Note 10 Pro.
 - **Fase 5 Langkah 3 (preset ke `src/config/`, pilihan grafis):** selesai di kode; pemilik menyetujui lanjut ke Langkah 4.
 - **Fase 5 Langkah 4 (mode 2D):** selesai di kode, belum di-deploy. Fase 5 lengkap di kode. **Jangan mulai Fase 6 tanpa persetujuan pemilik.**
-- **Pending verifikasi pengguna:** deploy dan uji Fase 5 Langkah 3 dan 4 serta Hub revisi; login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
+- **Pending verifikasi pengguna:** buat Realtime Database, isi `VITE_FIREBASE_DATABASE_URL`, deploy hosting+database, dan lihat node `presence/hub/{uid}` di Console; login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
 
 ## 4. Tugas Berikutnya
 - **Fase 5 ditutup** atas persetujuan pemilik. Langkah 1 dan 2 lulus uji di Redmi Note 10 Pro; Langkah 3 dan 4 (pilihan grafis, mode 2D) selesai di kode dan menunggu uji HP bersama Langkah berikutnya.
 - **Fase 6 — Central Hub & World Navigation** (rencana 4 langkah; **kerjakan satu per satu dengan persetujuan pemilik**):
   1. **Selesai di kode (direvisi atas permintaan pemilik):** Central Hub dengan **satu** Pak Yusril dekat titik awal; tanya-jawab lain melekat pada benda; Math Guardian berupa orb melayang. Dialog NPC umum dan misi menunggu Fase 7.
-  2. Kehadiran RTDB, sisi klien: `database.rules.json`, `firebase.json`, `databaseURL` di env, publikasi posisi lewat `game/net/presence.ts` (kontrak sudah ada), `onDisconnect`. Pemilik perlu mengaktifkan Realtime Database di Firebase Console (Spark).
+  2. **Selesai di kode, belum diuji dengan RTDB sungguhan:** kirim posisi sendiri ke RTDB (`database.rules.json`, `firebase.json`, `VITE_FIREBASE_DATABASE_URL`, `PresencePublisher`, `services/presence.ts`, `onDisconnect`). Pemilik perlu membuat Realtime Database di Console (lihat `docs/FIREBASE_SETUP.md`).
   3. Render avatar pemain lain dengan `publicUsername` dan avatar dari `publicProfiles`, interpolasi, batas jumlah pemain terlihat.
   4. Uji rules RTDB di emulator, uji HP, dokumen.
   - **Batas keras:** tetap 2 role; RTDB tidak boleh memuat email, nama asli, atau data `users/{uid}`; portal yang fasenya belum selesai tetap terkunci, bukan tombol rusak.
@@ -61,5 +61,13 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Performa:** benda statis Hub kini digabung per warna (`world/batch.ts`). Draw call di Chromium emulasi (medium, 8 sudut pandang): sebelum maks 123, rata-rata 73; sesudah maks 52, rata-rata 43,5. Jumlah objek dunia (tanpa DOM): 101 mesh menjadi 34 mesh + 2 sprite + 1 points. Angka ini dari render software, bukan Redmi.
 - **Diubah:** `game/world/{hubWorld,batch,markers,textures}.ts`, `game/npc/{teacherData,teacherModel,orb}.ts`, `game/createGame.ts` (hook `world.update/setQuality/onInteract`), `engine/createEngine.ts` (dispose Points/Sprite), `interaction.ts` (aksi `info`), `TeacherDialog.tsx`, tes baru (`orb.test.ts`, `teacher.test.ts`, `world.test.ts`).
 - **Hasil tes:** `typecheck` dan `lint` bersih, 144 tes lulus, `build` sukses. Emulasi Chromium: tampilan awal memuat Pak Yusril dan orb, avatar diam saat dialog terbuka dan bergerak lagi setelah ditutup, kedelapan benda membuka dialog yang benar, orb menyapa, jalan WASD tidak tersangkut. RTDB, `firestore.rules`, dan `functions/` tidak disentuh.
-- **Kendala terbuka:** `evaluation error` `L66`, `L78`, `L81`; Fase 5 Langkah 3 dan 4 serta Hub revisi belum diuji di HP.
-- **Satu langkah berikutnya yang pasti:** pemilik deploy, menguji Hub revisi di HP (FPS `q=low|medium|high`), lalu menyetujui Langkah 2 (RTDB).
+- **Hasil uji pemilik:** FPS di Redmi Note 10 Pro rata 60 pada `q=low`, `medium`, `high` untuk Hub revisi.
+- **Kendala terbuka:** `evaluation error` `L66`, `L78`, `L81`.
+
+## 8. Pembaruan sesi (Fase 6 Langkah 2: RTDB sisi klien)
+- **Diubah/baru:** `database.rules.json`, `firebase.json` (blok `database` dan emulator 9000), `package.json` (`test:rules` kini `--only firestore,database`), `config/env.ts` (`databaseURL`, `isPresenceConfigured`), `.env.example`, `game/net/{publisher,publisher.test}.ts`, `game/net/presence.ts` (`WORLD_ID`, interval 200 ms, interpolasi 250 ms), `services/presence.ts`, `createGame.ts` (`getPresence`, `resetPresence`), `GameCanvas.tsx` (siklus koneksi), `tests/rules/rtdb.rules.test.ts`, README, `docs/FIREBASE_SETUP.md`, `docs/ARCHITECTURE.md`. `firestore.rules`, `functions/`, dan peran tidak diubah.
+- **Keputusan saya yang perlu persetujuan pemilik:** interval kirim dinaikkan dari 100 ke **200 ms** dan penundaan render dari 120 ke 250 ms (alasan: kuota unduhan Spark, lihat ARCHITECTURE). Bisa dikembalikan lewat `PRESENCE` di `game/net/presence.ts`.
+- **Hasil tes:** `typecheck` dan `lint` bersih, 150 tes lulus, `build` sukses. Uji Chromium dengan sink tiruan: terhubung sekali, kirim awal, diam tidak mengirim, jalan mengirim berkala dengan enam field, `leave` saat tab tersembunyi dan tidak mengirim saat tersembunyi, kirim ulang saat tab kembali dan saat koneksi pulih, mode 2D tidak terhubung.
+- **BELUM terverifikasi:** `database.rules.json` dan `tests/rules/rtdb.rules.test.ts` **tidak bisa dijalankan di lingkungan saya** (emulator Firebase tidak bisa diunduh). Saya hanya memeriksa logika ekspresi rules dengan evaluator sederhana (14 kasus sesuai). Jalankan `npm run test:rules` di komputer Anda (butuh Java; unduhan emulator database terjadi pertama kali) dan laporkan hasilnya, termasuk apakah 19 tes Firestore lama masih lulus. Koneksi ke RTDB sungguhan juga belum teruji.
+- **Risiko terbuka:** akun Google mana pun yang bisa login dapat menulis node kehadirannya sendiri; penutup di Fase 14. Kuota Spark perlu dibatasi di Langkah 3.
+- **Satu langkah berikutnya yang pasti:** pemilik menjalankan `npm run test:rules`, membuat Realtime Database, mengisi `VITE_FIREBASE_DATABASE_URL`, deploy hosting+database, lalu melaporkan hasilnya sebelum Langkah 3.

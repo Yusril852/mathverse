@@ -16,6 +16,7 @@ import { TouchInput } from "@/game/controls/touch";
 import { createGame, type Game, type GameStats } from "@/game/createGame";
 import type { TeacherPlaceId } from "@/game/npc/teacherData";
 import { isWebGLAvailable } from "@/game/engine/support";
+import { connectPresence, type PresenceSink } from "@/services/presence";
 import { getPublicProfile } from "@/services/publicProfile";
 import type { AvatarConfig } from "@/types";
 
@@ -33,6 +34,7 @@ export function GameCanvas() {
   const { profile } = useAuth();
   const ref = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Game | null>(null);
+  const presenceRef = useRef<PresenceSink | null>(null);
   const avatarRef = useRef<AvatarConfig>(DEFAULT_AVATAR_CONFIG);
   const [supported] = useState(isWebGLAvailable);
   const [mode, setMode] = useState<HubMode>(() =>
@@ -70,6 +72,7 @@ export function GameCanvas() {
           onPrompt: setPrompt,
           onMessage: (text) => setToast({ id: Date.now(), text }),
           onTalk: setTalk,
+          getPresence: () => presenceRef.current,
           onStats: DEBUG ? setStats : undefined,
         });
         gameRef.current = game;
@@ -107,6 +110,36 @@ export function GameCanvas() {
     const t = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // Kehadiran multiplayer: kirim posisi sendiri selama Hub 3D terbuka dan tab terlihat.
+  useEffect(() => {
+    if (!uid || mode === "2d") return;
+    let cancelled = false;
+    let sink: PresenceSink | null = null;
+    const onVisibility = () => {
+      if (!sink) return;
+      if (document.hidden) {
+        sink.leave();
+        presenceRef.current = null;
+      } else {
+        gameRef.current?.resetPresence();
+        presenceRef.current = sink;
+      }
+    };
+    void connectPresence(uid).then((s) => {
+      if (cancelled || !s) return s?.dispose();
+      sink = s;
+      s.onReconnect(() => gameRef.current?.resetPresence());
+      presenceRef.current = document.hidden ? null : s;
+    });
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      presenceRef.current = null;
+      sink?.dispose();
+    };
+  }, [uid, mode]);
 
   useEffect(() => {
     gameRef.current?.setPaused(talk !== null);

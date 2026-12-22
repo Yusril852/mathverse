@@ -15,12 +15,20 @@
 
 Tidak perlu paket Blaze, service account, atau skrip bootstrap.
 
+## Realtime Database (kehadiran multiplayer, Fase 6 Langkah 2)
+Opsional: tanpa ini Hub tetap jalan, hanya tanpa pemain lain.
+1. Firebase Console > Build > **Realtime Database** > Create Database. Lokasi `asia-southeast1` (Singapura) paling dekat; pilih mode **terkunci** (aturan kita yang membukanya).
+2. Salin URL database (mis. `https://NAMA-PROYEK-default-rtdb.asia-southeast1.firebasedatabase.app`) ke `VITE_FIREBASE_DATABASE_URL` di `.env.local`.
+3. Deploy aturan dan aplikasi: `npm run build` lalu `npx firebase-tools deploy --only hosting,database`.
+4. Buka `/hub` di dua perangkat dengan akun berbeda. Di Console > Realtime Database > Data, node `presence/hub/{uid}` muncul saat Hub terbuka dan hilang saat tab ditutup.
+Batas paket Spark: 100 koneksi bersamaan, 10 GB unduhan per bulan, 1 GB penyimpanan.
+
 ## Emulator lokal
 ```bash
 npm run emulators              # terminal 1 (butuh Java)
 # .env.local: VITE_USE_FIREBASE_EMULATORS=true
 npm run dev                    # terminal 2
-npm run test:rules             # tes Security Rules
+npm run test:rules             # tes Security Rules Firestore + RTDB (emulator database port 9000)
 ```
 Di emulator Auth, login Google memakai akun tiruan; atur email dan centang terverifikasi di jendela emulator untuk menguji peran admin.
 

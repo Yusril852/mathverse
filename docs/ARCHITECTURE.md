@@ -32,13 +32,19 @@ game/
   avatar/    createAvatar (rig voxel + 9 slot aksesori), animation (idle/walk/run/jump/interact/victory)
   world/     hubWorld (arena uji: collider + objek interaksi), lighting
   interaction.ts   findInteractable
-  net/       presence (kontrak RTDB, throttling, interpolasi; BELUM tersambung)
+  net/       presence (kontrak RTDB, throttling, interpolasi) dan publisher; pengiriman posisi sendiri tersambung, penerimaan menunggu Langkah 3
   createGame.ts    perakit sesi permainan (dipakai components/GameCanvas)
 ```
 Aturan: `game/` tidak mengimpor React maupun Firebase. Fisika bersifat murni dan dites; langkah waktu dipecah ≤1/60 detik agar tabrakan akurat di FPS rendah. Tabrakan memakai lingkaran badan terhadap kotak/lingkaran bertinggi; objek lebih rendah dari kaki bisa dilangkahi atau dipijak.
 
-## Kontrak kehadiran multiplayer (disiapkan di Fase 4, dipasang di Fase 6)
-Jalur RTDB `presence/{worldId}/{uid}`: `{ x, y, z, rotY, anim, t }` dibulatkan 2 desimal, dikirim paling cepat tiap 100 ms dan hanya bila bergerak, berputar, atau ganti animasi. Pemain lain dirender dengan interpolasi, ditunda 120 ms. Nama tampil dan avatar diambil dari `publicProfiles/{uid}`; `users/{uid}` tidak pernah masuk jalur ini. `onDisconnect().remove()` membersihkan kehadiran. Aturan RTDB dan env `databaseURL` ditambahkan di Fase 6.
+## Kehadiran multiplayer (kontrak Fase 4, pengiriman Fase 6 Langkah 2)
+Jalur RTDB `presence/hub/{uid}`: `{ x, y, z, rotY, anim, t }`, x/y/z/rotY dibulatkan 2 desimal, `rotY` dalam -π..π. `PresencePublisher` (murni, `game/net/publisher.ts`) mengirim paling cepat tiap **200 ms** dan hanya bila bergerak, berputar, atau ganti animasi. `services/presence.ts` memuat `firebase/database` secara lazy, memasang `onDisconnect().remove()` tiap koneksi pulih, dan menghapus node saat tab tersembunyi atau Hub ditutup. `VITE_FIREBASE_DATABASE_URL` kosong berarti kehadiran mati. Hanya posisi sendiri yang dikirim; menampilkan pemain lain (interpolasi, tertunda 250 ms) menyusul di Langkah 3, dengan nama samaran dan avatar dari `publicProfiles/{uid}`. `users/{uid}` tidak pernah masuk jalur ini.
+
+`database.rules.json`: hanya pengguna login yang boleh membaca `presence/hub`; menulis atau menghapus hanya pada node ber-`uid` sendiri; hanya enam field dengan tipe dan rentang tertentu (`anim` salah satu dari idle, walk, run, jump, interact, victory); dunia selain `hub` dan jalur lain ditolak.
+
+Batas yang diketahui:
+- **Siapa pun yang bisa login Google dapat menulis node kehadirannya sendiri**, karena RTDB tidak bisa membaca `users/{uid}` di Firestore (siswa nonaktif atau akun asing tidak terfilter). Dampaknya terbatas (satu node kecil per akun, tervalidasi). Penutupnya ada di Fase 14: klaim kustom lewat Cloud Functions lalu `auth.token.role` di aturan.
+- **Kuota Spark:** satu pemain bergerak penuh mengirim sekitar 5 pesan/detik (±100 byte). Satu kelas 30 pemain yang bergerak semua mengunduh sekitar 30 × 5 × 29 × 100 byte ≈ 435 KB/detik, jadi ±1,2 GB per jam. Pemain diam tidak mengirim apa pun. Batas 10 GB/bulan bisa habis dalam beberapa kelas bila semua bergerak terus; Langkah 3 perlu membatasi jumlah pemain yang dirender dan didengarkan.
 
 ## Peta fase
 Sumber tunggal: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 13 (6 tahap, 15 fase). Kolom modul adalah perkiraan awal.

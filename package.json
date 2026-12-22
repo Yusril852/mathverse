@@ -16,7 +16,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "emulators": "firebase emulators:start",
-    "test:rules": "firebase emulators:exec --only firestore --project mathverse-rules-test \"vitest run --config vitest.rules.config.ts\""
+    "test:rules": "firebase emulators:exec --only firestore,database --project mathverse-rules-test \"vitest run --config vitest.rules.config.ts\""
   },
   "dependencies": {
     "firebase": "^10.14.1",

@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 6 Langkah 2: kehadiran RTDB sisi klien (2026-12-21)
+- `database.rules.json`, `PresencePublisher`, `services/presence.ts`, `onDisconnect`, interval 200 ms. Menampilkan pemain lain menyusul di Langkah 3. Tes menjadi 150.
+
 ## Fase 6: revisi Hub (2026-12-21)
 - Satu Pak Yusril beranimasi dekat spawn; tanya-jawab dipindah ke 8 benda dengan penanda "?"; Math Guardian menjadi orb melayang; benda statis digabung (draw call maks 123 menjadi 52). Tes menjadi 144.
 

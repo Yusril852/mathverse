@@ -31,7 +31,7 @@ Alur peran dan data: [docs/AUTH.md](docs/AUTH.md). Firebase Spark gratis, tanpa 
 | `npm run format`       | Prettier (tulis)                        |
 | `npm run test`         | Vitest                                  |
 | `npm run emulators`    | Firebase Emulator Suite                 |
-| `npm run test:rules`   | Tes Security Rules (butuh emulator)     |
+| `npm run test:rules`   | Tes Security Rules Firestore dan RTDB (butuh emulator dan Java) |
 
 ## Struktur
 
@@ -55,7 +55,7 @@ docs/            ARCHITECTURE, FIREBASE_SETUP, CODING_STANDARDS, STATUS
 npm run build
 npx firebase-tools login
 cp .firebaserc.example .firebaserc   # isi project ID
-npx firebase-tools deploy --only hosting,firestore:rules
+npx firebase-tools deploy --only hosting,firestore:rules,database
 ```
 
 ## Dokumen

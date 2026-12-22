@@ -10,7 +10,9 @@ import { createEngine } from "./engine/createEngine";
 import { clamp } from "./engine/mathUtils";
 import { createPlayer, horizontalSpeed, updatePlayer } from "./engine/player";
 import { findInteractable, type Interactable } from "./interaction";
+import { PresencePublisher } from "./net/publisher";
 import type { TeacherPlaceId } from "./npc/teacherData";
+import type { PresenceState } from "./net/presence";
 import { addLighting } from "./world/lighting";
 import { buildHubWorld } from "./world/hubWorld";
 
@@ -27,6 +29,8 @@ export interface GameOptions {
   touch?: TouchInput;
   onPrompt: (text: string | null) => void;
   onMessage: (text: string) => void;
+  /** Penerima posisi sendiri untuk multiplayer. Dibaca tiap frame; null berarti kehadiran mati. */
+  getPresence?: () => { send: (s: PresenceState) => void } | null;
   /** Dipanggil saat pemain mengajak bicara guru di sebuah tempat. */
   onTalk: (place: TeacherPlaceId) => void;
   /** Hanya dipanggil bila diberikan (mode debug). */
@@ -37,6 +41,8 @@ export interface Game {
   setAvatar: (a: AvatarAppearance) => void;
   setQuality: (q: QualityLevel) => void;
   celebrate: () => void;
+  /** Kirim ulang posisi pada frame berikutnya (koneksi pulih atau tab kembali aktif). */
+  resetPresence: () => void;
   /** Saat dijeda (mis. dialog terbuka), pemain diam dan input diabaikan. */
   setPaused: (paused: boolean) => void;
   dispose: () => void;
@@ -96,6 +102,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   let acc = 0;
 
   let paused = false;
+  const publisher = new PresencePublisher();
   const act = (it: Interactable) => {
     if (it.action.type === "teacher" || it.action.type === "info") {
       anim.play("interact");
@@ -127,6 +134,11 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
 
     rig.object.position.set(player.x, player.y, player.z);
     rig.object.rotation.y = player.rotY;
+    const sink = opts.getPresence?.();
+    if (sink) {
+      const out = publisher.tick({ ...player, anim: anim.state }, Date.now());
+      if (out) sink.send(out);
+    }
     const speed = horizontalSpeed(player);
 
     const near = findInteractable(player.x, player.z, world.interactables);
@@ -171,6 +183,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       world.setQuality(q);
     },
     celebrate: () => anim.play("victory"),
+    resetPresence: () => publisher.reset(),
     setPaused: (p) => {
       paused = p;
     },

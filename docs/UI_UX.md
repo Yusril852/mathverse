@@ -79,3 +79,6 @@ Uji di HP (belum dijalankan):
 3. Delapan benda info: kios portal, Papan Misi, papan aturan plaza, podium, etalase, tiga pilar gerbang; petunjuk HUD muncul saat dekat dan dialog terbaca penuh di 360 px.
 4. Avatar diam saat dialog; setelah "Tutup" joystick bekerja; tidak tersangkut di benda.
 5. FPS `q=low|medium|high` dan bandingkan dengan sebelum revisi (di emulasi: draw call maks 123 turun menjadi 52); pastikan `q=low` tanpa kerucut cahaya.
+
+## Kehadiran RTDB (Fase 6 Langkah 2)
+Uji (belum dijalankan): setelah RTDB dibuat dan URL diisi, buka `/hub` di dua perangkat berbeda akun. Di Console > Realtime Database > Data, node `presence/hub/{uid}` muncul saat Hub 3D terbuka, nilainya berubah saat bergerak (hanya x, y, z, rotY, anim, t), berhenti berubah saat diam, hilang saat tab ditutup atau dipindah ke latar belakang, dan tidak ada nama atau email. Tanpa `VITE_FIREBASE_DATABASE_URL`, Hub tetap berjalan normal.
