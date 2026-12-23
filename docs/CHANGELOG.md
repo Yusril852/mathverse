@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 6 selesai (2026-12-23)
+- Uji live 2 akun lulus (laptop dan Redmi Note 10 Pro); draw call 50, FPS 60 di semua preset; `test:rules` 26/26. Dokumen ditutup dan ZIP `mathverse-vii-fase6-selesai.zip` dikemas.
+
 ## Fase 6 Langkah 3: avatar pemain lain (2026-12-21)
 - `RemoteRoster`, `RemoteCrowd` (instancing, 6 draw call), cache profil publik, langganan RTDB yang berhenti saat tab tersembunyi, detak 30 dtk dan pembuangan hantu. Tes menjadi 171.
 

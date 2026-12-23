@@ -29,15 +29,15 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Fase 5 Langkah 2 (layar muat, petunjuk landscape, HUD HP):** di-deploy dan lulus kelima butir uji pemilik di Redmi Note 10 Pro.
 - **Fase 5 Langkah 3 (preset ke `src/config/`, pilihan grafis):** selesai di kode; pemilik menyetujui lanjut ke Langkah 4.
 - **Fase 5 Langkah 4 (mode 2D):** selesai di kode, belum di-deploy. Fase 5 lengkap di kode. **Jangan mulai Fase 6 tanpa persetujuan pemilik.**
-- **Pending verifikasi pengguna:** deploy Langkah 3 lalu uji dua akun/perangkat: saling melihat avatar, label, FPS; login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
+- **Pending verifikasi pengguna:** persetujuan rencana Fase 7 (bagian 10 di bawah); uji ulang di HP tiap fase berikutnya (regresi); login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
 
 ## 4. Tugas Berikutnya
 - **Fase 5 ditutup** atas persetujuan pemilik. Langkah 1 dan 2 lulus uji di Redmi Note 10 Pro; Langkah 3 dan 4 (pilihan grafis, mode 2D) selesai di kode dan menunggu uji HP bersama Langkah berikutnya.
-- **Fase 6 — Central Hub & World Navigation** (rencana 4 langkah; **kerjakan satu per satu dengan persetujuan pemilik**):
+- **Fase 6 — Central Hub & World Navigation: SELESAI dan ditutup atas persetujuan pemilik.** Rincian langkah:
   1. **Selesai di kode (direvisi atas permintaan pemilik):** Central Hub dengan **satu** Pak Yusril dekat titik awal; tanya-jawab lain melekat pada benda; Math Guardian berupa orb melayang. Dialog NPC umum dan misi menunggu Fase 7.
   2. **Selesai dan teruji pemilik:** kirim posisi sendiri ke RTDB. `npm run test:rules` 26/26 (Firestore 19/19 + RTDB 7/7), deploy hosting+database ke `mathverse-vii-default-rtdb` (Spark) sukses, uji live dua akun: node `presence/hub/{uid}` muncul saat bergerak (enam field, tanpa PII) dan hilang saat tab disembunyikan atau ditutup. Interval kirim 200 ms dan tunda render 250 ms disetujui pemilik.
-  3. **Selesai di kode, belum diuji dua akun di HP:** menampilkan avatar pemain lain (instancing, batas 8/15/20 menurut kualitas, label `publicUsername` hanya untuk yang dekat).
-  4. Sisa: uji HP dua akun dan tuntaskan dokumen. (Uji rules RTDB sudah lulus di komputer pemilik.)
+  3. **Selesai dan teruji pemilik:** avatar pemain lain (instancing, batas 8/15/20, label `publicUsername` untuk yang dekat). Uji live 2 akun di laptop dan Redmi Note 10 Pro lulus: saling melihat halus, label dan warna benar, tab ditutup menghilangkan avatar, pindah aplikasi lalu kembali pulih, `/hub?mode=2d` tanpa koneksi RTDB. Draw call 50; FPS diam dan memutar 60 pada `low`, `medium`, `high`.
+  4. **Selesai:** penutupan Fase 6 (dokumen dan ZIP `mathverse-vii-fase6-selesai.zip`). Uji rules RTDB sudah lulus (7/7).
   - **Batas keras:** tetap 2 role; RTDB tidak boleh memuat email, nama asli, atau data `users/{uid}`; portal yang fasenya belum selesai tetap terkunci, bukan tombol rusak.
   - Akhiri tiap langkah dengan laporan `typecheck`, `lint`, `test`, `build`, lalu perbarui dokumen ini.
 
@@ -52,7 +52,7 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
   1. Sisa `evaluation error` di `L66`, `L78`, `L81` `firestore.rules` (jalur pemilik, tahap spekulatif emulator menurut pemilik).
   2. Deploy produksi dan uji HP Fase 3 belum dilaporkan.
   3. Fase 4 belum diuji di browser/HP nyata: rasa kontrol, kehalusan kamera, FPS di Android. HP belum punya kontrol sentuh sampai Fase 5.
-- **Satu langkah berikutnya yang pasti:** pemilik menjalankan `npm run dev`, mencoba `/hub` di desktop (WASD, Spasi, E, V, seret mouse), lalu mengukur FPS HP lewat `/hub?debug=1&q=low`, melaporkan hasil, dan menyetujui Fase 5.
+- **(Sudah dikerjakan; riwayat)** Langkah berikutnya saat itu: pemilik menjalankan `npm run dev`, mencoba `/hub` di desktop (WASD, Spasi, E, V, seret mouse), lalu mengukur FPS HP lewat `/hub?debug=1&q=low`, melaporkan hasil, dan menyetujui Fase 5.
 
 ## 7. Pembaruan sesi (revisi Hub Fase 6)
 - **Pak Yusril cukup satu:** di tepi plaza dekat spawn (terlihat dan terjangkau langsung dari titik awal). Diam di tempat; bernapas pelan, lengan kanan mengayun halus, menoleh ke pemain dan melambai dalam jarak 7 satuan. Skala 1,3, baju biru tua, lencana emas, papan nama, celana gelap, label "Pak Yusril" dipertahankan. Dua mesh saja (badan + lengan). Sapaannya mengarahkan pemain ke orb di sebelah Papan Misi. Pertanyaan tetap statis; **tidak ada** kotak pertanyaan bebas atau kotak masuk Firestore.
@@ -70,7 +70,7 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Hasil tes:** `typecheck` dan `lint` bersih, 150 tes lulus, `build` sukses. Uji Chromium dengan sink tiruan: terhubung sekali, kirim awal, diam tidak mengirim, jalan mengirim berkala dengan enam field, `leave` saat tab tersembunyi dan tidak mengirim saat tersembunyi, kirim ulang saat tab kembali dan saat koneksi pulih, mode 2D tidak terhubung.
 - **BELUM terverifikasi:** `database.rules.json` dan `tests/rules/rtdb.rules.test.ts` **tidak bisa dijalankan di lingkungan saya** (emulator Firebase tidak bisa diunduh). Saya hanya memeriksa logika ekspresi rules dengan evaluator sederhana (14 kasus sesuai). Jalankan `npm run test:rules` di komputer Anda (butuh Java; unduhan emulator database terjadi pertama kali) dan laporkan hasilnya, termasuk apakah 19 tes Firestore lama masih lulus. Koneksi ke RTDB sungguhan juga belum teruji.
 - **Risiko terbuka:** akun Google mana pun yang bisa login dapat menulis node kehadirannya sendiri; penutup di Fase 14. Kuota Spark perlu dibatasi di Langkah 3.
-- **Satu langkah berikutnya yang pasti:** pemilik menjalankan `npm run test:rules`, membuat Realtime Database, mengisi `VITE_FIREBASE_DATABASE_URL`, deploy hosting+database, lalu melaporkan hasilnya sebelum Langkah 3.
+- **(Sudah dikerjakan; riwayat)** Langkah berikutnya saat itu: pemilik menjalankan `npm run test:rules`, membuat Realtime Database, mengisi `VITE_FIREBASE_DATABASE_URL`, deploy hosting+database, lalu melaporkan hasilnya sebelum Langkah 3.
 
 ## 9. Pembaruan sesi (Fase 6 Langkah 3: avatar pemain lain)
 - **Cara kerja:** satu listener RTDB (`onChildAdded/Changed/Removed` pada `presence/hub`, uid sendiri diabaikan, data divalidasi `parsePresence`). `RemoteRoster` (`game/net/remote.ts`) menyimpan snapshot dengan **waktu terima lokal** (selisih jam perangkat tidak berpengaruh), interpolasi tertunda 250 ms, memilih pemain terdekat dengan bonus jarak 0,8 bagi yang sedang terlihat agar tidak berkedip. `RemoteCrowd` (`game/net/crowd.ts`) menggambar semuanya dengan `InstancedMesh`: **6 draw call tetap** (badan, kepala, rambut+mata, lengan, kaki, bayangan) berapa pun jumlah pemain, plus paling banyak 3 sampai 6 label nama. Pose memakai `poseFor`/`blendPose` yang sama dengan avatar sendiri sesuai field `anim`.
@@ -80,4 +80,10 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Hasil tes:** `typecheck` dan `lint` bersih, 171 tes lulus, `build` sukses. Chromium dengan 30 pemain tiruan bergerak: draw call 40 (tanpa pemain lain) menjadi 50 (`medium`, 15 digambar), 51 (bergerak), 47 (`low`), 51 (`high`); label dan warna profil tampil; langganan berhenti saat tab tersembunyi dan menyala lagi; tanpa galat. Ini render software, bukan HP, dan sumber pemain adalah tiruan (belum RTDB sungguhan).
 - **Batas yang diketahui:** avatar pemain lain tanpa aksesori (belum ada inventory, Fase 13), tanpa tabrakan antarpemain, bayangan sederhana di ketinggian kaki. Risiko akun Google asing yang bisa menulis node kehadiran tetap terbuka sampai Fase 14.
 - **Kendala terbuka:** `evaluation error` `L66`, `L78`, `L81`.
-- **Satu langkah berikutnya yang pasti:** pemilik deploy lalu uji dua akun di dua perangkat (satu HP), mencatat saling terlihat, label, FPS, dan Console RTDB.
+- **(Sudah dikerjakan; riwayat)** Langkah berikutnya saat itu: pemilik deploy lalu uji dua akun di dua perangkat (satu HP), mencatat saling terlihat, label, FPS, dan Console RTDB.
+
+## 10. Penutupan Fase 6 dan status terkini
+- **Fase 6 selesai.** Hasil uji pemilik (2 akun, laptop dan Redmi Note 10 Pro, paket Spark, `mathverse-vii-default-rtdb`): semua butir lulus, draw call 50, FPS 60 di `q=low|medium|high` (diam dan memutar). Kode terdeploy: hosting saja pada Langkah 3 (`firestore.rules` dan `database.rules.json` tidak berubah); `npm run test:rules` 26/26 (Firestore 19/19, RTDB 7/7).
+- **Keputusan terkunci (tidak berubah):** 2 role; `users` dan `publicProfiles` terpisah; presence 200 ms kirim, 250 ms tunda render; `firestore.rules` revisi-3 (`L66`, `L78`, `L81` terbuka); `functions/` diparkir sampai Fase 14; tanya-jawab NPC dan benda statis (tanpa kotak pertanyaan bebas Firestore); satu Pak Yusril dekat spawn; Math Guardian berupa orb.
+- **Keterbatasan terbuka:** aksesori avatar pemain lain (Fase 13); tabrakan antarpemain; akun Google asing bisa menulis node kehadirannya sendiri (Fase 14); `evaluation error` L66/L78/L81.
+- **Satu langkah berikutnya yang pasti:** pemilik membaca rencana Fase 7 di balasan sesi ini dan menjawab keputusan yang diminta. **Tidak ada kode Fase 7 yang ditulis sebelum persetujuan.**

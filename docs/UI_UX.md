@@ -84,7 +84,7 @@ Uji di HP (belum dijalankan):
 Uji (belum dijalankan): setelah RTDB dibuat dan URL diisi, buka `/hub` di dua perangkat berbeda akun. Di Console > Realtime Database > Data, node `presence/hub/{uid}` muncul saat Hub 3D terbuka, nilainya berubah saat bergerak (hanya x, y, z, rotY, anim, t), berhenti berubah saat diam, hilang saat tab ditutup atau dipindah ke latar belakang, dan tidak ada nama atau email. Tanpa `VITE_FIREBASE_DATABASE_URL`, Hub tetap berjalan normal.
 
 ## Pemain lain di Hub (Fase 6 Langkah 3)
-Uji dua akun, satu di HP (belum dijalankan):
+Uji dua akun, satu di HP (**lulus**, laptop dan Redmi Note 10 Pro; draw call 50, FPS 60 di low/medium/high; `?mode=2d` tanpa koneksi RTDB). Daftar uji:
 1. Buka `/hub` di dua perangkat, akun berbeda. Masing-masing melihat avatar lain bergerak halus (tanpa melompat-lompat), dengan animasi jalan, lari, lompat sesuai gerak asli.
 2. Nama samaran (mis. `Aljabar-7K4M2`) muncul di atas avatar saat dekat (≤ 14 satuan) dan tidak untuk yang jauh; tidak ada nama asli atau email.
 3. Warna kulit dan kaus sama dengan pilihan pemain tersebut; sebelum profil termuat tampil warna bawaan.
