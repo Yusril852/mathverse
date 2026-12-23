@@ -89,6 +89,145 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ---------- progres misi (Fase 7 Langkah 4, revisi-4) ----------
+    // Daftar dan batas di blok ini disalin dari src/content/quests; rulesSync.test.ts menjaga kesamaannya.
+    match /playerProgress/{uid} {
+      function QUEST_IDS() { return ['hub-selamat-datang', 'hub-jelajah', 'hub-kristal-angka']; }
+      function MAX_QUEST_XP() { return 30; }
+      function MAX_TOTAL_XP() { return 60; }
+      function WORLD_BOUND() { return 34; }
+      function AREA_IDS() { return ['plaza-utama', 'plaza-komunitas', 'depan-aula-prestasi', 'depan-toko-item']; }
+      function CRYSTAL_IDS() {
+        return ['kristal-angka-1', 'kristal-angka-2', 'kristal-angka-3', 'kristal-angka-4', 'kristal-angka-5'];
+      }
+
+      function isPlayer() {
+        return isOwner(uid) && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous';
+      }
+
+      // Hitungan tujuan: tidak ada, atau bilangan bulat 1..max.
+      function isCount(objectives, id, max) {
+        return !(id in objectives) || (objectives[id] is int && objectives[id] >= 1 && objectives[id] <= max);
+      }
+      function activeShape(a) {
+        return a is map
+          && a.keys().hasOnly(['startedAt', 'objectives', 'found'])
+          && a.keys().hasAll(['startedAt', 'objectives', 'found'])
+          && a.startedAt is int
+          && a.objectives is map
+          && a.found is map;
+      }
+      function validWelcome(a) {
+        return activeShape(a)
+          && a.objectives.keys().hasOnly(['sapa-guru', 'baca-papan'])
+          && isCount(a.objectives, 'sapa-guru', 1)
+          && isCount(a.objectives, 'baca-papan', 1)
+          && a.found.size() == 0;
+      }
+      function validExplore(a) {
+        return activeShape(a)
+          && a.objectives.keys().hasOnly(['ke-plaza', 'baca-aturan', 'ke-toko', 'baca-kios'])
+          && isCount(a.objectives, 'ke-plaza', 1)
+          && isCount(a.objectives, 'baca-aturan', 1)
+          && isCount(a.objectives, 'ke-toko', 1)
+          && isCount(a.objectives, 'baca-kios', 1)
+          && a.found.size() == 0;
+      }
+      function validCrystals(a) {
+        return activeShape(a)
+          && a.objectives.keys().hasOnly(['kumpul-kristal'])
+          && isCount(a.objectives, 'kumpul-kristal', 5)
+          && a.found.keys().hasOnly(['kumpul-kristal'])
+          && (!('kumpul-kristal' in a.found)
+            || (a.found['kumpul-kristal'] is list
+              && a.found['kumpul-kristal'].size() <= 5
+              && a.found['kumpul-kristal'].hasOnly(CRYSTAL_IDS())));
+      }
+      function validActive(active, completed) {
+        return active is map
+          && active.keys().hasOnly(QUEST_IDS())
+          && !active.keys().hasAny(completed.keys())
+          && (!('hub-selamat-datang' in active) || validWelcome(active['hub-selamat-datang']))
+          && (!('hub-jelajah' in active) || validExplore(active['hub-jelajah']))
+          && (!('hub-kristal-angka' in active) || validCrystals(active['hub-kristal-angka']));
+      }
+
+      function isTime(completed, id) { return !(id in completed) || completed[id] is int; }
+      function validCompleted(completed) {
+        return completed is map
+          && completed.keys().hasOnly(QUEST_IDS())
+          && isTime(completed, 'hub-selamat-datang')
+          && isTime(completed, 'hub-jelajah')
+          && isTime(completed, 'hub-kristal-angka');
+      }
+
+      // Misi masih satu-satunya sumber XP (Fase 7), jadi bySource.quest harus sama dengan total.
+      function validRewards(r) {
+        return r is map
+          && r.keys().hasOnly(['xp', 'items', 'badges'])
+          && r.keys().hasAll(['xp', 'items', 'badges'])
+          && r.items == []
+          && r.badges == []
+          && r.xp is map
+          && r.xp.keys().hasOnly(['total', 'bySource'])
+          && r.xp.keys().hasAll(['total', 'bySource'])
+          && r.xp.total is int
+          && r.xp.total >= 0
+          && r.xp.total <= MAX_TOTAL_XP()
+          && r.xp.bySource is map
+          && r.xp.bySource.keys().hasOnly(['quest'])
+          && r.xp.bySource.get('quest', 0) is int
+          && r.xp.bySource.get('quest', 0) == r.xp.total;
+      }
+
+      function validCheckpoint(c) {
+        return c == null
+          || (c is map
+            && c.keys().hasOnly(['x', 'z', 'areaId'])
+            && c.keys().hasAll(['x', 'z', 'areaId'])
+            && c.x is number && c.x >= -WORLD_BOUND() && c.x <= WORLD_BOUND()
+            && c.z is number && c.z >= -WORLD_BOUND() && c.z <= WORLD_BOUND()
+            && (c.areaId == null || c.areaId in AREA_IDS()));
+      }
+
+      function validProgress() {
+        let d = request.resource.data;
+        let fields = ['version', 'active', 'completed', 'unlockedAreas', 'rewards', 'checkpoint', 'updatedAt'];
+        return d.keys().hasOnly(fields)
+          && d.keys().hasAll(fields)
+          && d.version == 1
+          && d.updatedAt == request.time
+          && d.unlockedAreas == []
+          && validCompleted(d.completed)
+          && validActive(d.active, d.completed)
+          && validRewards(d.rewards)
+          && validCheckpoint(d.checkpoint);
+      }
+
+      function validFirstXp() {
+        let d = request.resource.data;
+        return d.rewards.xp.total <= d.completed.size() * MAX_QUEST_XP();
+      }
+
+      // Misi selesai hanya bertambah; XP tidak turun dan kenaikannya sebanding dengan misi baru.
+      function validGrowth() {
+        let d = request.resource.data;
+        let change = d.completed.diff(resource.data.completed);
+        let before = resource.data.rewards.xp.total;
+        return change.removedKeys().size() == 0
+          && change.changedKeys().size() == 0
+          && d.rewards.xp.total >= before
+          && d.rewards.xp.total - before <= change.addedKeys().size() * MAX_QUEST_XP();
+      }
+
+      allow read: if isAdmin();
+      allow read: if isPlayer();
+
+      allow create: if isPlayer() && validProgress() && validFirstXp();
+      allow update: if isPlayer() && validProgress() && validGrowth();
+      allow delete: if false;
+    }
+
     // Default: tolak semua. Koleksi lain dibuka bertahap di fase berikutnya.
     match /{document=**} {
       allow read, write: if false;

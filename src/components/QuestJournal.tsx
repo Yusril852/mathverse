@@ -3,6 +3,8 @@ import { QuestObjectives } from "@/components/QuestObjectives";
 import { describeObjectives } from "@/game/quests/engine";
 import type { PlayerProgress } from "@/game/quests/types";
 import type { Journal } from "@/game/quests/view";
+import type { SyncStatus } from "@/services/questSession";
+import { SyncNote } from "./SyncNote";
 
 const TABS = [
   { id: "active", label: "Aktif", empty: "Belum ada misi aktif. Temui Math Guardian." },
@@ -15,8 +17,10 @@ type TabId = (typeof TABS)[number]["id"];
 export function QuestJournal({
   journal,
   progress,
+  sync,
   onClose,
 }: {
+  sync: SyncStatus;
   journal: Journal;
   progress: PlayerProgress;
   onClose: () => void;
@@ -85,10 +89,7 @@ export function QuestJournal({
               {journal.locked} misi lagi terbuka setelah misi sebelumnya selesai.
             </p>
           )}
-          <p className="muted">
-            Progres masih sementara di memori: hilang bila halaman dimuat ulang (penyimpanan
-            menyusul).
-          </p>
+          <SyncNote status={sync} />
         </div>
       </div>
     </div>

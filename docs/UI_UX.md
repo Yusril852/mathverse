@@ -119,3 +119,17 @@ Uji di HP (belum dijalankan):
 2. Jurnal: ketiga tab, gulir, Tutup; joystick bekerja sesudahnya.
 3. Sapaan Pak Yusril pada keempat status.
 4. Tombol dialog terlihat di lanskap; `?debug=1` toast tidak menimpa bilah.
+
+## Fase 7 Langkah 4: progres tersimpan
+- Catatan di dialog Math Guardian dan Jurnal Misi mengikuti status: tersimpan, akan disimpan, gagal dimuat, atau gagal disimpan. Gagal simpan juga memunculkan satu pesan HUD singkat.
+- Layar "Memuat dunia…" menunggu progres (paling lama 10 detik).
+
+Uji setelah deploy rules dan hosting (belum dijalankan):
+1. Selesaikan satu misi, tunggu 5 detik, muat ulang: progres dan XP kembali, avatar mulai di posisi progres terakhir.
+2. Console Firestore: `playerProgress/{uid}` berubah hanya saat ada progres, tidak saat berjalan saja.
+3. Mode pesawat lalu ambil misi: pesan gagal simpan muncul; nyalakan internet tanpa menutup tab: status menjadi tersimpan.
+4. Dua perangkat, akun sama: progres di satu perangkat tidak terhapus oleh perangkat lain.
+5. Ubah `checkpoint.x` menjadi 500 di Console, muat ulang: avatar mulai di spawn.
+6. `/hub?mode=2d`: tanpa galat dan tanpa permintaan `playerProgress`.
+7. FPS `low|medium|high` dan draw call.
+

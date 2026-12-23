@@ -71,6 +71,9 @@ export function GameCanvas() {
   const uid = profile?.uid;
   const [session] = useState(() => getQuestSession(uid ?? ""));
   const progress = useSyncExternalStore(session.subscribe, session.get);
+  const sync = useSyncExternalStore(session.subscribe, session.status);
+  /** Dunia baru dibuat setelah progres selesai dimuat (atau gagal), agar checkpoint terpakai. */
+  const [loaded, setLoaded] = useState(false);
   const [guardian, setGuardian] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -80,7 +83,7 @@ export function GameCanvas() {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || mode === "2d") return;
+    if (!el || mode === "2d" || !loaded) return;
     let game: Game | null = null;
     let raf = 0;
     setStatus("loading");
@@ -89,6 +92,7 @@ export function GameCanvas() {
         game = createGame(el, {
           quality: qualityRef.current,
           avatar: avatarRef.current,
+          checkpoint: session.get().checkpoint,
           touch: touch ? touchInput : undefined,
           onPrompt: setPrompt,
           onMessage: (text) => setToast({ id: Date.now(), text }),
@@ -103,6 +107,7 @@ export function GameCanvas() {
           onStats: DEBUG ? setStats : undefined,
         });
         gameRef.current = game;
+        session.setLocator(() => gameRef.current?.getPosition() ?? null);
         raf = requestAnimationFrame(() => setStatus("ready"));
       } catch (e) {
         console.error(e);
@@ -116,10 +121,43 @@ export function GameCanvas() {
     });
     return () => {
       cancelAnimationFrame(raf);
+      session.setLocator(null);
       game?.dispose();
       gameRef.current = null;
     };
-  }, [mode, touch, touchInput, session]);
+  }, [mode, touch, touchInput, session, loaded]);
+
+  // Progres hanya dibaca dan ditulis oleh Hub 3D; mode 2D tidak menyentuh Firestore misi.
+  useEffect(() => {
+    if (mode === "2d") return;
+    let cancelled = false;
+    void session.load().then(() => {
+      if (!cancelled) setLoaded(true);
+    });
+    const flush = () => void session.flush();
+    const onHidden = () => {
+      if (document.hidden) flush();
+    };
+    window.addEventListener("online", flush);
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", flush);
+      document.removeEventListener("visibilitychange", onHidden);
+      flush();
+    };
+  }, [mode, session]);
+
+  // Progres yang baru tiba belakangan: area yang sedang diinjak dikirim lagi.
+  useEffect(() => {
+    if (sync === "saved") gameRef.current?.resendAreas();
+  }, [sync]);
+
+  useEffect(() => {
+    if (sync === "save-failed") {
+      setToast({ id: Date.now(), text: "Progres belum tersimpan. Akan dicoba lagi otomatis." });
+    }
+  }, [sync]);
 
   useEffect(() => {
     if (status === "ready") gameRef.current?.setCrystals(crystalState(progress));
@@ -273,12 +311,14 @@ export function GameCanvas() {
         <QuestJournal
           journal={journal(progress)}
           progress={progress}
+          sync={sync}
           onClose={() => setJournalOpen(false)}
         />
       )}
       {guardian && (
         <GuardianDialog
           progress={progress}
+          sync={sync}
           onAccept={acceptQuest}
           onTurnIn={(id) => showToast(describeEvents(session.turnIn(id).events))}
           onClose={() => setGuardian(false)}

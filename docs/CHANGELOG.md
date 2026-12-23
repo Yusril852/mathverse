@@ -2,6 +2,11 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 7 Langkah 4: progres tersimpan dan rules revisi-4 (2026-12-23)
+- `playerProgress/{uid}`: muat saat masuk Hub, simpan dengan jeda 3 detik lewat transaksi gabung, coba lagi saat gagal.
+- Checkpoint posisi ditulis hanya saat ada progres dan divalidasi saat dimuat.
+- `firestore.rules`: blok baru `playerProgress/{uid}`; 10 uji emulator baru. Tes unit menjadi 222.
+
 ## Fase 7 Langkah 3: Jurnal Misi dan HUD tujuan (2026-12-23)
 - Jurnal Misi (Aktif/Tersedia/Selesai, XP tercatat) dan penanda tujuan di HUD (tombol pembukanya; `J` di desktop).
 - Sapaan Pak Yusril mengikuti status Selamat Datang; honorifik ganda "Bapak Pak Yusril" diperbaiki.

@@ -3,14 +3,18 @@ import { QuestObjectives } from "@/components/QuestObjectives";
 import { describeObjectives } from "@/game/quests/engine";
 import type { PlayerProgress } from "@/game/quests/types";
 import { guardianState } from "@/game/quests/view";
+import type { SyncStatus } from "@/services/questSession";
+import { SyncNote } from "./SyncNote";
 
 /** Dialog Math Guardian: tawarkan, progres, serahkan. Teks tetap, tanpa kotak pertanyaan bebas. */
 export function GuardianDialog({
   progress,
+  sync,
   onAccept,
   onTurnIn,
   onClose,
 }: {
+  sync: SyncStatus;
   progress: PlayerProgress;
   onAccept: (questId: string) => void;
   onTurnIn: (questId: string) => void;
@@ -55,10 +59,8 @@ export function GuardianDialog({
               <p className="muted">Hadiah: {state.quest.rewards.xp} XP (level aktif di Fase 9)</p>
             </div>
           )}
-          <p className="muted">
-            Semua misi tercatat di Jurnal Misi (tombol di kiri atas). Progres masih sementara:
-            hilang bila halaman dimuat ulang.
-          </p>
+          <p className="muted">Semua misi tercatat di Jurnal Misi (tombol di kiri atas).</p>
+          <SyncNote status={sync} />
         </div>
         <div className="dialog-actions">
           {state.kind === "offer" && (

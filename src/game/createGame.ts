@@ -12,7 +12,8 @@ import { clamp } from "./engine/mathUtils";
 import { createPlayer, horizontalSpeed, updatePlayer } from "./engine/player";
 import { findInteractable, type Interactable } from "./interaction";
 import { AreaTracker } from "./quests/tracker";
-import type { GameEvent } from "./quests/types";
+import { startPoint, type Point } from "./quests/checkpoint";
+import type { Checkpoint, GameEvent } from "./quests/types";
 import type { CrystalState } from "./quests/view";
 import { createCrystalField } from "./world/crystals";
 import { RemoteCrowd, type RemoteProfile } from "./net/crowd";
@@ -31,6 +32,8 @@ export interface GameStats {
 export interface GameOptions {
   quality: QualityLevel;
   avatar: AvatarAppearance;
+  /** Titik mulai tersimpan; diabaikan bila tidak aman. */
+  checkpoint?: Checkpoint | null;
   /** Sumber input sentuh tambahan; keyboard tetap aktif. */
   touch?: TouchInput;
   onPrompt: (text: string | null) => void;
@@ -55,6 +58,7 @@ export interface Game {
   setAvatar: (a: AvatarAppearance) => void;
   setQuality: (q: QualityLevel) => void;
   celebrate: () => void;
+  getPosition: () => Point;
   setCrystals: (state: CrystalState) => void;
   /** Kirim ulang `visit` untuk area yang sedang diinjak (dipanggil setelah misi diambil). */
   resendAreas: () => void;
@@ -96,7 +100,8 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   shadow.rotation.x = -Math.PI / 2;
   engine.scene.add(shadow);
 
-  const player = createPlayer(world.spawn.x, world.spawn.z, world.spawn.rotY);
+  const start = startPoint(opts.checkpoint ?? null, world);
+  const player = createPlayer(start.x, start.z, world.spawn.rotY);
   const input = new KeyboardInput(window);
   const cam = new ThirdPersonCamera(engine.camera);
   cam.snapTo(player.x, player.y, player.z);
@@ -240,6 +245,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       crowd.setQuality(q);
     },
     celebrate: () => anim.play("victory"),
+    getPosition: () => ({ x: player.x, z: player.z }),
     setCrystals: (state) => crystals.setState(state),
     resendAreas: () => areas.reset(),
     resetPresence: () => publisher.reset(),

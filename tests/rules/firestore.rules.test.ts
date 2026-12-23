@@ -7,6 +7,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -224,5 +225,139 @@ describe("schoolRosters", () => {
     await assertSucceeds(getDoc(doc(db, "schoolRosters/smpn3kaliwungu")));
     await assertFails(setDoc(doc(db, "schoolRosters/smpn3kaliwungu"), { classes: {} }));
     await assertFails(updateDoc(doc(db, "schoolRosters/smpn3kaliwungu"), { schoolName: "x" }));
+  });
+});
+
+describe("playerProgress", () => {
+  const Q1 = "hub-selamat-datang";
+  const Q2 = "hub-jelajah";
+  const Q3 = "hub-kristal-angka";
+
+  const progress = (completed: Record<string, number> = {}, total = 0, over = {}) => ({
+    version: 1,
+    active: {},
+    completed,
+    unlockedAreas: [],
+    rewards: { xp: { total, bySource: total ? { quest: total } : {} }, items: [], badges: [] },
+    checkpoint: null,
+    updatedAt: serverTimestamp(),
+    ...over,
+  });
+  const mine = (uid = "s1") => doc(asUser(uid), `playerProgress/${uid}`);
+  const seed = (data: Record<string, unknown>) =>
+    env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "playerProgress/s1"), data));
+
+  it("pemilik membaca dokumen kosong, membuat, lalu memperbarui", async () => {
+    await assertSucceeds(getDoc(mine()));
+    await assertSucceeds(setDoc(mine(), progress()));
+    await assertSucceeds(setDoc(mine(), progress({ [Q1]: 1 }, 10)));
+    await assertSucceeds(getDoc(mine()));
+  });
+
+  it("menerima progres aktif dan checkpoint yang sah", async () => {
+    const active = {
+      [Q3]: {
+        startedAt: 5,
+        objectives: { "kumpul-kristal": 2 },
+        found: { "kumpul-kristal": ["kristal-angka-1", "kristal-angka-2"] },
+      },
+    };
+    await assertSucceeds(
+      setDoc(
+        mine(),
+        progress({ [Q1]: 1, [Q2]: 2 }, 30, {
+          active,
+          checkpoint: { x: -13.25, z: 3, areaId: null },
+        }),
+      ),
+    );
+  });
+
+  it("lintas uid dan tanpa login ditolak", async () => {
+    await seed(progress());
+    await assertFails(getDoc(doc(asUser("s2"), "playerProgress/s1")));
+    await assertFails(setDoc(doc(asUser("s2"), "playerProgress/s1"), progress()));
+    const anon = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(anon, "playerProgress/s1")));
+    await assertFails(setDoc(doc(anon, "playerProgress/s1"), progress()));
+  });
+
+  it("login anonim ditolak walau uid cocok", async () => {
+    const db = env
+      .authenticatedContext("a1", { firebase: { sign_in_provider: "anonymous", identities: {} } })
+      .firestore();
+    await assertFails(getDoc(doc(db, "playerProgress/a1")));
+    await assertFails(setDoc(doc(db, "playerProgress/a1"), progress()));
+  });
+
+  it("admin hanya membaca milik orang lain, tetapi boleh menyimpan progresnya sendiri", async () => {
+    await seed(progress());
+    const db = asUser("adm", ADMIN, true);
+    await assertSucceeds(getDoc(doc(db, "playerProgress/s1")));
+    await assertFails(setDoc(doc(db, "playerProgress/s1"), progress({ [Q1]: 1 }, 10)));
+    await assertFails(deleteDoc(doc(db, "playerProgress/s1")));
+    await assertSucceeds(setDoc(doc(db, "playerProgress/adm"), progress()));
+  });
+
+  it("pemilik tidak bisa menghapus dokumen", async () => {
+    await seed(progress());
+    await assertFails(deleteDoc(mine()));
+  });
+
+  it("misi selesai tidak bisa dihapus atau diulang", async () => {
+    await seed(progress({ [Q1]: 1 }, 10));
+    await assertFails(setDoc(mine(), progress({}, 10)));
+    await assertFails(setDoc(mine(), progress({ [Q1]: 2 }, 10)));
+    await assertFails(setDoc(mine(), progress({ [Q2]: 3 }, 20)));
+    await assertSucceeds(setDoc(mine(), progress({ [Q1]: 1, [Q2]: 3 }, 30)));
+  });
+
+  it("XP tidak turun, tidak melompat, tidak melewati batas", async () => {
+    await assertFails(setDoc(mine(), progress({}, 10)));
+    await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 31)));
+    await seed(progress({ [Q1]: 1 }, 10));
+    await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 9)));
+    await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 11)));
+    await assertFails(setDoc(mine(), progress({ [Q1]: 1, [Q2]: 2 }, 41)));
+    await assertFails(setDoc(mine(), progress({ [Q1]: 1, [Q2]: 2, [Q3]: 3 }, 61)));
+    await assertSucceeds(setDoc(mine(), progress({ [Q1]: 1, [Q2]: 2, [Q3]: 3 }, 60)));
+  });
+
+  it("bySource.quest harus sama dengan total dan tanpa sumber lain", async () => {
+    const bad = (bySource: Record<string, number>) =>
+      progress({ [Q1]: 1 }, 10, {
+        rewards: { xp: { total: 10, bySource }, items: [], badges: [] },
+      });
+    await assertFails(setDoc(mine(), bad({})));
+    await assertFails(setDoc(mine(), bad({ quest: 9 })));
+    await assertFails(setDoc(mine(), bad({ quest: 10, bonus: 0 })));
+  });
+
+  it("menolak bentuk, ukuran, dan nilai yang tidak sah", async () => {
+    const active = (objectives: Record<string, unknown>, found = {}) => ({
+      startedAt: 1,
+      objectives,
+      found,
+    });
+    for (const over of [
+      { extra: "x" },
+      { version: 2 },
+      { updatedAt: 5 },
+      { unlockedAreas: ["gerbang-aljabar"] },
+      { rewards: { xp: { total: 0, bySource: {} }, items: ["pedang"], badges: [] } },
+      { completed: { "misi-palsu": 1 } },
+      { completed: { [Q1]: "kemarin" } },
+      { active: { "misi-palsu": active({}) } },
+      { active: { [Q1]: active({ "sapa-guru": 2 }) } },
+      { active: { [Q1]: active({ sampah: 1 }) } },
+      { active: { [Q1]: { ...active({}), catatan: "x".repeat(1000) } } },
+      { active: { [Q3]: active({}, { "kumpul-kristal": ["palsu"] }) } },
+      { checkpoint: { x: 500, z: 0, areaId: null } },
+      { checkpoint: { x: 0, z: 0, areaId: "x".repeat(100) } },
+      { checkpoint: { x: 0, z: 0 } },
+    ]) {
+      await assertFails(setDoc(mine(), progress({}, 0, over)));
+    }
+    await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 10, { active: { [Q1]: active({}) } })));
   });
 });

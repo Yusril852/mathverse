@@ -123,3 +123,18 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Emulasi Chromium (render software; auth, profil, RTDB ditiru; tanpa tombol "Kembali"):** 360x740, 740x340 (sentuh), 1280x500; tombol dialog terlihat, elemen HUD yang diperiksa tidak bertumpuk, `?mode=2d` tanpa galat. Draw call 8 titik pandang `medium` sama dengan Langkah 2: 47, 42, 27, 28, 39, 54, 54, 27 (tambahan 0). FPS HP Langkah 3 belum diukur.
 - **Kendala terbuka:** `evaluation error` L66/L78/L81; uji HP Langkah 3.
 - **Satu langkah berikutnya yang pasti:** pemilik deploy hosting, uji di Redmi, lalu menyetujui Langkah 4 (`playerProgress/{uid}`, rules revisi-4, checkpoint).
+
+## 14. Fase 7 Langkah 4: penyimpanan progres, checkpoint, rules revisi-4 (2026-12-23)
+- **Uji pemilik Langkah 3 (Redmi Note 10 Pro dan laptop, produksi):** semua butir lolos, 212/212 tes, FPS maksimum 60 dan draw call maksimum 54 pada `high`. `questJournal` tetap `false` (disetujui).
+- **Baru:** `services/progressStore.ts`, `game/quests/{merge,checkpoint}.ts`, `components/SyncNote.tsx`, tes `questSession.test.ts`, `checkpoint.test.ts`, `rulesSync.test.ts`.
+- **Diubah:** `services/questSession.ts`, `createGame.ts`, `GameCanvas.tsx`, `QuestJournal.tsx`, `GuardianDialog.tsx`, `firestore.rules` (hanya menambah blok `playerProgress/{uid}`), `tests/rules/firestore.rules.test.ts`. RTDB, `functions/`, indeks, dependensi, dan peran tidak diubah.
+- **Perilaku:** dimuat saat masuk Hub 3D (1 baca, batas 10 detik). Disimpan 3 detik setelah perubahan terakhir, dan saat tab disembunyikan atau Hub ditutup, lewat transaksi (1 baca + 1 tulis) yang menggabungkan data server dengan lokal. Gagal: pesan lembut, dicoba lagi (15 detik, berlipat sampai 5 menit, atau saat online). Checkpoint hanya diambil saat progres berubah; titik di luar batas atau di dalam penghalang kembali ke spawn. Mode 2D tidak memuat progres.
+- **Tafsiran "admin hanya baca" (perlu konfirmasi):** admin hanya membaca progres orang lain, tetapi boleh menulis dokumen miliknya sendiri karena admin juga bisa bermain di `/hub`.
+- **Batas yang diketahui:**
+  - Progres yang belum tersimpan hilang bila halaman dimuat ulang atau ditutup dalam jeda 3 detik atau saat offline.
+  - Rules membatasi tetapi tidak menghilangkan kecurangan (klien bisa menandai misi selesai) sampai Cloud Functions Fase 14.
+  - Akun Google tanpa onboarding dapat menulis satu dokumen miliknya sendiri (bentuk dibatasi).
+  - Bila XP misi diturunkan atau misi dihapus dari kode, penulisan akun lama akan ditolak; perlu migrasi.
+  - Reward item, lencana, dan area wajib kosong di rules; ubah rules bersamaan dengan konten.
+- **Hasil tes:** `typecheck`, `lint`, `build` bersih; 222 tes unit lulus. **`test:rules` belum dijalankan** (unduhan emulator gagal di lingkungan pembuatan). Integrasi Hub belum diuji di browser atau HP.
+- **Satu langkah berikutnya yang pasti:** pemilik menjalankan `npm run test:rules` (diharapkan Firestore 29 + RTDB 7 = 36 lulus), lalu `npx firebase-tools deploy --only firestore:rules,hosting`, uji (lihat `UI_UX.md`), dan menyetujui Langkah 5.
