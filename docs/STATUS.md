@@ -91,12 +91,14 @@ Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentu
 
 **Fase 6 ditutup atas persetujuan pemilik.** Berikutnya Fase 7 (Quest & Interaction Engine), menunggu persetujuan rencana.
 
-## Fase 7 (Quest & Interaction Engine): Langkah 4 dari 5 selesai di kode
+## Fase 7 (Quest & Interaction Engine): selesai
 
 | Pekerjaan | Status |
 | --------- | ------ |
 | Langkah 1: mesin misi murni, definisi 3 misi pengantar, `sanitizeProgress`, tes | Selesai di kode (204 tes lulus); tanpa UI, belum perlu uji HP |
 | Langkah 2: dialog NPC misi dan Kristal Angka di dunia | Selesai; deploy dan uji Redmi: 60 FPS (low/medium/high), draw call maks 50 |
 | Langkah 3: Quest Journal dan HUD tujuan | Selesai; deploy dan uji Redmi serta laptop lulus (FPS 60, draw call maks 54) |
-| Langkah 4: `playerProgress/{uid}`, `firestore.rules` revisi-4, checkpoint | Belum |
-| Langkah 5: unlock berbasis data, uji HP, dokumen | Belum |
+| Langkah 4: `playerProgress/{uid}`, `firestore.rules` revisi-4, checkpoint | Selesai; `test:rules` 36/36, deploy `firestore:rules,hosting`, 7 butir uji HP dan laptop lolos (60 FPS, draw call 54) |
+| Langkah 5: unlock berbasis data, perapian teks, dokumen | Selesai di kode (224 tes unit); perlu deploy hosting |
+
+Catatan: mode 2D belum punya misi. Berikutnya Fase 8 (rencana di `HANDOFF.md` bagian 16), menunggu persetujuan.

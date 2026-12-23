@@ -2,6 +2,10 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 7 selesai (2026-12-23)
+- Langkah 4 terverifikasi pemilik: `test:rules` 36/36, deploy `firestore:rules,hosting`, 7 butir uji HP dan laptop lolos.
+- Langkah 5: teks usang diperbaiki, tes unlock berbasis data ditambahkan (224 tes unit), rencana Fase 8 ditulis.
+
 ## Fase 7 Langkah 4: progres tersimpan dan rules revisi-4 (2026-12-23)
 - `playerProgress/{uid}`: muat saat masuk Hub, simpan dengan jeda 3 detik lewat transaksi gabung, coba lagi saat gagal.
 - Checkpoint posisi ditulis hanya saat ada progres dan divalidasi saat dimuat.

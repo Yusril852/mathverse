@@ -78,12 +78,12 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "apa-misi",
         q: "Apa itu Papan Misi?",
-        a: "Tempat kamu menemukan misi dari para penjaga. Saat ini papannya masih kosong, misi pertama segera hadir.",
+        a: "Papan penanda misi. Misinya sendiri kamu ambil dan serahkan lewat Math Guardian, orb cahaya di dekat sini. Daftarnya ada di Jurnal Misi.",
       },
       {
         id: "menunggu",
-        q: "Apa yang bisa kulakukan sambil menunggu?",
-        a: "Jelajahi Hub, coba melompati tangga kotak, dan kenali tempat-tempatnya. Sapa Pak Yusril di dekat titik awal kalau ada yang ingin ditanyakan.",
+        q: "Apa yang bisa kulakukan setelah misi selesai?",
+        a: "Jelajahi Hub dan coba melompati tangga kotak. Misi kerajaan segera hadir. Sapa Pak Yusril di dekat titik awal kalau ada yang ingin ditanyakan.",
       },
       ASK_LESSON,
     ],
@@ -95,7 +95,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "fungsi",
         q: "Untuk apa Plaza Komunitas?",
-        a: "Tempat bertemu teman yang sedang online di waktu yang sama. Pemain lain akan terlihat di dunia ini setelah fitur itu selesai.",
+        a: "Tempat bertemu teman yang sedang online di waktu yang sama. Avatar pemain lain terlihat di Hub saat mereka sedang bermain.",
       },
       {
         id: "aman",
@@ -112,7 +112,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "isi",
         q: "Apa isi Aula Prestasi?",
-        a: "Lencana pencapaian dan papan peringkat. Aula ini dibuka setelah misi dan XP selesai dibuat.",
+        a: "Lencana pencapaian dan papan peringkat. Aula ini segera hadir, setelah sistem level dan lencana dibuat.",
       },
       {
         id: "peringkat",

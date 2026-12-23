@@ -124,7 +124,7 @@ Uji di HP (belum dijalankan):
 - Catatan di dialog Math Guardian dan Jurnal Misi mengikuti status: tersimpan, akan disimpan, gagal dimuat, atau gagal disimpan. Gagal simpan juga memunculkan satu pesan HUD singkat.
 - Layar "Memuat dunia…" menunggu progres (paling lama 10 detik).
 
-Uji setelah deploy rules dan hosting (belum dijalankan):
+Uji setelah deploy rules dan hosting (**semua lolos** di Redmi Note 10 Pro dan laptop; 60 FPS, draw call 54; `test:rules` 36/36):
 1. Selesaikan satu misi, tunggu 5 detik, muat ulang: progres dan XP kembali, avatar mulai di posisi progres terakhir.
 2. Console Firestore: `playerProgress/{uid}` berubah hanya saat ada progres, tidak saat berjalan saja.
 3. Mode pesawat lalu ambil misi: pesan gagal simpan muncul; nyalakan internet tanpa menutup tab: status menjadi tersimpan.
@@ -133,3 +133,5 @@ Uji setelah deploy rules dan hosting (belum dijalankan):
 6. `/hub?mode=2d`: tanpa galat dan tanpa permintaan `playerProgress`.
 7. FPS `low|medium|high` dan draw call.
 
+## Fase 7 Langkah 5: penutup
+Hanya teks yang berubah. Uji setelah deploy hosting (belum dijalankan): tanya-jawab Papan Misi, Plaza, dan podium Aula Prestasi terbaca penuh di 360 px; `/hub?mode=2d` menampilkan keterangan baru.

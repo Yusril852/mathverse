@@ -16,8 +16,8 @@ export function Hub2D({ reason, onUse3D }: { reason: Hub2DReason; onUse3D?: () =
         <section className="card">
           <h3>Misi, materi, dan soal</h3>
           <p className="muted">
-            Semuanya akan tersedia di sini tanpa dunia 3D, begitu fitur misi dan bank soal selesai
-            dibangun.
+            Misi pengantar saat ini hanya ada di dunia 3D. Versi 2D untuk misi, materi, dan soal
+            segera hadir.
           </p>
         </section>
         {onUse3D && (

@@ -32,6 +32,7 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Pending verifikasi pengguna:** persetujuan tiap langkah Fase 7 (bagian 11); uji ulang di HP tiap fase berikutnya (regresi); login siswa, onboarding, impor roster, dan nonaktifkan akun di produksi bila belum diulang.
 
 ## 4. Tugas Berikutnya
+- **Terkini:** Fase 7 selesai; lihat bagian 15 dan 16. Butir di bawah adalah riwayat.
 - **Fase 5 ditutup** atas persetujuan pemilik. Langkah 1 dan 2 lulus uji di Redmi Note 10 Pro; Langkah 3 dan 4 (pilihan grafis, mode 2D) selesai di kode dan menunggu uji HP bersama Langkah berikutnya.
 - **Fase 6 — Central Hub & World Navigation: SELESAI dan ditutup atas persetujuan pemilik.** Rincian langkah:
   1. **Selesai di kode (direvisi atas permintaan pemilik):** Central Hub dengan **satu** Pak Yusril dekat titik awal; tanya-jawab lain melekat pada benda; Math Guardian berupa orb melayang. Dialog NPC umum dan misi menunggu Fase 7.
@@ -138,3 +139,30 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
   - Reward item, lencana, dan area wajib kosong di rules; ubah rules bersamaan dengan konten.
 - **Hasil tes:** `typecheck`, `lint`, `build` bersih; 222 tes unit lulus. **`test:rules` belum dijalankan** (unduhan emulator gagal di lingkungan pembuatan). Integrasi Hub belum diuji di browser atau HP.
 - **Satu langkah berikutnya yang pasti:** pemilik menjalankan `npm run test:rules` (diharapkan Firestore 29 + RTDB 7 = 36 lulus), lalu `npx firebase-tools deploy --only firestore:rules,hosting`, uji (lihat `UI_UX.md`), dan menyetujui Langkah 5.
+
+## 15. Fase 7 Langkah 5: penutup Fase 7 (2026-12-23)
+- **Hasil pemilik untuk Langkah 4:** `typecheck` dan `lint` bersih, 222/222 tes unit, `build` sukses, **`npm run test:rules` 36/36 (Firestore 29, RTDB 7)**, deploy `firestore:rules,hosting` selesai, **7 butir uji Redmi Note 10 Pro dan laptop lolos**, 60 FPS dan draw call 54.
+- **Dikonfirmasi pemilik:** admin membaca progres orang lain dan membaca/menulis progresnya sendiri. Batas Langkah 4 (jeda 3 detik/offline, validasi server menunggu Fase 14, migrasi bila XP turun atau misi dihapus) diterima.
+- **Diubah:** `teacherData.ts` (teks usang Papan Misi, Plaza, Aula Prestasi), `Hub2D.tsx` (keterangan misi hanya di 3D), tes baru `unlock.test.ts`, dokumen. Skema, rules, RTDB, `functions/`, dependensi, dan `questJournal` tidak diubah.
+- **Unlock:** misi terbuka berantai dari `unlockCondition`; belum ada misi yang membuka area. Gerbang, Aula Prestasi, dan Toko Item tetap terkunci dan "segera hadir" (Fase 9–13 sesuai roadmap).
+- **Exit gate Fase 7** (menerima dan menuntaskan misi, progres tersimpan, misi berikut terbuka): terpenuhi di Hub 3D. **Belum tercakup:** mode 2D tidak punya misi, jadi perangkat tanpa WebGL belum bisa mengerjakannya; usul dikerjakan bersama antarmuka soal 2D di Fase 8.
+- **Kendala terbuka lama:** `evaluation error` L66/L78/L81 (exit gate Fase 2).
+- **Hasil tes (lingkungan pembuatan):** `typecheck`, `lint`, `build` bersih; 224 tes unit. `test:rules` tidak dijalankan ulang di sini; rules tidak berubah.
+- **Satu langkah berikutnya yang pasti:** pemilik deploy hosting saja, cek teks Papan Misi, lalu memutuskan rencana Fase 8 (bagian 16).
+
+## 16. Rencana Fase 8 (Question Bank & Assessment Engine): menunggu persetujuan, belum ada kode
+
+Ruang lingkup dan exit gate mengikuti `MASTER_SPEC.md`: soal dinamis muncul, umpan balik dan pembahasan berjalan, riwayat tersimpan, admin melihat hasil dasar.
+
+Langkah yang diusulkan (satu langkah per persetujuan):
+1. Skema soal dengan metadata wajib (`id`, pertanyaan, pilihan, jawaban benar, pembahasan, materi, subbab, tujuan pembelajaran, tingkat 1–3, level kognitif, waktu opsional), mesin murni untuk mengacak soal dan opsi (anti-pengulangan), dan penilaian. Tanpa UI.
+2. Sampel soal Aljabar (3 subbab, 3 tingkat) untuk pilihan ganda, benar/salah, dan isian singkat.
+3. Antarmuka soal, umpan balik, dan pembahasan (3D dan 2D), ramah 360 px.
+4. Riwayat percobaan di Firestore (`submissions/`) dan rules baru beserta uji emulator.
+5. Jenis soal lain (seret-lepas, teka-teki interaktif, konstruksi diagram, pemodelan), tampilan hasil untuk admin, dan penutup.
+
+Keputusan yang dibutuhkan sebelum Langkah 1:
+- **Keamanan nilai:** di paket Spark tanpa Cloud Functions, kunci jawaban yang dikirim ke klien bisa dilihat dan skor bisa dipalsukan. Usul: perlakukan skor Fase 8 sebagai latihan, bukan nilai akademik, sampai validasi server di Fase 14.
+- **Lokasi bank soal:** di kode (tanpa biaya baca, ubah soal perlu deploy) atau koleksi `questionBank/` (bisa diubah admin, memakai kuota baca). Usul: di kode dulu.
+- **Jumlah sampel:** usul 5 soal per subbab per tingkat (45 soal); 225 soal penuh di Fase 10.
+- **Penulis soal:** apakah draf dibuat AI lalu diperiksa pemilik, atau pemilik menyediakan soalnya.
