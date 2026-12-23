@@ -752,3 +752,24 @@ h2 {
   margin-top: 4px;
   text-align: left;
 }
+
+.quest-note {
+  border: 1px solid #fbbf24;
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  margin: 0.6rem 0;
+}
+
+.quest-note p {
+  margin: 0.35rem 0;
+}
+
+.quest-objectives {
+  list-style: none;
+  margin: 0.35rem 0;
+  padding: 0;
+}
+
+.quest-objectives .done {
+  color: #34d399;
+}

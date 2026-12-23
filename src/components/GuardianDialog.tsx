@@ -1,0 +1,92 @@
+import { useEffect, useState } from "react";
+import { QuestObjectives } from "@/components/QuestObjectives";
+import { describeObjectives } from "@/game/quests/engine";
+import type { PlayerProgress } from "@/game/quests/types";
+import { guardianState } from "@/game/quests/view";
+
+/** Dialog Math Guardian: tawarkan, progres, serahkan. Teks tetap, tanpa kotak pertanyaan bebas. */
+export function GuardianDialog({
+  progress,
+  onAccept,
+  onTurnIn,
+  onClose,
+}: {
+  progress: PlayerProgress;
+  onAccept: (questId: string) => void;
+  onTurnIn: (questId: string) => void;
+  onClose: () => void;
+}) {
+  const state = guardianState(progress);
+  /** Ucapan penutup misi yang baru saja diserahkan. */
+  const [thanks, setThanks] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="teacher-backdrop" onClick={onClose}>
+      <div
+        className="teacher-dialog"
+        role="dialog"
+        aria-label="Dialog dengan Math Guardian"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <p className="teacher-name">
+          Math Guardian <span className="muted">· pemberi misi</span>
+        </p>
+        {thanks && <p>{thanks}</p>}
+        {state.kind === "done" ? (
+          !thanks && (
+            <p>Semua misi pengantar sudah selesai. Sampai jumpa di petualangan berikutnya!</p>
+          )
+        ) : (
+          <>
+            <div className="quest-note">
+              <strong>{state.quest.name}</strong>
+              <p>
+                {state.kind === "offer" ? state.quest.dialog.offer : state.quest.dialog[state.kind]}
+              </p>
+              <QuestObjectives rows={describeObjectives(progress, state.quest)} />
+              <p className="muted">Hadiah: {state.quest.rewards.xp} XP (level aktif di Fase 9)</p>
+            </div>
+            {state.kind === "offer" && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setThanks(null);
+                  onAccept(state.quest.questId);
+                }}
+              >
+                Terima misi
+              </button>
+            )}
+            {state.kind === "ready" && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setThanks(state.quest.dialog.complete);
+                  onTurnIn(state.quest.questId);
+                }}
+              >
+                Serahkan misi
+              </button>
+            )}
+          </>
+        )}
+        <p className="muted">
+          Progres misi masih sementara: hilang bila halaman dimuat ulang (penyimpanan menyusul).
+        </p>
+        <button type="button" className="btn alt" onClick={onClose}>
+          {state.kind === "offer" ? "Nanti saja" : "Tutup"}
+        </button>
+      </div>
+    </div>
+  );
+}

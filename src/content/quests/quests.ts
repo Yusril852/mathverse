@@ -85,7 +85,7 @@ export const QUESTS: readonly QuestDef[] = [
     dialog: {
       offer:
         "Sekarang kenali Hub. Kunjungi Plaza Komunitas dan Toko Item, lalu baca papan aturan dan kios Portal Utama.",
-      progress: "Masih ada tempat yang belum kamu datangi. Lihat daftar tujuan di Jurnal Misi.",
+      progress: "Masih ada tempat yang belum kamu datangi. Lihat daftar tujuannya di bawah ini.",
       ready: "Kamu sudah mengenal Hub dengan baik. Ini hadiahmu!",
       complete: "Jelajah Hub selesai. Ada misi berikutnya untukmu.",
     },

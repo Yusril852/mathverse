@@ -2,6 +2,12 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 7 Langkah 2: dialog misi dan Kristal Angka (2026-12-23)
+- Dialog Math Guardian (tawarkan, progres, serahkan); Pak Yusril dan 8 benda info menampilkan catatan misi. Teks tetap, tanpa kotak pertanyaan bebas.
+- 5 Kristal Angka (instancing, redup sebelum misi diambil, petunjuk saat didekati) dan posisinya bebas pohon.
+- Kejadian `talk|interact|visit|collect` tersambung; `visit` dikirim ulang saat misi diambil. Progres sementara di memori tab (`services/questSession.ts`).
+- Kalimat dialog "Jurnal Misi" diganti karena jurnal belum ada. Tes menjadi 209.
+
 ## Fase 7 Langkah 1: mesin misi murni (2026-12-23)
 - `game/quests` (tipe, mesin, sanitasi), `content/quests` (3 misi pengantar, 4 area, 5 Kristal Angka). Tes menjadi 204.
 

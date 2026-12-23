@@ -5,11 +5,16 @@ import { createAvatarRig, type AvatarAppearance } from "./avatar/createAvatar";
 import { ThirdPersonCamera } from "./camera/thirdPersonCamera";
 import { KeyboardInput } from "./controls/keyboard";
 import { combineMove, type TouchInput } from "./controls/touch";
+import { CRYSTAL_KIND } from "@/content/quests";
 import { supportHeight } from "./engine/collision";
 import { createEngine } from "./engine/createEngine";
 import { clamp } from "./engine/mathUtils";
 import { createPlayer, horizontalSpeed, updatePlayer } from "./engine/player";
 import { findInteractable, type Interactable } from "./interaction";
+import { AreaTracker } from "./quests/tracker";
+import type { GameEvent } from "./quests/types";
+import type { CrystalState } from "./quests/view";
+import { createCrystalField } from "./world/crystals";
 import { RemoteCrowd, type RemoteProfile } from "./net/crowd";
 import { PresencePublisher } from "./net/publisher";
 import type { TeacherPlaceId } from "./npc/teacherData";
@@ -36,6 +41,12 @@ export interface GameOptions {
   onRemoteNeedsProfile?: (uid: string) => void;
   /** Dipanggil saat pemain mengajak bicara guru di sebuah tempat. */
   onTalk: (place: TeacherPlaceId) => void;
+  /** Dipanggil saat pemain menyapa Math Guardian. */
+  onGuardian: () => void;
+  /** Kejadian dunia untuk mesin misi (talk, visit, interact, collect). */
+  onQuestEvent: (event: GameEvent) => void;
+  /** Petunjuk tanpa aksi (mis. kristal yang misinya belum diambil). */
+  onHint: (text: string | null) => void;
   /** Hanya dipanggil bila diberikan (mode debug). */
   onStats?: (s: GameStats) => void;
 }
@@ -44,6 +55,9 @@ export interface Game {
   setAvatar: (a: AvatarAppearance) => void;
   setQuality: (q: QualityLevel) => void;
   celebrate: () => void;
+  setCrystals: (state: CrystalState) => void;
+  /** Kirim ulang `visit` untuk area yang sedang diinjak (dipanggil setelah misi diambil). */
+  resendAreas: () => void;
   /** Kirim ulang posisi pada frame berikutnya (koneksi pulih atau tab kembali aktif). */
   resetPresence: () => void;
   /** Pemain lain dari RTDB. */
@@ -62,6 +76,10 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   addLighting(engine.scene);
   const world = buildHubWorld(engine.scene);
   world.setQuality(opts.quality);
+  const crystals = createCrystalField();
+  engine.scene.add(crystals.object);
+  const areas = new AreaTracker();
+  let hint: number | null = null;
   const rig = createAvatarRig(opts.avatar);
   engine.scene.add(rig.object);
 
@@ -110,6 +128,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   let acc = 0;
 
   let paused = false;
+  let elapsed = 0;
   const publisher = new PresencePublisher();
   const crowd = new RemoteCrowd((uid) => opts.onRemoteNeedsProfile?.(uid));
   crowd.setQuality(opts.quality);
@@ -117,7 +136,17 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const act = (it: Interactable) => {
     if (it.action.type === "teacher" || it.action.type === "info") {
       anim.play("interact");
+      opts.onQuestEvent({
+        type: it.action.type === "teacher" ? "talk" : "interact",
+        target: it.id,
+      });
       opts.onTalk(it.action.place);
+      return;
+    }
+    if (it.action.type === "guardian") {
+      world.onInteract(it.id);
+      anim.play("interact");
+      opts.onGuardian();
       return;
     }
     world.onInteract(it.id);
@@ -174,6 +203,21 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     shadow.scale.setScalar(1 - clamp((player.y - ground) / 6, 0, 0.5));
 
     world.update(dt, player.x, player.z);
+
+    for (const target of areas.update(player.x, player.z)) {
+      opts.onQuestEvent({ type: "visit", target });
+    }
+    const got = paused ? null : crystals.pickup(player.x, player.z);
+    if (got) opts.onQuestEvent({ type: "collect", target: CRYSTAL_KIND, id: got });
+    const nextHint = crystals.hintAt(player.x, player.z);
+    if (nextHint !== hint) {
+      hint = nextHint;
+      opts.onHint(
+        hint === null ? null : `Kristal Angka ${hint}: terbuka lewat misi dari Math Guardian`,
+      );
+    }
+    elapsed += dt;
+    crystals.update(elapsed, engine.camera.position);
     crowd.update(dt, performance.now(), player.x, player.z);
     cam.update(dt, player.x, player.y, player.z);
 
@@ -196,6 +240,8 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       crowd.setQuality(q);
     },
     celebrate: () => anim.play("victory"),
+    setCrystals: (state) => crystals.setState(state),
+    resendAreas: () => areas.reset(),
     resetPresence: () => publisher.reset(),
     remoteUpsert: (uid, state) => crowd.upsert(uid, state, performance.now()),
     remoteRemove: (uid) => crowd.remove(uid),

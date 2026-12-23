@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/app/authContext";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { Hub2D } from "@/components/Hub2D";
 import { GraphicsMenu } from "@/components/GraphicsMenu";
 import { TeacherDialog } from "@/components/TeacherDialog";
+import { GuardianDialog } from "@/components/GuardianDialog";
 import { TouchControls } from "@/components/TouchControls";
 import {
   readStoredQuality,
@@ -15,9 +16,11 @@ import { readStoredMode, resolveMode, saveMode, type HubMode } from "@/config/mo
 import { TouchInput } from "@/game/controls/touch";
 import { createGame, type Game, type GameStats } from "@/game/createGame";
 import type { TeacherPlaceId } from "@/game/npc/teacherData";
+import { crystalState, describeEvents, questNote } from "@/game/quests/view";
 import { isWebGLAvailable } from "@/game/engine/support";
 import { connectPresence, type PresenceSink } from "@/services/presence";
 import { getPublicProfile } from "@/services/publicProfile";
+import { getQuestSession } from "@/services/questSession";
 import { loadRemoteProfile } from "@/services/remoteProfiles";
 import type { AvatarConfig } from "@/types";
 
@@ -57,6 +60,13 @@ export function GameCanvas() {
   const [quality, setQuality] = useState(initialQuality);
   const qualityRef = useRef(quality);
   const uid = profile?.uid;
+  const [session] = useState(() => getQuestSession(uid ?? ""));
+  const progress = useSyncExternalStore(session.subscribe, session.get);
+  const [guardian, setGuardian] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
+  const showToast = (text: string | null) => {
+    if (text) setToast({ id: Date.now(), text });
+  };
 
   useEffect(() => {
     const el = ref.current;
@@ -73,6 +83,9 @@ export function GameCanvas() {
           onPrompt: setPrompt,
           onMessage: (text) => setToast({ id: Date.now(), text }),
           onTalk: setTalk,
+          onGuardian: () => setGuardian(true),
+          onQuestEvent: (event) => showToast(describeEvents(session.emit(event).events)),
+          onHint: setHint,
           getPresence: () => presenceRef.current,
           onRemoteNeedsProfile: (uid) => {
             void loadRemoteProfile(uid).then((p) => gameRef.current?.setRemoteProfile(uid, p));
@@ -96,7 +109,11 @@ export function GameCanvas() {
       game?.dispose();
       gameRef.current = null;
     };
-  }, [mode, touch, touchInput]);
+  }, [mode, touch, touchInput, session]);
+
+  useEffect(() => {
+    if (status === "ready") gameRef.current?.setCrystals(crystalState(progress));
+  }, [progress, status]);
 
   useEffect(() => {
     if (!uid) return;
@@ -165,9 +182,18 @@ export function GameCanvas() {
   }, [presence, tabVisible, status]);
 
   useEffect(() => {
-    gameRef.current?.setPaused(talk !== null);
-    if (talk) touchInput.releaseAll();
-  }, [talk, touchInput]);
+    const open = talk !== null || guardian;
+    gameRef.current?.setPaused(open);
+    if (open) touchInput.releaseAll();
+  }, [talk, guardian, touchInput]);
+
+  const acceptQuest = (id: string) => {
+    const result = session.accept(id);
+    if (!result.ok) return;
+    // Area yang sedang diinjak dikirim lagi pada frame berikutnya.
+    gameRef.current?.resendAreas();
+    showToast(describeEvents(result.events));
+  };
 
   const changeQuality = (q: QualityLevel) => {
     qualityRef.current = q;
@@ -210,10 +236,21 @@ export function GameCanvas() {
           </button>
         </div>
       )}
-      {talk && <TeacherDialog place={talk} onClose={() => setTalk(null)} />}
+      {talk && (
+        <TeacherDialog place={talk} note={questNote(progress)} onClose={() => setTalk(null)} />
+      )}
+      {guardian && (
+        <GuardianDialog
+          progress={progress}
+          onAccept={acceptQuest}
+          onTurnIn={(id) => showToast(describeEvents(session.turnIn(id).events))}
+          onClose={() => setGuardian(false)}
+        />
+      )}
       <div className={touch ? "hud touch" : "hud"} aria-live="polite">
         {toast && <p className="hud-toast">{toast.text}</p>}
         {prompt && <p className="hud-prompt">{touch ? prompt : `Tekan E · ${prompt}`}</p>}
+        {!prompt && hint && <p className="hud-prompt">{hint}</p>}
         {!touch && (
           <p className="hud-help">
             WASD / panah: gerak · Shift: lari · Spasi: lompat · E: interaksi · V: animasi kemenangan

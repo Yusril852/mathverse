@@ -3,6 +3,8 @@ import type { TeacherPlaceId } from "@/game/npc/teacherData";
 export type InteractAction =
   | { type: "message"; text: string }
   | { type: "celebrate"; text: string }
+  /** Math Guardian: pemberi misi. */
+  | { type: "guardian" }
   /** Pak Yusril di dekat titik awal. */
   | { type: "teacher"; place: TeacherPlaceId; text: string }
   /** Benda pajangan yang membuka tanya-jawab (papan, kios, pilar). */

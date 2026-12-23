@@ -1,8 +1,18 @@
 import { useEffect, useState } from "react";
+import { QuestObjectives } from "@/components/QuestObjectives";
+import type { QuestNote } from "@/game/quests/view";
 import { TEACHER_NAME, TEACHER_TOPICS, type TeacherPlaceId } from "@/game/npc/teacherData";
 
 /** Dialog tanya-jawab (Pak Yusril atau catatan di benda pajangan). Teks tetap per tempat. */
-export function TeacherDialog({ place, onClose }: { place: TeacherPlaceId; onClose: () => void }) {
+export function TeacherDialog({
+  place,
+  note,
+  onClose,
+}: {
+  place: TeacherPlaceId;
+  note: QuestNote | null;
+  onClose: () => void;
+}) {
   const topic = TEACHER_TOPICS[place];
   const [answerId, setAnswerId] = useState<string | null>(null);
   const answer = topic.questions.find((q) => q.id === answerId);
@@ -35,6 +45,13 @@ export function TeacherDialog({ place, onClose }: { place: TeacherPlaceId; onClo
           )}
         </p>
         <p>{answer ? answer.a : topic.greeting}</p>
+        {note && (
+          <div className="quest-note">
+            <strong>{note.title}</strong>
+            <QuestObjectives rows={note.rows} />
+            {note.hint && <p className="muted">{note.hint}</p>}
+          </div>
+        )}
         <div className="teacher-options">
           {topic.questions
             .filter((q) => q.id !== answerId)

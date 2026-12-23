@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { QualityLevel } from "@/config/quality";
 import type { Collider } from "@/game/engine/collision";
 import type { Interactable } from "@/game/interaction";
+import { COLLECTIBLES } from "@/content/quests";
 import { buildGuardianOrb } from "@/game/npc/orb";
 import { TEACHER_NAME, TEACHER_TOPICS, type TeacherPlaceId } from "@/game/npc/teacherData";
 import { buildTeacher } from "@/game/npc/teacherModel";
@@ -228,10 +229,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     z: 6.2,
     range: 3.2,
     prompt: "Bicara dengan Math Guardian",
-    action: {
-      type: "message",
-      text: "Math Guardian: Selamat datang, petualang! Segera aku akan memberimu misi pertama.",
-    },
+    action: { type: "guardian" },
   });
 
   // Community Plaza: lantai ubin, bangku, tiang lampu, dan papan aturan
@@ -286,6 +284,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const keepClear = [
     ...clearSpots,
+    ...COLLECTIBLES,
     { x: -8, z: -5 },
     { x: 8, z: -8 },
     { x: 0, z: 8 },

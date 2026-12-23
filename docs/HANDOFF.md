@@ -102,3 +102,13 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
   - **Catatan untuk Langkah 2:** acara `visit` dipicu saat pemain masuk area; saat misi baru diambil, area yang sedang diinjak perlu dikirim ulang sebagai kejadian `visit` agar tidak harus keluar-masuk. Tambahkan posisi Kristal Angka ke daftar `keepClear` pohon di `hubWorld.ts` (tes menjaga jarak, tetapi tidak menempatkan pohon).
   - **Hasil tes:** `typecheck` dan `lint` bersih, 204 tes lulus (33 baru), `build` sukses. Tidak ada UI atau perubahan dunia, jadi tidak perlu uji HP untuk Langkah 1; `firestore.rules`, `database.rules.json`, RTDB, dan `functions/` tidak diubah.
   - **Satu langkah berikutnya yang pasti:** pemilik menyetujui Langkah 2 (dialog NPC dan kristal misi di dunia).
+
+## 12. Fase 7 Langkah 2: dialog misi dan Kristal Angka (2026-12-23)
+- **Baru:** `game/quests/{tracker,view,step2.test}.ts`, `game/world/crystals.ts`, `services/questSession.ts`, `components/{GuardianDialog,QuestObjectives}.tsx`.
+- **Diubah:** `createGame.ts` (`onGuardian`, `onQuestEvent`, `onHint`, `setCrystals`, `resendAreas`), `GameCanvas.tsx`, `TeacherDialog.tsx`, `interaction.ts` (aksi `guardian`), `hubWorld.ts` (aksi orb, posisi kristal di `keepClear`), `quests.ts` (satu kalimat), `global.css`. RTDB, rules, `functions/`, dependensi, dan peran tidak diubah.
+- **Perilaku:** hanya Math Guardian yang menawarkan dan menerima penyerahan (aturan mesin); Pak Yusril dan benda info hanya menampilkan catatan misi. **Perlu persetujuan pemilik** bila penyerahan juga diharapkan di dialog lain.
+- **SEMENTARA:** progres di memori tab per uid; hilang saat muat ulang. Langkah 4 mengganti `questSession` dengan `playerProgress/{uid}`.
+- **Hasil tes:** `typecheck`, `lint`, `build` bersih; 209 tes unit lulus. `test:rules` tidak dijalankan (rules tidak diubah).
+- **Emulasi Chromium (render software, bukan HP; auth, profil, dan RTDB ditiru):** tiga misi selesai berurutan tanpa galat; `?mode=2d` tanpa galat. Draw call 8 titik pandang, tanpa pemain lain (maks / rata-rata): `medium` 52 / 37,8 menjadi 54 / 39,8 (redup), +3 saat aktif, +0 sesudah terkumpul; `low` 50 / 36,8 menjadi 52 / 38,8. FPS HP **belum diukur**.
+- **Kendala terbuka:** `evaluation error` L66/L78/L81; uji HP Langkah 2.
+- **Satu langkah berikutnya yang pasti:** pemilik deploy hosting, uji di Redmi (lihat `UI_UX.md`), lalu menyetujui Langkah 3 (Quest Journal dan HUD tujuan).

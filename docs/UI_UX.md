@@ -94,3 +94,16 @@ Uji dua akun, satu di HP (**lulus**, laptop dan Redmi Note 10 Pro; draw call 50,
 
 ## Fase 7 Langkah 1
 Tidak ada perubahan tampilan; tidak ada butir uji HP baru. Uji HP dimulai lagi di Langkah 2 (dialog NPC dan Kristal Angka) dan 3 (Quest Journal).
+
+## Fase 7 Langkah 2: dialog misi dan Kristal Angka
+- **Math Guardian** (tombol Aksi/E): kartu misi berisi ucapan, daftar tujuan (○/✓, hitungan), hadiah XP; tombol "Terima misi" / "Serahkan misi"; "Nanti saja" / "Tutup". Keterangan bahwa progres masih sementara.
+- **Pak Yusril dan benda info:** tanya-jawab tetap, ditambah catatan misi (progres atau arahan ke Math Guardian).
+- **Kristal Angka:** prisma magenta melayang dengan angka 1-5 menghadap kamera. Sebelum misi diambil: redup, tanpa lingkaran, petunjuk HUD saat dekat (tanpa tombol Aksi). Saat aktif: terang, berputar, lingkaran lantai; dipungut dengan berjalan menembusnya (radius 1,4). Sesudah terkumpul: hilang.
+- Pesan HUD singkat untuk tujuan tercapai, misi diambil, dan misi selesai.
+
+Uji di HP (belum dijalankan):
+1. Jalankan ketiga misi berurutan sampai selesai; tombol dialog terjangkau di potret dan lanskap, dialog bisa digulir.
+2. Kristal: redup sebelum misi, terang sesudah diambil, tiap kristal terhitung sekali, angka terbaca.
+3. FPS `q=low|medium|high` di dekat kristal aktif (`?debug=1`).
+4. `/hub?mode=2d` tetap tampil tanpa galat.
+5. Muat ulang halaman: progres kembali kosong (perilaku yang diharapkan sampai Langkah 4).
