@@ -197,3 +197,11 @@ Keputusan yang dibutuhkan sebelum Langkah 1:
 - **Keputusan AI, mohon dicek:** 5 soal per sesi; satu kesempatan per soal; riwayat soal hanya selama tab terbuka; hasil ditampilkan sebagai jumlah (benar, belum tepat, dilewati), tanpa persentase. Soal `alj-operasi-2-01` kini `5x − 2x + 7 − 3` dan pernyataan `alj-model-1-03` kini `−n + 7`.
 - **Belum:** uji perangkat nyata, deploy hosting, `submissions/` dan rules (Langkah 4).
 - **Satu langkah berikutnya yang pasti:** pemilik menguji di HP, deploy hosting, lalu menyetujui Langkah 4.
+
+## 20. Fase 8 Langkah 4: `submissions/` dan rules (2026-12-24)
+- **Langkah 3 (laporan pemilik):** 265 tes lulus, hosting di-deploy, uji Redmi, laptop, dan Mode 2D lolos; 4 keputusan UI disetujui. Catatan untuk `alj-operasi-2-01` dan `alj-model-1-03` belum diisi.
+- **Baru:** `learning/assessment/submission.ts`, `services/submissionStore.ts`, tes `submission.test.ts`, `submissionRules.test.ts`, `submissionStore.test.ts`.
+- **Diubah:** `firestore.rules` (hanya menambah blok `submissions/`), `tests/rules/firestore.rules.test.ts`, `PracticePanel.tsx`, `GameCanvas.tsx`, `Hub2D.tsx`, `algebra/index.ts` (`BANK_VERSION`), dokumen. `database.rules.json`, `functions/`, `package.json`, `MASTER_SPEC.md` tidak diubah.
+- **Batas yang diketahui:** rules tidak membatasi jumlah dokumen per siswa (klien nakal bisa menghabiskan kuota tulis); skor belum diverifikasi server; sesi tertutup di tengah tidak tersimpan; antrean tulis offline hilang bila tab ditutup.
+- **Urutan uji dan deploy:** `npm run test:rules` (harapan 42 lulus), `firebase deploy --only firestore:rules`, lalu `npm run build` dan `firebase deploy --only hosting`. Rules dulu, agar simpan tidak ditolak.
+- **Satu langkah berikutnya yang pasti:** pemilik menjalankan `test:rules` sebelum deploy.

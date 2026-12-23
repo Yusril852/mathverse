@@ -11,9 +11,11 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
 } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
@@ -359,5 +361,116 @@ describe("playerProgress", () => {
       await assertFails(setDoc(mine(), progress({}, 0, over)));
     }
     await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 10, { active: { [Q1]: active({}) } })));
+  });
+});
+
+describe("submissions", () => {
+  const ids = [1, 2, 3, 4, 5].map((n) => `alj-unsur-1-0${n}`);
+  const entry = (over: Record<string, unknown> = {}) => ({
+    uid: "s1",
+    kind: "latihan-mandiri",
+    subtopic: "unsur-aljabar",
+    difficulty: 1,
+    bankVersion: 1,
+    questionIds: ids,
+    outcomes: ["correct", "incorrect", "skipped", "correct", "skipped"],
+    score: 2,
+    createdAt: serverTimestamp(),
+    ...over,
+  });
+  const at = (db: ReturnType<typeof asUser>, id = "a") => doc(db, `submissions/${id}`);
+  const anonymous = () =>
+    env.authenticatedContext("s1", { firebase: { sign_in_provider: "anonymous" } }).firestore();
+  const seed = () =>
+    env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "submissions/a"), entry()));
+
+  it("pemilik membuat dan membaca miliknya", async () => {
+    await assertSucceeds(setDoc(at(asUser("s1")), entry()));
+    await assertSucceeds(getDoc(at(asUser("s1"))));
+    await assertSucceeds(
+      getDocs(query(collection(asUser("s1"), "submissions"), where("uid", "==", "s1"))),
+    );
+  });
+
+  it("menerima semua subbab dan tingkat, urutan soal bebas", async () => {
+    const groups = [
+      ["unsur-aljabar", "unsur"],
+      ["operasi-aljabar", "operasi"],
+      ["pemodelan-aljabar", "model"],
+    ] as const;
+    for (const [subtopic, code] of groups) {
+      for (const difficulty of [1, 2, 3]) {
+        const questionIds = [3, 1, 5, 2, 4].map((n) => `alj-${code}-${difficulty}-0${n}`);
+        await assertSucceeds(
+          setDoc(
+            at(asUser("s1"), `${code}${difficulty}`),
+            entry({ subtopic, difficulty, questionIds }),
+          ),
+        );
+      }
+    }
+  });
+
+  it("lintas uid, anonim, dan tanpa login ditolak", async () => {
+    await seed();
+    await assertFails(getDoc(at(asUser("s2"))));
+    await assertFails(getDocs(collection(asUser("s2"), "submissions")));
+    await assertFails(
+      getDocs(query(collection(asUser("s2"), "submissions"), where("uid", "==", "s1"))),
+    );
+    await assertFails(setDoc(at(asUser("s2"), "b"), entry()));
+    await assertFails(getDoc(at(anonymous())));
+    await assertFails(setDoc(at(anonymous(), "b"), entry()));
+    const guest = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(guest, "submissions/a")));
+    await assertFails(setDoc(doc(guest, "submissions/b"), entry()));
+  });
+
+  it("admin membaca semua dan hanya membuat miliknya", async () => {
+    await seed();
+    const admin = () => asUser("admin1", ADMIN);
+    await assertSucceeds(getDoc(at(admin())));
+    await assertSucceeds(getDocs(collection(admin(), "submissions")));
+    await assertSucceeds(setDoc(at(admin(), "b"), entry({ uid: "admin1" })));
+    await assertFails(setDoc(at(admin(), "c"), entry()));
+  });
+
+  it("hanya-tambah: ubah dan hapus ditolak, termasuk admin", async () => {
+    await seed();
+    for (const db of [asUser("s1"), asUser("admin1", ADMIN)]) {
+      await assertFails(updateDoc(at(db), { score: 2 }));
+      await assertFails(setDoc(at(db), entry()));
+      await assertFails(deleteDoc(at(db)));
+    }
+  });
+
+  it("menolak bentuk, tipe, ukuran, skor, id, dan waktu yang salah", async () => {
+    const bad: Record<string, unknown>[] = [
+      { extra: 1 },
+      { kind: "nilai-resmi" },
+      { subtopic: "geometri" },
+      { subtopic: 1 },
+      { difficulty: 4 },
+      { difficulty: "1" },
+      { bankVersion: 2 },
+      { questionIds: ids.slice(0, 4) },
+      { questionIds: [...ids, "alj-unsur-1-01"] },
+      { questionIds: [ids[0], ids[0], ids[2], ids[3], ids[4]] },
+      { questionIds: [...ids.slice(0, 4), "alj-unsur-2-01"] },
+      { questionIds: "alj-unsur-1-01" },
+      { outcomes: ["correct", "correct"] },
+      { outcomes: ["correct", "correct", "skipped", "skipped", "lain"] },
+      { outcomes: ["skipped", "skipped", "skipped", "skipped", "skipped"], score: 0 },
+      { outcomes: { 0: "correct" } },
+      { score: 3 },
+      { score: -1 },
+      { score: "2" },
+      { createdAt: new Date(2020, 0, 1) },
+      { email: "s1@gmail.com" },
+    ];
+    for (const over of bad) await assertFails(setDoc(at(asUser("s1")), entry(over)));
+    const missing: Record<string, unknown> = entry();
+    delete missing.score;
+    await assertFails(setDoc(at(asUser("s1")), missing));
   });
 });

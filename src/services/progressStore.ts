@@ -12,7 +12,7 @@ export interface ProgressStore {
   save: (local: PlayerProgress) => Promise<PlayerProgress>;
 }
 
-const TIMEOUT_MS = 10_000;
+export const TIMEOUT_MS = 10_000;
 
 function withTimeout<T>(work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;

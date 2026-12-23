@@ -17,6 +17,7 @@ import {
   tracker,
 } from "@/game/quests/view";
 import type { QuestSession, SyncStatus } from "@/services/questSession";
+import type { PracticeSaver } from "@/services/submissionStore";
 
 export type Hub2DReason = "unsupported" | "error" | "chosen";
 
@@ -36,6 +37,7 @@ export function Hub2D({
   progress,
   sync,
   loaded,
+  onSavePractice,
 }: {
   reason: Hub2DReason;
   onUse3D?: () => void;
@@ -44,6 +46,7 @@ export function Hub2D({
   sync: SyncStatus;
   /** Progres sudah selesai dimuat (atau gagal dimuat). */
   loaded: boolean;
+  onSavePractice?: PracticeSaver;
 }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -131,7 +134,7 @@ export function Hub2D({
         </div>
       </main>
 
-      {panel === "practice" && <PracticePanel onClose={close} />}
+      {panel === "practice" && <PracticePanel onClose={close} onSave={onSavePractice} />}
       {panel === "journal" && (
         <QuestJournal journal={journal(progress)} progress={progress} sync={sync} onClose={close} />
       )}

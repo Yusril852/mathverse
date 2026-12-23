@@ -147,3 +147,6 @@ Uji di HP (belum dijalankan):
 2. `?debug=1`: draw call sama sebelum dan sesudah membuka latihan.
 3. `/hub?mode=2d`: tiga misi selesai berurutan, muat ulang, progres kembali.
 4. Akun yang sama di 3D dan 2D: progres tidak saling menghapus.
+
+## Fase 8 Langkah 4: status simpan riwayat
+Menggantikan catatan "hasil tidak disimpan". Layar ringkasan menampilkan satu baris status: menyimpan, tersimpan, tertunda (koneksi), gagal, atau tidak disimpan (semua dilewati). Status tidak memblokir pembahasan atau sesi berikutnya. Sesi yang ditutup sebelum selesai tidak disimpan. Belum ada layar untuk melihat riwayat.

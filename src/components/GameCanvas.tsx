@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/app/authContext";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { Hub2D } from "@/components/Hub2D";
 import { PracticePanel } from "@/components/practice/PracticePanel";
+import { practiceSaver } from "@/services/submissionStore";
 import { GraphicsMenu } from "@/components/GraphicsMenu";
 import { TeacherDialog } from "@/components/TeacherDialog";
 import { GuardianDialog } from "@/components/GuardianDialog";
@@ -70,6 +71,7 @@ export function GameCanvas() {
   const [quality, setQuality] = useState(initialQuality);
   const qualityRef = useRef(quality);
   const uid = profile?.uid;
+  const savePractice = useMemo(() => (uid ? practiceSaver(uid) : undefined), [uid]);
   const [session] = useState(() => getQuestSession(uid ?? ""));
   const progress = useSyncExternalStore(session.subscribe, session.get);
   const sync = useSyncExternalStore(session.subscribe, session.status);
@@ -280,6 +282,7 @@ export function GameCanvas() {
         progress={progress}
         sync={sync}
         loaded={loaded}
+        onSavePractice={savePractice}
       />
     );
   }
@@ -320,7 +323,7 @@ export function GameCanvas() {
           Latihan soal
         </button>
       )}
-      {practiceOpen && <PracticePanel onClose={closePractice} />}
+      {practiceOpen && <PracticePanel onClose={closePractice} onSave={savePractice} />}
       {status === "ready" && !dialogOpen && !journalOpen && !practiceOpen && (
         <QuestTracker tracker={tracker(progress)} onOpen={() => setJournalOpen(true)} />
       )}

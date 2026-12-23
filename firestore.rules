@@ -228,6 +228,60 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- riwayat latihan mandiri (Fase 8 Langkah 4), hanya-tambah, bukan nilai akademik ----------
+    // Id soal dan versi bank disalin dari kode; submissionRules.test.ts menjaga kesamaannya.
+    match /submissions/{submissionId} {
+      function BANK_VERSION() { return 1; }
+      function SUBTOPIC_CODES() {
+        return {'unsur-aljabar': 'unsur', 'operasi-aljabar': 'operasi', 'pemodelan-aljabar': 'model'};
+      }
+
+      function isMember() {
+        return isSignedIn() && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous';
+      }
+      function point(outcome) { return outcome == 'correct' ? 1 : 0; }
+
+      // Satu sesi = 5 soal berbeda dari satu kelompok (subbab + tingkat).
+      function validQuestions(d) {
+        let prefix = 'alj-' + SUBTOPIC_CODES()[d.subtopic] + '-' + string(d.difficulty) + '-0';
+        return d.questionIds is list
+          && d.questionIds.size() == 5
+          && d.questionIds.toSet().size() == 5
+          && d.questionIds.hasOnly([prefix + '1', prefix + '2', prefix + '3', prefix + '4', prefix + '5']);
+      }
+      // Minimal satu soal dijawab; skor = banyaknya 'correct'.
+      function validOutcomes(d) {
+        let o = d.outcomes;
+        return o is list
+          && o.size() == 5
+          && o.hasOnly(['correct', 'incorrect', 'skipped'])
+          && !o.hasOnly(['skipped'])
+          && d.score is int
+          && d.score == point(o[0]) + point(o[1]) + point(o[2]) + point(o[3]) + point(o[4]);
+      }
+      function validSubmission() {
+        let d = request.resource.data;
+        let fields = ['uid', 'kind', 'subtopic', 'difficulty', 'bankVersion', 'questionIds', 'outcomes', 'score', 'createdAt'];
+        return d.keys().hasOnly(fields)
+          && d.keys().hasAll(fields)
+          && d.uid == request.auth.uid
+          && d.kind == 'latihan-mandiri'
+          && d.subtopic is string
+          && d.subtopic in SUBTOPIC_CODES()
+          && d.difficulty is int
+          && d.difficulty in [1, 2, 3]
+          && d.bankVersion == BANK_VERSION()
+          && d.createdAt == request.time
+          && validQuestions(d)
+          && validOutcomes(d);
+      }
+
+      allow read: if isAdmin();
+      allow read: if isMember() && resource.data.uid == request.auth.uid;
+      allow create: if isMember() && validSubmission();
+      allow update, delete: if false;
+    }
+
     // Default: tolak semua. Koleksi lain dibuka bertahap di fase berikutnya.
     match /{document=**} {
       allow read, write: if false;

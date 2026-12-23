@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 8 Langkah 4: riwayat latihan `submissions/` (2026-12-24)
+- Satu dokumen per sesi selesai; pesan lembut bila lambat atau gagal. Blok rules `submissions/` (hanya-tambah) dan 6 tes emulator baru. Rules belum diuji dan belum di-deploy.
+
 ## Fase 8 Langkah 3: UI latihan 3D dan 2D (2026-12-24)
 - Koreksi urutan baku di soal dan pembahasan; validator memeriksa urutan suku di seluruh teks.
 - Panel "Latihan soal" (Hub 3D dan Mode 2D), pecahan bersusun HTML/CSS, Lewati, umpan balik khusus.

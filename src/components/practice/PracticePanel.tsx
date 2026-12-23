@@ -8,6 +8,8 @@ import {
   submit,
   type PracticeState,
 } from "@/learning/assessment/practice";
+import { summarizeSession } from "@/learning/assessment/submission";
+import type { PracticeSaver, SaveResult } from "@/services/submissionStore";
 import { algebraBank } from "@/learning/questionBank/algebra";
 import { displayKey, previewFraction } from "@/learning/questionBank/fraction";
 import {
@@ -28,6 +30,15 @@ const RETRY: Record<InvalidReason, string> = {
   "unknown-option": "Pilih salah satu jawaban.",
 };
 
+const SAVE_NOTE: Record<SaveResult | "saving" | "none", string> = {
+  saving: "Menyimpan riwayat latihan…",
+  saved: "Riwayat latihan tersimpan.",
+  pending:
+    "Koneksi lambat atau terputus. Riwayat akan dikirim saat tersambung, selama halaman ini tetap terbuka.",
+  failed: "Riwayat belum bisa disimpan. Tidak apa-apa, pembahasan dan latihan tetap bisa dipakai.",
+  none: "Sesi ini tidak disimpan.",
+};
+
 const TITLE = { correct: "Benar", incorrect: "Belum tepat", skipped: "Dilewati" } as const;
 
 /** Riwayat soal selama tab terbuka, agar soal baru didahulukan. Tidak disimpan ke server. */
@@ -42,12 +53,21 @@ function correctAnswer(q: Question): string {
   return displayKey(q.answer.kind === "number" ? q.answer.value : (q.answer.accepted[0] ?? ""));
 }
 
-export function PracticePanel({ onClose }: { onClose: () => void }) {
+export function PracticePanel({
+  onClose,
+  onSave,
+}: {
+  onClose: () => void;
+  onSave?: PracticeSaver;
+}) {
   const [subtopic, setSubtopic] = useState<SubtopicId>("unsur-aljabar");
   const [difficulty, setDifficulty] = useState<Difficulty>(1);
   const [state, setState] = useState<PracticeState | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [save, setSave] = useState<keyof typeof SAVE_NOTE>("none");
+  // Balasan simpan dari sesi lama tidak boleh menimpa status sesi baru.
+  const session = useRef(0);
   const body = useRef<HTMLDivElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const item = state && !isFinished(state) ? state.items[state.index] : undefined;
@@ -79,6 +99,8 @@ export function PracticePanel({ onClose }: { onClose: () => void }) {
   };
   const start = () => {
     reset();
+    session.current += 1;
+    setSave("none");
     const fresh = startPractice(algebraBank, { subtopic, difficulty, history: seen });
     seen.push(...fresh.items.map((i) => i.question.id));
     setState(fresh);
@@ -93,6 +115,20 @@ export function PracticePanel({ onClose }: { onClose: () => void }) {
     } else {
       setState(submit(state, { type: question.type, optionId: choice ?? "" }));
     }
+  };
+
+  const advance = () => {
+    reset();
+    const after = next(state!);
+    setState(after);
+    // Sekali per sesi, hanya saat sesi selesai.
+    const summary = summarizeSession(after);
+    if (!summary || !onSave) return;
+    const current = session.current;
+    setSave("saving");
+    void onSave(summary).then((result) => {
+      if (session.current === current) setSave(result);
+    });
   };
 
   const options =
@@ -252,7 +288,9 @@ export function PracticePanel({ onClose }: { onClose: () => void }) {
                 Benar {count("correct")} dari {state.items.length} soal. Belum tepat{" "}
                 {count("incorrect")}, dilewati {count("skipped")}.
               </p>
-              <p className="muted">{PRACTICE_LABEL}. Hasil tidak disimpan.</p>
+              <p className="muted" role="status">
+                {SAVE_NOTE[save]}
+              </p>
             </>
           )}
         </div>
@@ -274,14 +312,7 @@ export function PracticePanel({ onClose }: { onClose: () => void }) {
             </>
           )}
           {feedback && (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                reset();
-                setState(next(state!));
-              }}
-            >
+            <button type="button" className="btn" onClick={advance}>
               {state!.index + 1 < state!.items.length ? "Soal berikutnya" : "Lihat hasil"}
             </button>
           )}

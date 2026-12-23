@@ -118,3 +118,6 @@ Catatan: mode 2D belum punya misi. Berikutnya Fase 8 (rencana di `HANDOFF.md` ba
 
 ### Langkah 3: selesai di kode, menunggu uji di HP dan deploy
 UI latihan dan pembahasan (3D dan 2D), misi pengantar di Mode 2D. `typecheck`, `lint`, `build` bersih; semua tes unit lulus. Emulasi potret, lanskap, desktop lolos; belum diuji di Redmi Note 10 Pro. Langkah 4 (`submissions/`, rules) belum dimulai.
+
+### Langkah 4: selesai di kode, rules belum diuji
+`typecheck`, `lint`, `build` bersih; 271 tes unit. `test:rules` belum dijalankan (emulator tidak bisa diunduh di lingkungan AI); diharapkan 42 tes. Belum deploy `firestore:rules` dan `hosting`.
