@@ -102,3 +102,14 @@ Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentu
 | Langkah 5: unlock berbasis data, perapian teks, dokumen | Selesai di kode (224 tes unit); perlu deploy hosting |
 
 Catatan: mode 2D belum punya misi. Berikutnya Fase 8 (rencana di `HANDOFF.md` bagian 16), menunggu persetujuan.
+
+## Fase 8 (Question Bank & Assessment Engine): Langkah 1 dari 5 selesai di kode
+
+| Pekerjaan | Status |
+| --------- | ------ |
+| Langkah 1: skema soal, pengacakan, penilaian murni | Selesai di kode (243 tes unit); tanpa UI, tidak perlu deploy |
+| Langkah 2: draf 45 soal Aljabar dan pembahasan | Belum |
+| Langkah 3: UI soal 3D dan 2D, termasuk misi di mode 2D | Belum |
+| Langkah 4: riwayat `submissions/` dan rules | Belum |
+| Langkah 5: jenis soal lain, hasil untuk admin, penutup | Belum |
+

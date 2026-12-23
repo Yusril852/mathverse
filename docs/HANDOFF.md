@@ -166,3 +166,16 @@ Keputusan yang dibutuhkan sebelum Langkah 1:
 - **Lokasi bank soal:** di kode (tanpa biaya baca, ubah soal perlu deploy) atau koleksi `questionBank/` (bisa diubah admin, memakai kuota baca). Usul: di kode dulu.
 - **Jumlah sampel:** usul 5 soal per subbab per tingkat (45 soal); 225 soal penuh di Fase 10.
 - **Penulis soal:** apakah draf dibuat AI lalu diperiksa pemilik, atau pemilik menyediakan soalnya.
+
+## 17. Fase 8 Langkah 1: skema soal, pengacakan, penilaian (2026-12-23)
+- **Hasil pemilik untuk Fase 7 selesai:** file terkunci tidak berubah, `typecheck` dan `lint` bersih, 224/224 tes, `build` sukses, deploy hosting, cek teks di Redmi lolos.
+- **Keputusan pemilik untuk Fase 8:** (1) skor adalah latihan mandiri, bukan nilai akademik, sampai Fase 14, dan diberi label di UI; (2) bank soal di kode (`src/learning/questionBank/`); (3) 45 soal Aljabar (5 per subbab per tingkat, 3 subbab); (4) AI menulis draf soal dan pembahasan langkah demi langkah, pemilik memeriksa matematika, notasi, bahasa kelas 7, dan variasi isian; (5) mode 2D untuk misi dan soal dikerjakan di Langkah 3.
+- **Baru:** `src/learning/questionBank/{types,validate}.ts`, `src/learning/assessment/{normalize,grade,select}.ts`, beserta tes. Tanpa UI. Rules, RTDB, `functions/`, dependensi, dan kode game tidak diubah.
+- **Aturan penilaian isian:**
+  - `number`: `equivalent` menerima semua bentuk senilai; tanpa itu bentuk harus sama (6/8 bukan 3/4, 0,75 bukan 3/4).
+  - `expression`: `anyOrder` membebaskan urutan suku; suku sejenis tidak digabung; bentuk berkurung dicocokkan dengan daftar kunci.
+  - `text`: daftar kata yang diterima.
+  - Jawaban kosong atau tidak terbaca berstatus `invalid` (bukan salah) dan tidak masuk penyebut skor. Batas 64 karakter.
+  - **Perlu diperiksa pemilik:** "1.500" dibaca seribu lima ratus (titik ribuan); "1.5" dan "0.750" dibaca desimal.
+- **Hasil tes:** `typecheck`, `lint`, `build` bersih; 243 tes unit. `test:rules` tidak dijalankan (rules tidak berubah).
+- **Satu langkah berikutnya yang pasti:** pemilik menyetujui Langkah 2: draf 45 soal Aljabar beserta pembahasan, divalidasi `validateBank`, dan lembar tinjauan yang mudah dibaca. Langkah 3 mencakup UI soal dan misi mode 2D.
