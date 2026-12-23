@@ -36,16 +36,16 @@ export function GuardianDialog({
         aria-label="Dialog dengan Math Guardian"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="teacher-name">
-          Math Guardian <span className="muted">· pemberi misi</span>
-        </p>
-        {thanks && <p>{thanks}</p>}
-        {state.kind === "done" ? (
-          !thanks && (
-            <p>Semua misi pengantar sudah selesai. Sampai jumpa di petualangan berikutnya!</p>
-          )
-        ) : (
-          <>
+        <div className="dialog-body">
+          <p className="teacher-name">
+            Math Guardian <span className="muted">· pemberi misi</span>
+          </p>
+          {thanks && <p>{thanks}</p>}
+          {state.kind === "done" ? (
+            !thanks && (
+              <p>Semua misi pengantar sudah selesai. Sampai jumpa di petualangan berikutnya!</p>
+            )
+          ) : (
             <div className="quest-note">
               <strong>{state.quest.name}</strong>
               <p>
@@ -54,38 +54,41 @@ export function GuardianDialog({
               <QuestObjectives rows={describeObjectives(progress, state.quest)} />
               <p className="muted">Hadiah: {state.quest.rewards.xp} XP (level aktif di Fase 9)</p>
             </div>
-            {state.kind === "offer" && (
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setThanks(null);
-                  onAccept(state.quest.questId);
-                }}
-              >
-                Terima misi
-              </button>
-            )}
-            {state.kind === "ready" && (
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setThanks(state.quest.dialog.complete);
-                  onTurnIn(state.quest.questId);
-                }}
-              >
-                Serahkan misi
-              </button>
-            )}
-          </>
-        )}
-        <p className="muted">
-          Progres misi masih sementara: hilang bila halaman dimuat ulang (penyimpanan menyusul).
-        </p>
-        <button type="button" className="btn alt" onClick={onClose}>
-          {state.kind === "offer" ? "Nanti saja" : "Tutup"}
-        </button>
+          )}
+          <p className="muted">
+            Semua misi tercatat di Jurnal Misi (tombol di kiri atas). Progres masih sementara:
+            hilang bila halaman dimuat ulang.
+          </p>
+        </div>
+        <div className="dialog-actions">
+          {state.kind === "offer" && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setThanks(null);
+                onAccept(state.quest.questId);
+              }}
+            >
+              Terima misi
+            </button>
+          )}
+          {state.kind === "ready" && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setThanks(state.quest.dialog.complete);
+                onTurnIn(state.quest.questId);
+              }}
+            >
+              Serahkan misi
+            </button>
+          )}
+          <button type="button" className="btn alt" onClick={onClose}>
+            {state.kind === "offer" ? "Nanti saja" : "Tutup"}
+          </button>
+        </div>
       </div>
     </div>
   );

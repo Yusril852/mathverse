@@ -1,6 +1,7 @@
 import { CRYSTAL_KIND, NPC, QUESTS } from "@/content/quests";
+import { TEACHER_TOPICS } from "@/game/npc/teacherData";
 import { availableQuests, describeObjectives, questStatus, type ObjectiveRow } from "./engine";
-import type { PlayerProgress, QuestDef, QuestEvent } from "./types";
+import type { PlayerProgress, QuestDef, QuestEvent, QuestStatus } from "./types";
 
 /** Turunan progres untuk tampilan. Murni. */
 
@@ -73,4 +74,66 @@ export function crystalState(p: PlayerProgress): CrystalState {
   if (status !== "active") return { mode: "idle", found: [] };
   const found = Object.values(p.active[quest.questId]?.found ?? {}).flat();
   return { mode: "active", found };
+}
+
+const INTRO_ID = "hub-selamat-datang";
+const HELLO = "Selamat datang di MathVerse VII! Pak Yusril, gurumu di sini.";
+
+/** Sapaan Pak Yusril mengikuti status misi Selamat Datang. */
+export function spawnGreeting(p: PlayerProgress): string {
+  const quest = QUESTS.find((q) => q.questId === INTRO_ID);
+  const status = quest ? questStatus(p, quest) : "completed";
+  if (quest && status === "active") {
+    const boardRead = describeObjectives(p, quest).some(
+      (r) => r.def.target === "quest-board" && r.done,
+    );
+    if (!boardRead) return `${HELLO} Sekarang baca dulu Papan Misi, ya. Mau tanya apa?`;
+  }
+  if (status === "active" || status === "ready") {
+    return `${HELLO} Kembalilah ke orb Math Guardian di sebelah Papan Misi untuk menyerahkan misimu. Mau tanya apa?`;
+  }
+  if (status === "completed") return `${HELLO} Mau tanya apa?`;
+  return TEACHER_TOPICS.spawn.greeting;
+}
+
+export interface Journal {
+  active: QuestDef[];
+  available: QuestDef[];
+  completed: QuestDef[];
+  locked: number;
+  xp: number;
+}
+
+export function journal(p: PlayerProgress): Journal {
+  const by = (...s: QuestStatus[]) => QUESTS.filter((q) => s.includes(questStatus(p, q)));
+  return {
+    active: by("active", "ready"),
+    available: by("available"),
+    completed: by("completed"),
+    locked: by("locked").length,
+    xp: p.rewards.xp.total,
+  };
+}
+
+export interface Tracker {
+  name: string;
+  line: string;
+  done: number;
+  total: number;
+}
+
+/** Ringkasan misi aktif untuk HUD: tujuan berikutnya yang belum tercapai. Null bila tidak ada. */
+export function tracker(p: PlayerProgress): Tracker | null {
+  const quest = journal(p).active[0];
+  if (!quest) return null;
+  const rows = describeObjectives(p, quest);
+  const next = rows.find((r) => !r.done);
+  // Misi satu tujuan bertarget banyak (kristal) menghitung benda, bukan tujuan.
+  const single = rows.length === 1 ? rows[0] : undefined;
+  return {
+    name: quest.name,
+    line: next ? next.def.text : "Serahkan ke Math Guardian",
+    done: single ? single.count : rows.filter((r) => r.done).length,
+    total: single ? single.def.count : rows.length,
+  };
 }

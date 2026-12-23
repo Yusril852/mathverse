@@ -107,3 +107,15 @@ Uji di HP (belum dijalankan):
 3. FPS `q=low|medium|high` di dekat kristal aktif (`?debug=1`).
 4. `/hub?mode=2d` tetap tampil tanpa galat.
 5. Muat ulang halaman: progres kembali kosong (perilaku yang diharapkan sampai Langkah 4).
+
+## Fase 7 Langkah 3: Jurnal Misi dan HUD tujuan
+- **Penanda tujuan** (kiri atas, di bawah "Kembali"): judul misi aktif, tujuan berikutnya, hitungan. Tanpa misi aktif bertuliskan "Jurnal Misi". Ketuk (atau `J`) membuka jurnal. Disembunyikan saat dialog atau jurnal terbuka.
+- **Jurnal Misi:** lembar penuh (maks 560 px), safe-area, tab Aktif/Tersedia/Selesai dengan jumlah, XP tercatat, catatan Fase 9 dan progres sementara. Tutup: tombol, Escape, ketuk luar, atau `J`. Pemain diam selama terbuka.
+- **Dialog:** isi bergulir, tombol aksi tetap terlihat di bawah.
+- **Sapaan Pak Yusril:** belum diambil menyebut orb; aktif dan Papan Misi belum dibaca mengarahkan ke Papan Misi; siap serah mengarahkan ke orb; selesai sapaan biasa.
+
+Uji di HP (belum dijalankan):
+1. Potret dan lanskap: penanda tidak menimpa Grafis, petunjuk rotasi, joystick, atau tombol.
+2. Jurnal: ketiga tab, gulir, Tutup; joystick bekerja sesudahnya.
+3. Sapaan Pak Yusril pada keempat status.
+4. Tombol dialog terlihat di lanskap; `?debug=1` toast tidak menimpa bilah.

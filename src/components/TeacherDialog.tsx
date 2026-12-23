@@ -7,10 +7,13 @@ import { TEACHER_NAME, TEACHER_TOPICS, type TeacherPlaceId } from "@/game/npc/te
 export function TeacherDialog({
   place,
   note,
+  greeting,
   onClose,
 }: {
   place: TeacherPlaceId;
   note: QuestNote | null;
+  /** Pengganti sapaan bawaan (Pak Yusril mengikuti status misi). */
+  greeting?: string;
   onClose: () => void;
 }) {
   const topic = TEACHER_TOPICS[place];
@@ -33,42 +36,46 @@ export function TeacherDialog({
         aria-label={`Dialog dengan ${TEACHER_NAME}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="teacher-name">
-          {place === "spawn" ? (
-            <>
-              {TEACHER_NAME} <span className="muted">· {topic.place}</span>
-            </>
-          ) : (
-            <>
-              {topic.place} <span className="muted">· catatan dari {TEACHER_NAME}</span>
-            </>
+        <div className="dialog-body">
+          <p className="teacher-name">
+            {place === "spawn" ? (
+              <>
+                {TEACHER_NAME} <span className="muted">· {topic.place}</span>
+              </>
+            ) : (
+              <>
+                {topic.place} <span className="muted">· catatan dari {TEACHER_NAME}</span>
+              </>
+            )}
+          </p>
+          <p>{answer ? answer.a : (greeting ?? topic.greeting)}</p>
+          {note && (
+            <div className="quest-note">
+              <strong>{note.title}</strong>
+              <QuestObjectives rows={note.rows} />
+              {note.hint && <p className="muted">{note.hint}</p>}
+            </div>
           )}
-        </p>
-        <p>{answer ? answer.a : topic.greeting}</p>
-        {note && (
-          <div className="quest-note">
-            <strong>{note.title}</strong>
-            <QuestObjectives rows={note.rows} />
-            {note.hint && <p className="muted">{note.hint}</p>}
+          <div className="teacher-options">
+            {topic.questions
+              .filter((q) => q.id !== answerId)
+              .map((q) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  className="btn alt"
+                  onClick={() => setAnswerId(q.id)}
+                >
+                  {q.q}
+                </button>
+              ))}
           </div>
-        )}
-        <div className="teacher-options">
-          {topic.questions
-            .filter((q) => q.id !== answerId)
-            .map((q) => (
-              <button
-                key={q.id}
-                type="button"
-                className="btn alt"
-                onClick={() => setAnswerId(q.id)}
-              >
-                {q.q}
-              </button>
-            ))}
         </div>
-        <button type="button" className="btn" onClick={onClose}>
-          Tutup
-        </button>
+        <div className="dialog-actions">
+          <button type="button" className="btn" onClick={onClose}>
+            Tutup
+          </button>
+        </div>
       </div>
     </div>
   );

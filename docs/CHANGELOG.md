@@ -2,6 +2,12 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 7 Langkah 3: Jurnal Misi dan HUD tujuan (2026-12-23)
+- Jurnal Misi (Aktif/Tersedia/Selesai, XP tercatat) dan penanda tujuan di HUD (tombol pembukanya; `J` di desktop).
+- Sapaan Pak Yusril mengikuti status Selamat Datang; honorifik ganda "Bapak Pak Yusril" diperbaiki.
+- Tombol dialog tetap di bawah, isi bergulir; toast tidak menimpa bilah debug; posisi toast dan petunjuk rotasi disesuaikan.
+- Dialog misi mengarahkan ke Jurnal Misi. Tes menjadi 212.
+
 ## Fase 7 Langkah 2: dialog misi dan Kristal Angka (2026-12-23)
 - Dialog Math Guardian (tawarkan, progres, serahkan); Pak Yusril dan 8 benda info menampilkan catatan misi. Teks tetap, tanpa kotak pertanyaan bebas.
 - 5 Kristal Angka (instancing, redup sebelum misi diambil, petunjuk saat didekati) dan posisinya bebas pohon.

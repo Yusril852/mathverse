@@ -5,6 +5,8 @@ import { Hub2D } from "@/components/Hub2D";
 import { GraphicsMenu } from "@/components/GraphicsMenu";
 import { TeacherDialog } from "@/components/TeacherDialog";
 import { GuardianDialog } from "@/components/GuardianDialog";
+import { QuestJournal } from "@/components/QuestJournal";
+import { QuestTracker } from "@/components/QuestTracker";
 import { TouchControls } from "@/components/TouchControls";
 import {
   readStoredQuality,
@@ -16,7 +18,14 @@ import { readStoredMode, resolveMode, saveMode, type HubMode } from "@/config/mo
 import { TouchInput } from "@/game/controls/touch";
 import { createGame, type Game, type GameStats } from "@/game/createGame";
 import type { TeacherPlaceId } from "@/game/npc/teacherData";
-import { crystalState, describeEvents, questNote } from "@/game/quests/view";
+import {
+  crystalState,
+  describeEvents,
+  journal,
+  questNote,
+  spawnGreeting,
+  tracker,
+} from "@/game/quests/view";
 import { isWebGLAvailable } from "@/game/engine/support";
 import { connectPresence, type PresenceSink } from "@/services/presence";
 import { getPublicProfile } from "@/services/publicProfile";
@@ -63,6 +72,7 @@ export function GameCanvas() {
   const [session] = useState(() => getQuestSession(uid ?? ""));
   const progress = useSyncExternalStore(session.subscribe, session.get);
   const [guardian, setGuardian] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const showToast = (text: string | null) => {
     if (text) setToast({ id: Date.now(), text });
@@ -182,10 +192,22 @@ export function GameCanvas() {
   }, [presence, tabVisible, status]);
 
   useEffect(() => {
-    const open = talk !== null || guardian;
+    const open = talk !== null || guardian || journalOpen;
     gameRef.current?.setPaused(open);
     if (open) touchInput.releaseAll();
-  }, [talk, guardian, touchInput]);
+  }, [talk, guardian, journalOpen, touchInput]);
+
+  const dialogOpen = talk !== null || guardian;
+
+  // J membuka dan menutup Jurnal Misi (desktop).
+  useEffect(() => {
+    if (mode === "2d" || status !== "ready" || dialogOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "KeyJ" && !e.repeat) setJournalOpen((v) => !v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode, status, dialogOpen]);
 
   const acceptQuest = (id: string) => {
     const result = session.accept(id);
@@ -237,7 +259,22 @@ export function GameCanvas() {
         </div>
       )}
       {talk && (
-        <TeacherDialog place={talk} note={questNote(progress)} onClose={() => setTalk(null)} />
+        <TeacherDialog
+          place={talk}
+          note={questNote(progress)}
+          greeting={talk === "spawn" ? spawnGreeting(progress) : undefined}
+          onClose={() => setTalk(null)}
+        />
+      )}
+      {status === "ready" && !dialogOpen && !journalOpen && (
+        <QuestTracker tracker={tracker(progress)} onOpen={() => setJournalOpen(true)} />
+      )}
+      {journalOpen && (
+        <QuestJournal
+          journal={journal(progress)}
+          progress={progress}
+          onClose={() => setJournalOpen(false)}
+        />
       )}
       {guardian && (
         <GuardianDialog
@@ -247,14 +284,14 @@ export function GameCanvas() {
           onClose={() => setGuardian(false)}
         />
       )}
-      <div className={touch ? "hud touch" : "hud"} aria-live="polite">
+      <div className={`hud${touch ? " touch" : ""}${stats ? " debug" : ""}`} aria-live="polite">
         {toast && <p className="hud-toast">{toast.text}</p>}
         {prompt && <p className="hud-prompt">{touch ? prompt : `Tekan E · ${prompt}`}</p>}
         {!prompt && hint && <p className="hud-prompt">{hint}</p>}
         {!touch && (
           <p className="hud-help">
-            WASD / panah: gerak · Shift: lari · Spasi: lompat · E: interaksi · V: animasi kemenangan
-            · seret mouse: putar kamera
+            WASD / panah: gerak · Shift: lari · Spasi: lompat · E: interaksi · J: jurnal · V:
+            animasi kemenangan · seret mouse: putar kamera
           </p>
         )}
         {stats && (

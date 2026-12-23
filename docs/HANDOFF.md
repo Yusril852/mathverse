@@ -112,3 +112,14 @@ Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2
 - **Emulasi Chromium (render software, bukan HP; auth, profil, dan RTDB ditiru):** tiga misi selesai berurutan tanpa galat; `?mode=2d` tanpa galat. Draw call 8 titik pandang, tanpa pemain lain (maks / rata-rata): `medium` 52 / 37,8 menjadi 54 / 39,8 (redup), +3 saat aktif, +0 sesudah terkumpul; `low` 50 / 36,8 menjadi 52 / 38,8. FPS HP **belum diukur**.
 - **Kendala terbuka:** `evaluation error` L66/L78/L81; uji HP Langkah 2.
 - **Satu langkah berikutnya yang pasti:** pemilik deploy hosting, uji di Redmi (lihat `UI_UX.md`), lalu menyetujui Langkah 3 (Quest Journal dan HUD tujuan).
+
+## 13. Fase 7 Langkah 3: Jurnal Misi dan HUD (2026-12-23)
+- **Uji pemilik Langkah 2 (Redmi Note 10 Pro, produksi):** 60 FPS `low|medium|high` dekat kristal aktif, draw call maks 50; tidak ada kendala lain tercatat selain 2 perbaikan dialog (sudah dikerjakan).
+- **Keputusan pemilik:** hanya Math Guardian pemberi dan penerima misi; progres sementara di memori sampai Langkah 4.
+- **Baru:** `components/{QuestJournal,QuestTracker}.tsx`, `game/quests/step3.test.ts`.
+- **Diubah:** `game/quests/view.ts` (`spawnGreeting`, `journal`, `tracker`), `GameCanvas.tsx`, `TeacherDialog.tsx`, `GuardianDialog.tsx`, `teacherData.ts`, `quests.ts`, `global.css`. RTDB, rules, `functions/`, dependensi, peran tidak diubah.
+- **Catatan:** flag `questJournal` tetap `false`: flag itu menu rute `/quests` yang tidak dibuat; jurnal berada di dalam Hub 3D. Mode 2D belum punya jurnal.
+- **Hasil tes:** `typecheck`, `lint`, `build` bersih; 212 tes lulus. `test:rules` tidak dijalankan (rules tidak diubah).
+- **Emulasi Chromium (render software; auth, profil, RTDB ditiru; tanpa tombol "Kembali"):** 360x740, 740x340 (sentuh), 1280x500; tombol dialog terlihat, elemen HUD yang diperiksa tidak bertumpuk, `?mode=2d` tanpa galat. Draw call 8 titik pandang `medium` sama dengan Langkah 2: 47, 42, 27, 28, 39, 54, 54, 27 (tambahan 0). FPS HP Langkah 3 belum diukur.
+- **Kendala terbuka:** `evaluation error` L66/L78/L81; uji HP Langkah 3.
+- **Satu langkah berikutnya yang pasti:** pemilik deploy hosting, uji di Redmi, lalu menyetujui Langkah 4 (`playerProgress/{uid}`, rules revisi-4, checkpoint).
