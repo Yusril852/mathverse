@@ -113,3 +113,5 @@ Catatan: mode 2D belum punya misi. Berikutnya Fase 8 (rencana di `HANDOFF.md` ba
 | Langkah 4: riwayat `submissions/` dan rules | Belum |
 | Langkah 5: jenis soal lain, hasil untuk admin, penutup | Belum |
 
+### Langkah 2: selesai di kode, menunggu tinjauan pemilik
+45 soal Aljabar dengan pembahasan (`docs/REVIEW_SOAL_FASE8.md`), urutan baku ketat, pecahan bersusun. `typecheck`, `lint`, `build` bersih; 257 tes unit. `test:rules` tidak dijalankan (rules tidak berubah). Belum ada UI; tidak perlu deploy.

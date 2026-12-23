@@ -1,5 +1,6 @@
 import { gradeShortAnswer } from "@/learning/assessment/grade";
-import { normalizeText } from "@/learning/assessment/normalize";
+import { isStandardOrder, normalizeText } from "@/learning/assessment/normalize";
+import { richTextProblems } from "./fraction";
 import { ALGEBRA_SUBTOPICS, type AnswerKey, type Question } from "./types";
 
 const filled = (s: unknown) => typeof s === "string" && s.trim().length > 0;
@@ -8,9 +9,19 @@ const filled = (s: unknown) => typeof s === "string" && s.trim().length > 0;
 function keyProblems(key: AnswerKey): string[] {
   const samples = key.kind === "number" ? [key.value] : key.accepted;
   if (samples.length === 0) return ["kunci jawaban kosong"];
-  return samples
+  const out = samples
     .filter((s) => gradeShortAnswer(s, key).status !== "correct")
     .map((s) => `kunci "${s}" tidak bisa dinilai`);
+  if (key.kind === "expression" && !key.anyOrder) {
+    for (const s of key.accepted) {
+      const plain = normalizeText(s).replace(/ /g, "");
+      const numerator = /^\((.+)\)\/\d+$/.exec(plain)?.[1] ?? plain.replace(/\/\d+$/, "");
+      if (!numerator.includes("(") && !isStandardOrder(numerator)) {
+        out.push(`kunci "${s}" tidak dalam urutan baku`);
+      }
+    }
+  }
+  return out;
 }
 
 export function validateQuestion(q: Question): string[] {
@@ -23,6 +34,9 @@ export function validateQuestion(q: Question): string[] {
   if (![1, 2, 3].includes(q.difficulty)) out.push("tingkat kesulitan harus 1 sampai 3");
   if (!/^C[1-6]$/.test(q.cognitiveLevel)) out.push("level kognitif harus C1 sampai C6");
   if (q.explanation.length === 0 || !q.explanation.every(filled)) out.push("pembahasan kosong");
+  const shown = [q.prompt, ...q.explanation];
+  if (q.type === "multiple-choice") shown.push(...q.options.map((o) => o.text));
+  out.push(...new Set(shown.flatMap(richTextProblems)));
   if (q.timeSeconds !== undefined && !(Number.isInteger(q.timeSeconds) && q.timeSeconds > 0)) {
     out.push("waktu harus bilangan bulat positif");
   }

@@ -123,3 +123,25 @@ export function isWellFormed(expression: string): boolean {
   }
   return depth === 0;
 }
+
+/**
+ * Urutan baku kelas 7: pangkat tertinggi ke terendah, lalu abjad, konstanta paling belakang. Huruf dalam satu
+ * suku juga menurut abjad. Hanya untuk suku tanpa kurung; false bila tidak bisa diurai.
+ */
+export function isStandardOrder(expression: string): boolean {
+  const terms = parseTerms(expression, false);
+  if (!terms) return false;
+  const letters = terms.map((t) =>
+    t
+      .replace(/^[+-]\d+\/\d+/, "")
+      .split(".")
+      .flatMap((f) => (f ? Array<string>(Number(f.split("^")[1] ?? 1)).fill(f[0]!) : []))
+      .join(""),
+  );
+  return letters.every((word, i) => {
+    if ([...word].sort().join("") !== word) return false;
+    const next = letters[i + 1];
+    if (next === undefined) return true;
+    return word.length > next.length || (word.length === next.length && word <= next);
+  });
+}

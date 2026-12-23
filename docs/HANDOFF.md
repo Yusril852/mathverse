@@ -179,3 +179,13 @@ Keputusan yang dibutuhkan sebelum Langkah 1:
   - **Perlu diperiksa pemilik:** "1.500" dibaca seribu lima ratus (titik ribuan); "1.5" dan "0.750" dibaca desimal.
 - **Hasil tes:** `typecheck`, `lint`, `build` bersih; 243 tes unit. `test:rules` tidak dijalankan (rules tidak berubah).
 - **Satu langkah berikutnya yang pasti:** pemilik menyetujui Langkah 2: draf 45 soal Aljabar beserta pembahasan, divalidasi `validateBank`, dan lembar tinjauan yang mudah dibaca. Langkah 3 mencakup UI soal dan misi mode 2D.
+
+## 18. Fase 8 Langkah 2: 45 soal Aljabar dan lembar tinjauan (2026-12-23)
+- **Keputusan pemilik (terkunci):** isian wajib urutan baku ketat (`5+3x` ditolak untuk `3x+5`, dengan pesan urutan baku); semua pecahan yang tampil wajib bersusun; senilai tetapi belum sederhana diberi pesan khusus. Menggantikan `anyOrder` sebagai kebiasaan; opsi itu masih ada, tidak dipakai bank.
+- **Baru:** `questionBank/{fraction,reviewSheet}.ts`, `questionBank/algebra/{builder,unsur,operasi,pemodelan,index}.ts`, tes `algebra/bank.test.ts` dan `reviewSheet.test.ts`, `docs/REVIEW_SOAL_FASE8.md`.
+- **Diubah:** `assessment/{grade,normalize}.ts`, `questionBank/{types,validate}.ts`, `docs/{ARCHITECTURE,HANDOFF,STATUS,CHANGELOG}.md`. Rules, RTDB, `functions/`, `package.json`, `MASTER_SPEC.md`, dan kode game tidak diubah.
+- **Lembar tinjauan dibuat dari kode.** Setelah mengubah soal: `UPDATE_REVIEW=1 npx vitest run reviewSheet` (PowerShell: `$env:UPDATE_REVIEW=1; npx vitest run reviewSheet; Remove-Item Env:UPDATE_REVIEW`). Kunci pembanding di `algebra/bank.test.ts` ikut diperbarui.
+- **Untuk Langkah 3:** render segmen `parseRichText`; tampilkan `FEEDBACK[note]`; petunjuk koma desimal; tombol "Lewati"; pratinjau pecahan untuk ketikan `a/b`; UI soal 2D dan misi 2D.
+- **Batas yang diketahui:** pesan "belum sederhana" hanya untuk pecahan berpenyebut angka; `2x+x` untuk `3x` dinilai salah tanpa pesan khusus. Jawaban berkurung (mis. `6(x−1)`) dinilai salah; instruksi soal meminta tanpa kurung.
+- **Hasil tes:** `typecheck`, `lint`, `build` bersih; 257 tes unit. `test:rules` tidak dijalankan (rules tidak berubah).
+- **Satu langkah berikutnya yang pasti:** pemilik meninjau `docs/REVIEW_SOAL_FASE8.md` dan menyetujui Langkah 3.

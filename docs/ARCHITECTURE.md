@@ -77,3 +77,4 @@ Sumber tunggal: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 13 (6 tahap, 15 fase). K
 
 ## Soal dan penilaian (Fase 8)
 `src/learning` murni (tanpa DOM, Three.js, jaringan). `questionBank/` berisi skema dan `validateBank`; soal disimpan di kode agar tidak memakai kuota baca dan dapat ditinjau lewat Git. `assessment/` berisi normalisasi isian, penilaian (tanpa `eval`), dan pemilihan soal berbenih yang mendahulukan soal yang belum atau paling lama tidak muncul. Kunci jawaban ikut terkirim ke klien, jadi skor hanya latihan mandiri sampai validasi server di Fase 14.
+Urutan suku isian wajib baku secara default (`isStandardOrder`); salah urutan atau belum sederhana membawa `note` dengan pesan di `FEEDBACK`. Pecahan ditulis `$\frac{a}{b}$` dan diurai `questionBank/fraction.ts` menjadi data (tanpa HTML mentah).

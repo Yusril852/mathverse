@@ -19,9 +19,19 @@ export type Answer =
 
 export type InvalidReason = "empty" | "too-long" | "unreadable" | "wrong-type" | "unknown-option";
 
+/** Alasan khusus sebuah jawaban salah, untuk umpan balik yang lebih tepat. */
+export type IncorrectNote = "term-order" | "not-simplified";
+
+export const FEEDBACK: Record<IncorrectNote, string> = {
+  "term-order": "Tulis dalam urutan baku: suku bervariabel di depan, lalu konstanta",
+  "not-simplified": "Nilainya sudah senilai, tetapi belum dalam bentuk paling sederhana",
+};
+
 /** `invalid` berarti jawaban belum bisa dinilai: minta diperbaiki, jangan hitung sebagai salah. */
 export type Grade =
-  { status: "correct" } | { status: "incorrect" } | { status: "invalid"; reason: InvalidReason };
+  | { status: "correct" }
+  | { status: "incorrect"; note?: IncorrectNote }
+  | { status: "invalid"; reason: InvalidReason };
 
 const CORRECT: Grade = { status: "correct" };
 const INCORRECT: Grade = { status: "incorrect" };
@@ -48,23 +58,60 @@ function gradeNumber(text: string, key: Extract<AnswerKey, { kind: "number" }>):
   // Bentuk harus sama; untuk pecahan dan campuran penyebutnya juga (6/8 bukan 3/4).
   const sameShape =
     given.form === expected.form && (given.form === "decimal" || given.d === expected.d);
+  const isFraction = (f: string) => f === "fraction" || f === "mixed";
+  if (sameValue && !sameShape && isFraction(given.form) && isFraction(expected.form)) {
+    if (given.d > expected.d) return { status: "incorrect", note: "not-simplified" };
+  }
   return verdict(sameValue && sameShape);
+}
+
+/** "5x/6" dan "(3x+1)/2" dipisah menjadi pembilang dan penyebut; bentuk lain berpenyebut 1. */
+function splitFraction(s: string): { num: string; den: bigint } {
+  const m = /^(?:\(([^()]+)\)|([+-]?[\d.,]*(?:[a-z](?:\^\d+)?)+))\/([1-9]\d*)$/.exec(s);
+  return m ? { num: (m[1] ?? m[2])!, den: BigInt(m[3]!) } : { num: s, den: 1n };
+}
+
+/** Sidik bentuk: suku-suku pembilang dan penyebut. Null bila di luar jangkauan pengurai. */
+function shape(s: string, anyOrder: boolean): string | null {
+  const { num, den } = splitFraction(s);
+  const terms = parseTerms(num, anyOrder);
+  return terms && `${terms.join(" ")} : ${den}`;
+}
+
+/** Pecahan aljabar senilai tetapi penyebutnya lebih besar dari kunci, mis. "10x/12" untuk "5x/6". */
+function isUnsimplified(given: string, expected: string): boolean {
+  const a = splitFraction(given);
+  const b = splitFraction(expected);
+  if (a.den <= b.den || b.den === 1n) return false;
+  const ta = parseTerms(a.num, false);
+  const tb = parseTerms(b.num, false);
+  if (!ta || !tb || ta.length !== tb.length) return false;
+  const parts = (t: string) => /^([+-]\d+)\/(\d+)(.*)$/.exec(t)!;
+  return ta.every((term, i) => {
+    const [, n1, d1, v1] = parts(term);
+    const [, n2, d2, v2] = parts(tb[i]!);
+    return v1 === v2 && BigInt(n1!) * BigInt(d2!) * b.den === BigInt(n2!) * BigInt(d1!) * a.den;
+  });
 }
 
 function gradeExpression(text: string, key: Extract<AnswerKey, { kind: "expression" }>): Grade {
   const clean = (s: string) => compact(stripVariable(s, key.variable));
   const given = clean(text);
   if (given === null || !isWellFormed(given)) return invalid("unreadable");
-  const anyOrder = key.anyOrder ?? false;
-  const givenTerms = parseTerms(given, anyOrder)?.join(" ");
-  return verdict(
-    key.accepted.some((raw) => {
-      const expected = clean(normalizeText(raw));
-      if (expected === null) return false;
-      if (expected === given) return true;
-      return givenTerms !== undefined && parseTerms(expected, anyOrder)?.join(" ") === givenTerms;
-    }),
-  );
+  const accepted = key.accepted
+    .map((raw) => clean(normalizeText(raw)))
+    .filter((s): s is string => s !== null);
+  const matches = (anyOrder: boolean) => {
+    const mine = shape(given, anyOrder);
+    return accepted.some((e) => e === given || (mine !== null && shape(e, anyOrder) === mine));
+  };
+  // Default: urutan baku ketat mengikuti kunci. `anyOrder` harus diminta secara khusus.
+  if (matches(key.anyOrder ?? false)) return CORRECT;
+  if (matches(true)) return { status: "incorrect", note: "term-order" };
+  if (accepted.some((e) => isUnsimplified(given, e))) {
+    return { status: "incorrect", note: "not-simplified" };
+  }
+  return INCORRECT;
 }
 
 /** Kata: abaikan tanda baca di ujung serta beda spasi dan tanda hubung. */

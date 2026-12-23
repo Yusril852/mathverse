@@ -29,7 +29,10 @@ export type AnswerKey =
   | {
       kind: "expression";
       accepted: string[];
-      /** true: urutan suku dan urutan huruf dalam suku bebas ("5+3x" = "3x+5"). */
+      /**
+       * Default false: urutan baku ketat ("5+3x" ditolak untuk "3x+5"). true membebaskan urutan suku dan
+       * huruf; tidak dipakai bank soal kelas 7.
+       */
       anyOrder?: boolean;
       variable?: string;
     }

@@ -2,6 +2,10 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 8 Langkah 2: 45 soal Aljabar dan lembar tinjauan (2026-12-23)
+- Urutan suku baku ketat dengan umpan balik; umpan balik "belum sederhana"; markup pecahan bersusun dan validasinya.
+- 45 soal (`questionBank/algebra/`), `docs/REVIEW_SOAL_FASE8.md`, tes akurasi kunci. Tes menjadi 257. Belum ada UI, belum perlu deploy.
+
 ## Fase 8 Langkah 1: skema soal, pengacakan, penilaian (2026-12-23)
 - `src/learning/questionBank` (skema, validasi) dan `src/learning/assessment` (normalisasi isian, penilaian, pemilihan acak). Tes menjadi 243.
 
