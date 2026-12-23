@@ -91,3 +91,6 @@ Uji dua akun, satu di HP (**lulus**, laptop dan Redmi Note 10 Pro; draw call 50,
 4. Tutup tab satu perangkat: avatarnya hilang di perangkat lain (maks beberapa detik). Pindah ke aplikasi lain 10 detik lalu kembali: avatar tetap benar.
 5. Catat FPS `q=low|medium|high` dengan dua akun, dan (bila ada) dengan banyak tab/akun uji; draw call tetap sekitar 40 sampai 52 di emulasi.
 6. Mode 2D (`?mode=2d`) tidak membuka koneksi RTDB (cek tab Network atau Console).
+
+## Fase 7 Langkah 1
+Tidak ada perubahan tampilan; tidak ada butir uji HP baru. Uji HP dimulai lagi di Langkah 2 (dialog NPC dan Kristal Angka) dan 3 (Quest Journal).

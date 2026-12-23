@@ -46,6 +46,9 @@ Batas yang diketahui:
 - **Siapa pun yang bisa login Google dapat menulis node kehadirannya sendiri**, karena RTDB tidak bisa membaca `users/{uid}` di Firestore (siswa nonaktif atau akun asing tidak terfilter). Dampaknya terbatas (satu node kecil per akun, tervalidasi). Penutupnya ada di Fase 14: klaim kustom lewat Cloud Functions lalu `auth.token.role` di aturan.
 - **Kuota Spark:** satu pemain bergerak penuh mengirim sekitar 5 pesan/detik (±100 byte). Satu kelas 30 pemain yang bergerak semua mengunduh sekitar 30 × 5 × 29 × 100 byte ≈ 435 KB/detik, jadi ±1,2 GB per jam. Pemain diam tidak mengirim apa pun. Batas 10 GB/bulan bisa habis dalam beberapa kelas bila semua bergerak terus; Batas jumlah pemain yang digambar (Langkah 3) hanya membatasi beban render, bukan unduhan; unduhan dibatasi interval, keheningan pemain diam, dan berhentinya langganan saat tab tersembunyi.
 
+## Mesin misi (Fase 7 Langkah 1)
+`game/quests` murni (tanpa DOM, Three.js, jaringan): `types`, `engine` (misi diambil dari NPC pemberi, kejadian `talk|visit|interact|collect` memajukan tujuan misi aktif, penyerahan ke NPC mencatat reward), `sanitize` (data Firestore dipercaya seminimal mungkin; reward dihitung ulang dari misi selesai). Definisi misi ada di kode, `content/quests`, bukan Firestore, sampai Fase 10. Bentuk progres (`PlayerProgress`) disiapkan untuk dokumen `playerProgress/{uid}` di Langkah 4.
+
 ## Peta fase
 Sumber tunggal: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 13 (6 tahap, 15 fase). Kolom modul adalah perkiraan awal.
 

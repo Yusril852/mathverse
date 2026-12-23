@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 7 Langkah 1: mesin misi murni (2026-12-23)
+- `game/quests` (tipe, mesin, sanitasi), `content/quests` (3 misi pengantar, 4 area, 5 Kristal Angka). Tes menjadi 204.
+
 ## Fase 6 selesai (2026-12-23)
 - Uji live 2 akun lulus (laptop dan Redmi Note 10 Pro); draw call 50, FPS 60 di semua preset; `test:rules` 26/26. Dokumen ditutup dan ZIP `mathverse-vii-fase6-selesai.zip` dikemas.
 

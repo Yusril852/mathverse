@@ -90,3 +90,13 @@ Fase 5 ditutup atas persetujuan pemilik.
 Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentuh emulasi Chromium. Angka tes dan emulasi di atas berlaku juga setelah Langkah 2.
 
 **Fase 6 ditutup atas persetujuan pemilik.** Berikutnya Fase 7 (Quest & Interaction Engine), menunggu persetujuan rencana.
+
+## Fase 7 (Quest & Interaction Engine): Langkah 1 dari 5 selesai di kode
+
+| Pekerjaan | Status |
+| --------- | ------ |
+| Langkah 1: mesin misi murni, definisi 3 misi pengantar, `sanitizeProgress`, tes | Selesai di kode (204 tes lulus); tanpa UI, belum perlu uji HP |
+| Langkah 2: dialog NPC (Math Guardian, Papan Misi), Kristal Angka di dunia | Belum |
+| Langkah 3: Quest Journal dan HUD tujuan | Belum |
+| Langkah 4: `playerProgress/{uid}`, `firestore.rules` revisi-4, checkpoint | Belum |
+| Langkah 5: unlock berbasis data, uji HP, dokumen | Belum |
