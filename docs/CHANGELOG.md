@@ -2,6 +2,9 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 6 Langkah 3: avatar pemain lain (2026-12-21)
+- `RemoteRoster`, `RemoteCrowd` (instancing, 6 draw call), cache profil publik, langganan RTDB yang berhenti saat tab tersembunyi, detak 30 dtk dan pembuangan hantu. Tes menjadi 171.
+
 ## Fase 6 Langkah 2: kehadiran RTDB sisi klien (2026-12-21)
 - `database.rules.json`, `PresencePublisher`, `services/presence.ts`, `onDisconnect`, interval 200 ms. Menampilkan pemain lain menyusul di Langkah 3. Tes menjadi 150.
 

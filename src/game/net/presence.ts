@@ -27,6 +27,10 @@ export const PRESENCE = {
   minRot: 0.05,
   interpDelayMs: 250,
   maxBuffer: 20,
+  /** Pemain diam tetap mengirim detak tiap 30 dtk agar penerima bisa membuang node hantu (tab mati mendadak). */
+  heartbeatMs: 30_000,
+  /** Penerima membuang pemain yang tidak memperbarui node selama ini (tiga detak terlewat). */
+  staleMs: 90_000,
 } as const;
 
 const q = (v: number) => Math.round(v * 100) / 100;
@@ -40,6 +44,32 @@ export const quantize = (s: PresenceState): PresenceState => ({
 });
 
 /** Kirim hanya bila sudah lewat interval DAN ada perubahan berarti (hemat kuota Spark). */
+export const ANIM_STATES: readonly AnimState[] = [
+  "idle",
+  "walk",
+  "run",
+  "jump",
+  "interact",
+  "victory",
+];
+
+/** Memvalidasi data mentah dari RTDB. Mengembalikan null bila bentuknya tidak sesuai kontrak. */
+export function parsePresence(raw: unknown): PresenceState | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  const nums = [r.x, r.y, r.z, r.rotY, r.t];
+  if (!nums.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
+  if (!ANIM_STATES.includes(r.anim as AnimState)) return null;
+  return {
+    x: r.x as number,
+    y: r.y as number,
+    z: r.z as number,
+    rotY: r.rotY as number,
+    anim: r.anim as AnimState,
+    t: r.t as number,
+  };
+}
+
 export function shouldSend(
   prev: PresenceState | null,
   next: PresenceState,

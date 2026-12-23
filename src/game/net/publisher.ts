@@ -1,5 +1,5 @@
 import type { AnimState } from "@/game/avatar/animation";
-import { quantize, shouldSend, type PresenceState } from "./presence";
+import { PRESENCE, quantize, shouldSend, type PresenceState } from "./presence";
 
 export interface PresenceSource {
   x: number;
@@ -29,7 +29,8 @@ export class PresencePublisher {
       anim: src.anim,
       t: Math.round(nowMs),
     };
-    if (!shouldSend(this.prev, next, nowMs, this.lastSentMs)) return null;
+    const heartbeat = nowMs - this.lastSentMs >= PRESENCE.heartbeatMs;
+    if (!heartbeat && !shouldSend(this.prev, next, nowMs, this.lastSentMs)) return null;
     this.prev = next;
     this.lastSentMs = nowMs;
     return quantize(next);

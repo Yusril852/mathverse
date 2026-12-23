@@ -18,6 +18,7 @@ import type { TeacherPlaceId } from "@/game/npc/teacherData";
 import { isWebGLAvailable } from "@/game/engine/support";
 import { connectPresence, type PresenceSink } from "@/services/presence";
 import { getPublicProfile } from "@/services/publicProfile";
+import { loadRemoteProfile } from "@/services/remoteProfiles";
 import type { AvatarConfig } from "@/types";
 
 const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
@@ -73,6 +74,9 @@ export function GameCanvas() {
           onMessage: (text) => setToast({ id: Date.now(), text }),
           onTalk: setTalk,
           getPresence: () => presenceRef.current,
+          onRemoteNeedsProfile: (uid) => {
+            void loadRemoteProfile(uid).then((p) => gameRef.current?.setRemoteProfile(uid, p));
+          },
           onStats: DEBUG ? setStats : undefined,
         });
         gameRef.current = game;
@@ -111,35 +115,54 @@ export function GameCanvas() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Kehadiran multiplayer: kirim posisi sendiri selama Hub 3D terbuka dan tab terlihat.
+  // Kehadiran multiplayer: kirim posisi sendiri dan terima pemain lain selama Hub 3D terbuka dan tab
+  // terlihat. Saat tab tersembunyi, node sendiri dihapus dan langganan dihentikan (hemat kuota unduhan).
+  const [presence, setPresence] = useState<PresenceSink | null>(null);
+  const [tabVisible, setTabVisible] = useState(() => !document.hidden);
+
+  useEffect(() => {
+    const onVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
   useEffect(() => {
     if (!uid || mode === "2d") return;
     let cancelled = false;
     let sink: PresenceSink | null = null;
-    const onVisibility = () => {
-      if (!sink) return;
-      if (document.hidden) {
-        sink.leave();
-        presenceRef.current = null;
-      } else {
-        gameRef.current?.resetPresence();
-        presenceRef.current = sink;
-      }
-    };
     void connectPresence(uid).then((s) => {
       if (cancelled || !s) return s?.dispose();
       sink = s;
       s.onReconnect(() => gameRef.current?.resetPresence());
-      presenceRef.current = document.hidden ? null : s;
+      setPresence(s);
     });
-    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       cancelled = true;
-      document.removeEventListener("visibilitychange", onVisibility);
-      presenceRef.current = null;
+      setPresence(null);
       sink?.dispose();
     };
   }, [uid, mode]);
+
+  useEffect(() => {
+    if (!presence || !tabVisible) {
+      if (presence) presence.leave();
+      presenceRef.current = null;
+      gameRef.current?.remoteClear();
+      return;
+    }
+    gameRef.current?.resetPresence();
+    presenceRef.current = presence;
+    if (status !== "ready") return;
+    const stop = presence.subscribe({
+      onUpsert: (id, state) => gameRef.current?.remoteUpsert(id, state),
+      onRemove: (id) => gameRef.current?.remoteRemove(id),
+    });
+    return () => {
+      stop();
+      presenceRef.current = null;
+      gameRef.current?.remoteClear();
+    };
+  }, [presence, tabVisible, status]);
 
   useEffect(() => {
     gameRef.current?.setPaused(talk !== null);

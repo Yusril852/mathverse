@@ -10,6 +10,7 @@ import { createEngine } from "./engine/createEngine";
 import { clamp } from "./engine/mathUtils";
 import { createPlayer, horizontalSpeed, updatePlayer } from "./engine/player";
 import { findInteractable, type Interactable } from "./interaction";
+import { RemoteCrowd, type RemoteProfile } from "./net/crowd";
 import { PresencePublisher } from "./net/publisher";
 import type { TeacherPlaceId } from "./npc/teacherData";
 import type { PresenceState } from "./net/presence";
@@ -31,6 +32,8 @@ export interface GameOptions {
   onMessage: (text: string) => void;
   /** Penerima posisi sendiri untuk multiplayer. Dibaca tiap frame; null berarti kehadiran mati. */
   getPresence?: () => { send: (s: PresenceState) => void } | null;
+  /** Dipanggil sekali per pemain lain saat pertama kali terlihat, agar profil publiknya dimuat. */
+  onRemoteNeedsProfile?: (uid: string) => void;
   /** Dipanggil saat pemain mengajak bicara guru di sebuah tempat. */
   onTalk: (place: TeacherPlaceId) => void;
   /** Hanya dipanggil bila diberikan (mode debug). */
@@ -43,6 +46,11 @@ export interface Game {
   celebrate: () => void;
   /** Kirim ulang posisi pada frame berikutnya (koneksi pulih atau tab kembali aktif). */
   resetPresence: () => void;
+  /** Pemain lain dari RTDB. */
+  remoteUpsert: (uid: string, state: PresenceState) => void;
+  remoteRemove: (uid: string) => void;
+  remoteClear: () => void;
+  setRemoteProfile: (uid: string, profile: RemoteProfile) => void;
   /** Saat dijeda (mis. dialog terbuka), pemain diam dan input diabaikan. */
   setPaused: (paused: boolean) => void;
   dispose: () => void;
@@ -103,6 +111,9 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
 
   let paused = false;
   const publisher = new PresencePublisher();
+  const crowd = new RemoteCrowd((uid) => opts.onRemoteNeedsProfile?.(uid));
+  crowd.setQuality(opts.quality);
+  engine.scene.add(crowd.object);
   const act = (it: Interactable) => {
     if (it.action.type === "teacher" || it.action.type === "info") {
       anim.play("interact");
@@ -163,6 +174,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     shadow.scale.setScalar(1 - clamp((player.y - ground) / 6, 0, 0.5));
 
     world.update(dt, player.x, player.z);
+    crowd.update(dt, performance.now(), player.x, player.z);
     cam.update(dt, player.x, player.y, player.z);
 
     if (opts.onStats) {
@@ -181,9 +193,14 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     setQuality: (q) => {
       engine.setQuality(q);
       world.setQuality(q);
+      crowd.setQuality(q);
     },
     celebrate: () => anim.play("victory"),
     resetPresence: () => publisher.reset(),
+    remoteUpsert: (uid, state) => crowd.upsert(uid, state, performance.now()),
+    remoteRemove: (uid) => crowd.remove(uid),
+    remoteClear: () => crowd.clear(),
+    setRemoteProfile: (uid, profile) => crowd.setProfile(uid, profile),
     setPaused: (p) => {
       paused = p;
     },
@@ -195,6 +212,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
       el.removeEventListener("contextmenu", onMenu);
+      crowd.dispose();
       rig.dispose();
       engine.dispose();
     },

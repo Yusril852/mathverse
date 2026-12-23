@@ -1,14 +1,24 @@
 import { databaseURL, emulatorsEnabled, isPresenceConfigured } from "@/config/env";
 import { getFirebase } from "@/firebase/app";
-import { WORLD_ID, type PresenceState } from "@/game/net/presence";
+import { parsePresence, WORLD_ID, type PresenceState } from "@/game/net/presence";
 
 /** Penerima posisi sendiri. leave() menghapus node kehadiran; send() memperbaruinya. */
 export interface PresenceSink {
   send: (state: PresenceState) => void;
   leave: () => void;
+  /**
+   * Mendengarkan pemain lain (satu listener untuk seluruh `presence/hub`, uid sendiri diabaikan).
+   * Mengembalikan fungsi berhenti; berhenti mendengarkan juga berhenti mengunduh.
+   */
+  subscribe: (handlers: PresenceHandlers) => () => void;
   /** Dipanggil saat koneksi pulih; pengirim harus mengirim ulang state berikutnya. */
   onReconnect: (cb: () => void) => void;
   dispose: () => void;
+}
+
+export interface PresenceHandlers {
+  onUpsert: (uid: string, state: PresenceState) => void;
+  onRemove: (uid: string) => void;
 }
 
 export const presencePath = (uid: string, worldId = WORLD_ID) => `presence/${worldId}/${uid}`;
@@ -53,6 +63,21 @@ export async function connectPresence(uid: string): Promise<PresenceSink | null>
       },
       leave: () => {
         void rtdb.remove(node).catch(() => undefined);
+      },
+      subscribe: (h) => {
+        const world = rtdb.ref(db, `presence/${WORLD_ID}`);
+        const upsert = (snap: { key: string | null; val: () => unknown }) => {
+          const state = parsePresence(snap.val());
+          if (snap.key && snap.key !== uid && state) h.onUpsert(snap.key, state);
+        };
+        const stops = [
+          rtdb.onChildAdded(world, upsert),
+          rtdb.onChildChanged(world, upsert),
+          rtdb.onChildRemoved(world, (snap) => {
+            if (snap.key && snap.key !== uid) h.onRemove(snap.key);
+          }),
+        ];
+        return () => stops.forEach((stop) => stop());
       },
       onReconnect: (cb) => {
         reconnect = cb;

@@ -42,6 +42,14 @@ describe("PresencePublisher", () => {
     expect(p.tick(src(), 5001)).not.toBeNull();
   });
 
+  it("mengirim detak walau diam setelah heartbeatMs, tidak sebelumnya", () => {
+    const p = new PresencePublisher();
+    p.tick(src(), 0);
+    expect(p.tick(src(), PRESENCE.heartbeatMs - 1)).toBeNull();
+    expect(p.tick(src(), PRESENCE.heartbeatMs)).not.toBeNull();
+    expect(p.tick(src(), PRESENCE.heartbeatMs + 1000)).toBeNull();
+  });
+
   it("selalu mengirim sudut dalam -π..π", () => {
     const p = new PresencePublisher();
     const out = p.tick(src({ rotY: 7.5 }), 0);

@@ -83,8 +83,8 @@ Fase 5 ditutup atas persetujuan pemilik.
 | --------- | ------ |
 | Langkah 1: layout Central Hub (area wajib, bangunan dan gerbang terkunci) | Selesai di kode; belum diuji di HP |
 | Revisi Hub: 1 Pak Yusril, tanya-jawab pada benda, Math Guardian orb, draw call turun | Selesai di kode; belum diuji di HP |
-| Langkah 2: RTDB sisi klien dan rules (kirim posisi sendiri) | Selesai di kode; rules dan RTDB sungguhan **belum teruji** (butuh `npm run test:rules` di komputer pemilik) |
-| Langkah 3: avatar pemain lain | Belum |
+| Langkah 2: RTDB sisi klien dan rules (kirim posisi sendiri) | Selesai; `test:rules` 26/26, deploy dan uji live dua akun lulus |
+| Langkah 3: avatar pemain lain (instancing, batas per kualitas, label dekat) | Selesai di kode; belum diuji dua akun di HP |
 | Langkah 4: uji rules RTDB, uji HP, dokumen | Belum |
 
 Terverifikasi: `typecheck`, `lint`, 119 tes unit (18 berkas), `build`, uji sentuh emulasi Chromium. Angka tes dan emulasi di atas berlaku juga setelah Langkah 2.

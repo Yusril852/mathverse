@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { PRESENCE, quantize, shouldSend, SnapshotBuffer, type PresenceState } from "./presence";
+import {
+  parsePresence,
+  PRESENCE,
+  quantize,
+  shouldSend,
+  SnapshotBuffer,
+  type PresenceState,
+} from "./presence";
 
 const st = (o: Partial<PresenceState> = {}): PresenceState => ({
   x: 0,
@@ -69,5 +76,26 @@ describe("SnapshotBuffer", () => {
     b.push(st({ x: 1, t: 0 }));
     b.push(st({ x: 2, t: 100 }));
     expect(b.sample(5000)?.x).toBe(2);
+  });
+});
+
+describe("parsePresence", () => {
+  const ok = { x: 1, y: 0, z: 2, rotY: 0.5, anim: "walk", t: 1000 };
+  it("menerima data sesuai kontrak", () => {
+    expect(parsePresence(ok)).toEqual(ok);
+  });
+  it("menolak data rusak, tipe salah, anim tak dikenal, dan nilai tak hingga", () => {
+    expect(parsePresence(null)).toBeNull();
+    expect(parsePresence("x")).toBeNull();
+    expect(parsePresence({ ...ok, anim: "terbang" })).toBeNull();
+    expect(parsePresence({ ...ok, x: "1" })).toBeNull();
+    expect(parsePresence({ ...ok, z: Infinity })).toBeNull();
+    const tanpaT: Record<string, unknown> = { ...ok };
+    delete tanpaT.t;
+    expect(parsePresence(tanpaT)).toBeNull();
+  });
+  it("membuang field tambahan seperti nama atau email", () => {
+    const out = parsePresence({ ...ok, email: "x@gmail.com", name: "Budi" });
+    expect(Object.keys(out ?? {}).sort()).toEqual(["anim", "rotY", "t", "x", "y", "z"]);
   });
 });
