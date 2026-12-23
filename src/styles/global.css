@@ -888,3 +888,125 @@ h2 {
     font-size: 13px;
   }
 }
+
+/* ---------- Fase 8: latihan soal dan pecahan bersusun ---------- */
+.practice-open {
+  position: absolute;
+  z-index: 6;
+  left: calc(116px + env(safe-area-inset-left));
+  top: calc(12px + env(safe-area-inset-top));
+  min-height: 40px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--gold);
+  border: 0;
+  border-radius: 10px;
+}
+.practice-label {
+  color: var(--gold);
+  font-size: 13px;
+}
+.practice .dialog-body {
+  overflow-wrap: break-word;
+  padding-bottom: 8px;
+}
+.practice .dialog-actions {
+  padding-bottom: 8px;
+}
+.practice fieldset {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.practice-prompt {
+  font-size: 17px;
+  line-height: 1.6;
+}
+.choice {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: #27397a;
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+.choice[aria-pressed="true"] {
+  border-color: var(--cyan);
+}
+.choice.right {
+  border-color: var(--emerald);
+}
+.choice-row {
+  display: flex;
+  gap: 8px;
+}
+.choice-row .choice {
+  text-align: center;
+}
+.practice input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 12px;
+  font: inherit;
+  font-size: 18px;
+  color: var(--text);
+  background: var(--navy);
+  border: 2px solid var(--cyan);
+  border-radius: 10px;
+}
+.practice-retry {
+  color: var(--gold);
+}
+.practice-result {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+}
+.practice-result.correct {
+  border-color: var(--emerald);
+}
+.practice li {
+  margin-bottom: 8px;
+  line-height: 1.7;
+}
+.frac-wrap {
+  white-space: nowrap;
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  font-size: 0.9em;
+  line-height: 1.25;
+}
+.frac > span {
+  padding: 0 4px;
+}
+.frac > span + span {
+  border-top: 2px solid currentColor;
+  align-self: stretch;
+  text-align: center;
+}
+.hub-2d-message:empty {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .practice h2 {
+    font-size: 18px;
+  }
+  .practice header p {
+    margin: 0;
+  }
+}

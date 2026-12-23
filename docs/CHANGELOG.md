@@ -2,6 +2,12 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 8 Langkah 3: UI latihan 3D dan 2D (2026-12-24)
+- Koreksi urutan baku di soal dan pembahasan; validator memeriksa urutan suku di seluruh teks.
+- Panel "Latihan soal" (Hub 3D dan Mode 2D), pecahan bersusun HTML/CSS, Lewati, umpan balik khusus.
+- Mode 2D menjalankan tiga misi pengantar dan menyimpan `playerProgress` seperti Hub 3D.
+- Perbaikan: kontrol keyboard tidak lagi menelan huruf saat mengetik di input. Belum deploy.
+
 ## Fase 8 Langkah 2: 45 soal Aljabar dan lembar tinjauan (2026-12-23)
 - Urutan suku baku ketat dengan umpan balik; umpan balik "belum sederhana"; markup pecahan bersusun dan validasinya.
 - 45 soal (`questionBank/algebra/`), `docs/REVIEW_SOAL_FASE8.md`, tes akurasi kunci. Tes menjadi 257. Belum ada UI, belum perlu deploy.

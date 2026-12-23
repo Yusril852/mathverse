@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/app/authContext";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { Hub2D } from "@/components/Hub2D";
+import { PracticePanel } from "@/components/practice/PracticePanel";
 import { GraphicsMenu } from "@/components/GraphicsMenu";
 import { TeacherDialog } from "@/components/TeacherDialog";
 import { GuardianDialog } from "@/components/GuardianDialog";
@@ -77,6 +78,8 @@ export function GameCanvas() {
   const [guardian, setGuardian] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  const closePractice = useCallback(() => setPracticeOpen(false), []);
   const showToast = (text: string | null) => {
     if (text) setToast({ id: Date.now(), text });
   };
@@ -127,9 +130,8 @@ export function GameCanvas() {
     };
   }, [mode, touch, touchInput, session, loaded]);
 
-  // Progres hanya dibaca dan ditulis oleh Hub 3D; mode 2D tidak menyentuh Firestore misi.
+  // Progres dipakai bersama oleh Hub 3D dan Mode 2D.
   useEffect(() => {
-    if (mode === "2d") return;
     let cancelled = false;
     void session.load().then(() => {
       if (!cancelled) setLoaded(true);
@@ -146,7 +148,7 @@ export function GameCanvas() {
       document.removeEventListener("visibilitychange", onHidden);
       flush();
     };
-  }, [mode, session]);
+  }, [session]);
 
   // Progres yang baru tiba belakangan: area yang sedang diinjak dikirim lagi.
   useEffect(() => {
@@ -230,22 +232,22 @@ export function GameCanvas() {
   }, [presence, tabVisible, status]);
 
   useEffect(() => {
-    const open = talk !== null || guardian || journalOpen;
+    const open = talk !== null || guardian || journalOpen || practiceOpen;
     gameRef.current?.setPaused(open);
     if (open) touchInput.releaseAll();
-  }, [talk, guardian, journalOpen, touchInput]);
+  }, [talk, guardian, journalOpen, practiceOpen, touchInput]);
 
   const dialogOpen = talk !== null || guardian;
 
   // J membuka dan menutup Jurnal Misi (desktop).
   useEffect(() => {
-    if (mode === "2d" || status !== "ready" || dialogOpen) return;
+    if (mode === "2d" || status !== "ready" || dialogOpen || practiceOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "KeyJ" && !e.repeat) setJournalOpen((v) => !v);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, status, dialogOpen]);
+  }, [mode, status, dialogOpen, practiceOpen]);
 
   const acceptQuest = (id: string) => {
     const result = session.accept(id);
@@ -270,7 +272,16 @@ export function GameCanvas() {
 
   if (mode === "2d") {
     const reason = !supported ? "unsupported" : failed ? "error" : "chosen";
-    return <Hub2D reason={reason} onUse3D={supported ? () => choose("3d") : undefined} />;
+    return (
+      <Hub2D
+        reason={reason}
+        onUse3D={supported ? () => choose("3d") : undefined}
+        session={session}
+        progress={progress}
+        sync={sync}
+        loaded={loaded}
+      />
+    );
   }
 
   return (
@@ -304,7 +315,13 @@ export function GameCanvas() {
           onClose={() => setTalk(null)}
         />
       )}
-      {status === "ready" && !dialogOpen && !journalOpen && (
+      {status === "ready" && !dialogOpen && !journalOpen && !practiceOpen && (
+        <button type="button" className="practice-open" onClick={() => setPracticeOpen(true)}>
+          Latihan soal
+        </button>
+      )}
+      {practiceOpen && <PracticePanel onClose={closePractice} />}
+      {status === "ready" && !dialogOpen && !journalOpen && !practiceOpen && (
         <QuestTracker tracker={tracker(progress)} onOpen={() => setJournalOpen(true)} />
       )}
       {journalOpen && (

@@ -1,3 +1,23 @@
+import { useCallback, useState } from "react";
+import { GuardianDialog } from "@/components/GuardianDialog";
+import { PracticePanel } from "@/components/practice/PracticePanel";
+import { QuestJournal } from "@/components/QuestJournal";
+import { SyncNote } from "@/components/SyncNote";
+import { TeacherDialog } from "@/components/TeacherDialog";
+import { COLLECTIBLES, CRYSTAL_KIND } from "@/content/quests/collectibles";
+import type { TeacherPlaceId } from "@/game/npc/teacherData";
+import { PLACES_2D } from "@/game/quests/places2d";
+import type { GameEvent, PlayerProgress } from "@/game/quests/types";
+import {
+  crystalState,
+  describeEvents,
+  journal,
+  questNote,
+  spawnGreeting,
+  tracker,
+} from "@/game/quests/view";
+import type { QuestSession, SyncStatus } from "@/services/questSession";
+
 export type Hub2DReason = "unsupported" | "error" | "chosen";
 
 const REASONS: Record<Hub2DReason, string> = {
@@ -6,26 +26,132 @@ const REASONS: Record<Hub2DReason, string> = {
   chosen: "Kamu memakai mode 2D ringan.",
 };
 
-/** Antarmuka 2D ringan sebagai pengganti dunia 3D. Konten misi menyusul di Fase 7–8. */
-export function Hub2D({ reason, onUse3D }: { reason: Hub2DReason; onUse3D?: () => void }) {
+type Panel = "guardian" | "journal" | "practice" | { place: TeacherPlaceId } | null;
+
+/** Antarmuka 2D: misi pengantar dan latihan soal tanpa WebGL, dengan progres yang sama. */
+export function Hub2D({
+  reason,
+  onUse3D,
+  session,
+  progress,
+  sync,
+  loaded,
+}: {
+  reason: Hub2DReason;
+  onUse3D?: () => void;
+  session: QuestSession;
+  progress: PlayerProgress;
+  sync: SyncStatus;
+  /** Progres sudah selesai dimuat (atau gagal dimuat). */
+  loaded: boolean;
+}) {
+  const [panel, setPanel] = useState<Panel>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const close = useCallback(() => setPanel(null), []);
+  const emit = (event: GameEvent) => setMessage(describeEvents(session.emit(event).events));
+  const current = tracker(progress);
+  const crystals = crystalState(progress);
+
   return (
-    <main className="hub-2d">
-      <div className="page">
-        <h1>Mode 2D</h1>
-        <p>{REASONS[reason]}</p>
-        <section className="card">
-          <h3>Misi, materi, dan soal</h3>
-          <p className="muted">
-            Misi pengantar saat ini hanya ada di dunia 3D. Versi 2D untuk misi, materi, dan soal
-            segera hadir.
-          </p>
-        </section>
-        {onUse3D && (
-          <button type="button" className="btn alt" onClick={onUse3D}>
-            Coba dunia 3D
+    <>
+      <main className="hub-2d">
+        <div className="page">
+          <h1>Mode 2D</h1>
+          <p>{REASONS[reason]}</p>
+          <button type="button" className="btn" onClick={() => setPanel("practice")}>
+            Latihan soal
           </button>
-        )}
-      </div>
-    </main>
+
+          <section className="card">
+            <h3>Misi pengantar</h3>
+            {!loaded ? (
+              <p role="status">Memuat progres…</p>
+            ) : (
+              <>
+                <p>
+                  {current
+                    ? `${current.name}: ${current.line} (${current.done}/${current.total})`
+                    : "Temui Math Guardian untuk melihat misi."}
+                </p>
+                <p className="hub-2d-message" role="status">
+                  {message}
+                </p>
+                <button type="button" className="btn" onClick={() => setPanel("guardian")}>
+                  Temui Math Guardian
+                </button>
+                <button type="button" className="btn alt" onClick={() => setPanel("journal")}>
+                  Jurnal Misi
+                </button>
+                <SyncNote status={sync} />
+              </>
+            )}
+          </section>
+
+          {loaded && (
+            <section className="card">
+              <h3>Tempat di Hub</h3>
+              {PLACES_2D.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  className="btn alt"
+                  onClick={() => {
+                    emit(p.event);
+                    if (p.dialog) setPanel({ place: p.dialog });
+                  }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </section>
+          )}
+
+          {loaded && crystals.mode === "active" && (
+            <section className="card">
+              <h3>Kristal Angka</h3>
+              {COLLECTIBLES.filter((c) => c.kind === CRYSTAL_KIND).map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className="btn alt"
+                  disabled={crystals.found.includes(c.id)}
+                  onClick={() => emit({ type: "collect", target: c.kind, id: c.id })}
+                >
+                  {crystals.found.includes(c.id) ? "Sudah diambil: " : "Ambil "}kristal {c.value}
+                </button>
+              ))}
+            </section>
+          )}
+
+          {onUse3D && (
+            <button type="button" className="btn alt" onClick={onUse3D}>
+              Coba dunia 3D
+            </button>
+          )}
+        </div>
+      </main>
+
+      {panel === "practice" && <PracticePanel onClose={close} />}
+      {panel === "journal" && (
+        <QuestJournal journal={journal(progress)} progress={progress} sync={sync} onClose={close} />
+      )}
+      {panel === "guardian" && (
+        <GuardianDialog
+          progress={progress}
+          sync={sync}
+          onAccept={(id) => setMessage(describeEvents(session.accept(id).events))}
+          onTurnIn={(id) => setMessage(describeEvents(session.turnIn(id).events))}
+          onClose={close}
+        />
+      )}
+      {typeof panel === "object" && panel && (
+        <TeacherDialog
+          place={panel.place}
+          note={questNote(progress)}
+          greeting={panel.place === "spawn" ? spawnGreeting(progress) : undefined}
+          onClose={close}
+        />
+      )}
+    </>
   );
 }

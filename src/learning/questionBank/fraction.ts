@@ -36,3 +36,16 @@ export function richTextProblems(text: string): string[] {
   );
   return sideways ? ["pecahan harus bersusun"] : [];
 }
+
+/** Kunci ketikan "a/b" menjadi token bersusun; bentuk lain tidak diubah. */
+export function displayKey(key: string): string {
+  return key.replace(/^([+-]?)([\d.]*[a-z]?)\/(\d+)$/, "$$$1\\frac{$2}{$3}$$");
+}
+
+/** Pratinjau bersusun untuk ketikan siswa; null bila bukan bentuk a/b. */
+export function previewFraction(input: string): Segment | null {
+  const m = /^\s*([-−]?)\s*(?:\(([^()]+)\)|([0-9a-z.,²³]+))\s*\/\s*([0-9]+)\s*$/i.exec(input);
+  if (!m) return null;
+  const [, sign, grouped, single = "", den = ""] = m;
+  return { type: "fraction", negative: sign !== "", whole: "", num: grouped ?? single, den };
+}

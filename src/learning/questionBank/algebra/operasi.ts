@@ -28,7 +28,7 @@ export const operasiQuestions = [
         "3 × x = 3x dan 3 × 2 = 6.",
         "Hasilnya 3x + 6.",
       ]),
-      mc("C3", "Hasil dari 5 × 2y adalah …", ["7y", "10y", "52y", "10 + y"], 1, [
+      mc("C3", "Hasil dari 5 × 2y adalah …", ["7y", "10y", "52y", "y + 10"], 1, [
         "Kalikan bilangannya: 5 × 2 = 10.",
         "Variabel y tetap.",
         "Hasilnya 10y.",
@@ -36,7 +36,7 @@ export const operasiQuestions = [
     ],
   ),
   ...group("operasi-aljabar", 2, "Menyederhanakan bentuk aljabar dengan sifat operasi", [
-    isian("C3", `${SIMPLE} 5x + 7 − 2x − 3`, expr("3x+4"), [
+    isian("C3", `${SIMPLE} 5x − 2x + 7 − 3`, expr("3x+4"), [
       "Kelompokkan suku sejenis: (5x − 2x) + (7 − 3).",
       "5x − 2x = 3x.",
       "7 − 3 = 4.",
@@ -49,7 +49,7 @@ export const operasiQuestions = [
       1,
       [
         "Tanda kurang di depan kurung mengubah tanda setiap suku di dalamnya.",
-        "Bentuknya menjadi 6a − 2 − 4a + 5.",
+        "Bentuknya menjadi 6a − 4a − 2 + 5.",
         "6a − 4a = 2a dan −2 + 5 = 3.",
         "Hasilnya 2a + 3.",
       ],
@@ -102,7 +102,7 @@ export const operasiQuestions = [
       [
         "Samakan penyebutnya menjadi 4.",
         `${frac("x + 1", 2)} = ${frac("2x + 2", 4)}.`,
-        `${frac("2x + 2", 4)} + ${frac("x − 2", 4)} = ${frac("2x + 2 + x − 2", 4)}.`,
+        `${frac("2x + 2", 4)} + ${frac("x − 2", 4)} = ${frac("2x + x + 2 − 2", 4)}.`,
         `2x + x = 3x dan 2 − 2 = 0, sehingga hasilnya ${frac("3x", 4)}.`,
       ],
     ),

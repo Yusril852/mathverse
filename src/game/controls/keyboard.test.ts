@@ -54,3 +54,17 @@ describe("KeyboardInput", () => {
     expect(input.read().moveZ).toBe(0);
   });
 });
+
+describe("mengetik di input", () => {
+  it("tidak dianggap perintah gerak dan tidak dicegah", () => {
+    const target = new EventTarget();
+    const input = new KeyboardInput(target);
+    const event = new Event("keydown", { cancelable: true });
+    Object.defineProperty(event, "code", { value: "KeyA" });
+    Object.defineProperty(event, "target", { value: { tagName: "INPUT" } });
+    target.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(input.read().moveX).toBe(0);
+    input.dispose();
+  });
+});

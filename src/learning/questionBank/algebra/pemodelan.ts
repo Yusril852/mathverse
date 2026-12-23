@@ -17,7 +17,7 @@ export const pemodelanQuestions = [
       "4 buku berarti 4 kali harga satu buku.",
       "Harga 4 buku = 4 × y = 4y rupiah.",
     ]),
-    tf("C2", "Kalimat “suatu bilangan n dikurangi 7” ditulis 7 − n.", false, [
+    tf("C2", "Kalimat “suatu bilangan n dikurangi 7” ditulis −n + 7.", false, [
       "Yang dikurangi adalah bilangan n.",
       "Bentuk yang benar adalah n − 7.",
       "Pada pengurangan urutan tidak boleh ditukar, jadi pernyataan itu salah.",
@@ -58,7 +58,7 @@ export const pemodelanQuestions = [
       1,
       [
         "Keliling = 2 × (panjang + lebar).",
-        "Panjang + lebar = x + 4 + x = 2x + 4.",
+        "Panjang + lebar = x + x + 4 = 2x + 4.",
         "2 × (2x + 4) = 4x + 8.",
       ],
     ),
@@ -68,7 +68,7 @@ export const pemodelanQuestions = [
       expr("-4000n+50000"),
       [
         "Harga n pensil = 4.000n.",
-        "Sisa uang = 50.000 − 4.000n.",
+        "Sisa uang adalah uang awal Rp50.000 dikurangi harga pensil.",
         "Urutan baku menaruh suku bervariabel di depan: −4.000n + 50.000.",
       ],
     ),
@@ -96,7 +96,7 @@ export const pemodelanQuestions = [
       1,
       [
         "Bilangan itu adalah n, n + 1, dan n + 2.",
-        "Jumlahnya n + n + 1 + n + 2.",
+        "Jumlahnya n + (n + 1) + (n + 2).",
         "Hasilnya 3n + 3.",
       ],
     ),
@@ -106,7 +106,7 @@ export const pemodelanQuestions = [
       expr("6x-6"),
       [
         "Panjang = 2x − 3.",
-        "Keliling = 2 × (panjang + lebar) = 2 × (2x − 3 + x).",
+        "Keliling = 2 × (panjang + lebar) = 2 × ((2x − 3) + x).",
         "= 2 × (3x − 3).",
         "= 6x − 6.",
       ],

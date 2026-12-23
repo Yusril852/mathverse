@@ -115,3 +115,6 @@ Catatan: mode 2D belum punya misi. Berikutnya Fase 8 (rencana di `HANDOFF.md` ba
 
 ### Langkah 2: selesai di kode, menunggu tinjauan pemilik
 45 soal Aljabar dengan pembahasan (`docs/REVIEW_SOAL_FASE8.md`), urutan baku ketat, pecahan bersusun. `typecheck`, `lint`, `build` bersih; 257 tes unit. `test:rules` tidak dijalankan (rules tidak berubah). Belum ada UI; tidak perlu deploy.
+
+### Langkah 3: selesai di kode, menunggu uji di HP dan deploy
+UI latihan dan pembahasan (3D dan 2D), misi pengantar di Mode 2D. `typecheck`, `lint`, `build` bersih; semua tes unit lulus. Emulasi potret, lanskap, desktop lolos; belum diuji di Redmi Note 10 Pro. Langkah 4 (`submissions/`, rules) belum dimulai.

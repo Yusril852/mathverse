@@ -119,7 +119,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### alj-unsur-2-02 (Isian singkat, C2)
 
-Tentukan koefisien x² pada bentuk aljabar 4x − x² + 6.
+Tentukan koefisien x² pada bentuk aljabar −x² + 4x + 6.
 
 **Kunci:** -1
 
@@ -187,7 +187,7 @@ Tujuan: Menganalisis unsur bentuk aljabar yang lebih rumit.
 
 ### alj-unsur-3-01 (Isian singkat, C4)
 
-Pada bentuk aljabar 3x² − 7x + 2 − x², tentukan koefisien x² setelah suku sejenis digabungkan.
+Pada bentuk aljabar 3x² − x² − 7x + 2, tentukan koefisien x² setelah suku sejenis digabungkan.
 
 **Kunci:** 2
 
@@ -204,7 +204,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### alj-unsur-3-02 (Pilihan ganda, C4)
 
-Diketahui bentuk aljabar 5a − 3b + a − 4. Pernyataan yang benar adalah …
+Diketahui bentuk aljabar 5a + a − 3b − 4. Pernyataan yang benar adalah …
 
 - A. Ada dua suku yang sejenis, yaitu 5a dan a
 - B. Koefisien b adalah 3
@@ -241,7 +241,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### alj-unsur-3-04 (Benar/salah, C4)
 
-Bentuk aljabar 4x + 2y − 4x + 1 masih memuat variabel x setelah disederhanakan.
+Bentuk aljabar 4x − 4x + 2y + 1 masih memuat variabel x setelah disederhanakan.
 
 **Kunci:** Salah
 
@@ -348,7 +348,7 @@ Hasil dari 5 × 2y adalah …
 - A. 7y
 - B. 10y
 - C. 52y
-- D. 10 + y
+- D. y + 10
 
 **Kunci:** B. 10y
 
@@ -366,7 +366,7 @@ Tujuan: Menyederhanakan bentuk aljabar dengan sifat operasi.
 
 ### alj-operasi-2-01 (Isian singkat, C3)
 
-Sederhanakan (tanpa kurung) dan tulis dalam urutan baku: 5x + 7 − 2x − 3
+Sederhanakan (tanpa kurung) dan tulis dalam urutan baku: 5x − 2x + 7 − 3
 
 **Kunci:** 3x+4
 
@@ -395,7 +395,7 @@ Hasil dari (6a − 2) − (4a − 5) adalah …
 **Pembahasan:**
 
 1. Tanda kurang di depan kurung mengubah tanda setiap suku di dalamnya.
-2. Bentuknya menjadi 6a − 2 − 4a + 5.
+2. Bentuknya menjadi 6a − 4a − 2 + 5.
 3. 6a − 4a = 2a dan −2 + 5 = 3.
 4. Hasilnya 2a + 3.
 
@@ -501,7 +501,7 @@ Hitung $\frac{x + 1}{2}$ + $\frac{x − 2}{4}$. Tulis sebagai satu pecahan palin
 
 1. Samakan penyebutnya menjadi 4.
 2. $\frac{x + 1}{2}$ = $\frac{2x + 2}{4}$.
-3. $\frac{2x + 2}{4}$ + $\frac{x − 2}{4}$ = $\frac{2x + 2 + x − 2}{4}$.
+3. $\frac{2x + 2}{4}$ + $\frac{x − 2}{4}$ = $\frac{2x + x + 2 − 2}{4}$.
 4. 2x + x = 3x dan 2 − 2 = 0, sehingga hasilnya $\frac{3x}{4}$.
 
 Tinjauan: [ ] setuju [ ] perlu diubah
@@ -577,7 +577,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### alj-model-1-03 (Benar/salah, C2)
 
-Kalimat “suatu bilangan n dikurangi 7” ditulis 7 − n.
+Kalimat “suatu bilangan n dikurangi 7” ditulis −n + 7.
 
 **Kunci:** Salah
 
@@ -657,7 +657,7 @@ Keliling persegi panjang dengan panjang (x + 4) cm dan lebar x cm adalah …
 **Pembahasan:**
 
 1. Keliling = 2 × (panjang + lebar).
-2. Panjang + lebar = x + 4 + x = 2x + 4.
+2. Panjang + lebar = x + x + 4 = 2x + 4.
 3. 2 × (2x + 4) = 4x + 8.
 
 Tinjauan: [ ] setuju [ ] perlu diubah
@@ -673,7 +673,7 @@ Sari mempunyai uang Rp50.000. Ia membeli n pensil seharga Rp4.000 per buah. Tuli
 **Pembahasan:**
 
 1. Harga n pensil = 4.000n.
-2. Sisa uang = 50.000 − 4.000n.
+2. Sisa uang adalah uang awal Rp50.000 dikurangi harga pensil.
 3. Urutan baku menaruh suku bervariabel di depan: −4.000n + 50.000.
 
 Tinjauan: [ ] setuju [ ] perlu diubah
@@ -726,7 +726,7 @@ Tiga bilangan bulat berurutan, yang terkecil n. Jumlah ketiganya adalah …
 **Pembahasan:**
 
 1. Bilangan itu adalah n, n + 1, dan n + 2.
-2. Jumlahnya n + n + 1 + n + 2.
+2. Jumlahnya n + (n + 1) + (n + 2).
 3. Hasilnya 3n + 3.
 
 Tinjauan: [ ] setuju [ ] perlu diubah
@@ -742,7 +742,7 @@ Lebar sebuah taman x meter. Panjangnya 3 meter kurang dari dua kali lebarnya. Tu
 **Pembahasan:**
 
 1. Panjang = 2x − 3.
-2. Keliling = 2 × (panjang + lebar) = 2 × (2x − 3 + x).
+2. Keliling = 2 × (panjang + lebar) = 2 × ((2x − 3) + x).
 3. = 2 × (3x − 3).
 4. = 6x − 6.
 

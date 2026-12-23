@@ -189,3 +189,11 @@ Keputusan yang dibutuhkan sebelum Langkah 1:
 - **Batas yang diketahui:** pesan "belum sederhana" hanya untuk pecahan berpenyebut angka; `2x+x` untuk `3x` dinilai salah tanpa pesan khusus. Jawaban berkurung (mis. `6(x−1)`) dinilai salah; instruksi soal meminta tanpa kurung.
 - **Hasil tes:** `typecheck`, `lint`, `build` bersih; 257 tes unit. `test:rules` tidak dijalankan (rules tidak berubah).
 - **Satu langkah berikutnya yang pasti:** pemilik meninjau `docs/REVIEW_SOAL_FASE8.md` dan menyetujui Langkah 3.
+
+## 19. Fase 8 Langkah 3: UI latihan dan Mode 2D (2026-12-24)
+- **Tinjauan soal pemilik:** 45 soal lolos dengan koreksi urutan pangkat; jawaban berkurung dinilai salah (setuju); `2x+x` tanpa pesan khusus (diterima).
+- **Baru:** `components/practice/{PracticePanel,RichText}.tsx`, `learning/assessment/practice.ts`, `learning/questionBank/order.ts`, `game/quests/places2d.ts`, dan tesnya.
+- **Diubah:** `Hub2D.tsx` (ditulis ulang), `GameCanvas.tsx` (tombol latihan; progres dimuat juga di 2D), `GuardianDialog.tsx` (teks), `controls/keyboard.ts`, `global.css`, soal Aljabar, `validate.ts`, `fraction.ts`, `reviewSheet.ts`, dokumen. Rules, `functions/`, `package.json`, `MASTER_SPEC.md` tidak diubah; `questJournal` tetap `false`.
+- **Keputusan AI, mohon dicek:** 5 soal per sesi; satu kesempatan per soal; riwayat soal hanya selama tab terbuka; hasil ditampilkan sebagai jumlah (benar, belum tepat, dilewati), tanpa persentase. Soal `alj-operasi-2-01` kini `5x − 2x + 7 − 3` dan pernyataan `alj-model-1-03` kini `−n + 7`.
+- **Belum:** uji perangkat nyata, deploy hosting, `submissions/` dan rules (Langkah 4).
+- **Satu langkah berikutnya yang pasti:** pemilik menguji di HP, deploy hosting, lalu menyetujui Langkah 4.

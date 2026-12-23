@@ -1,4 +1,5 @@
 /** Lembar tinjauan Markdown dibuat dari bank soal agar tidak berbeda dengan kode. */
+import { displayKey } from "./fraction";
 import { ALGEBRA_SUBTOPICS, type AnswerKey, type Question } from "./types";
 
 const TYPE = {
@@ -6,8 +7,6 @@ const TYPE = {
   "true-false": "Benar/salah",
   "short-answer": "Isian singkat",
 } as const;
-
-const shown = (s: string) => s.replace(/^([+-]?)([\d.]*[a-z]?)\/(\d+)$/, "$$$1\\frac{$2}{$3}$$");
 
 function acceptance(key: AnswerKey): string {
   if (key.kind === "text") {
@@ -29,7 +28,9 @@ function acceptance(key: AnswerKey): string {
 function keyText(q: Question): string {
   if (q.type === "true-false") return q.correct ? "Benar" : "Salah";
   if (q.type === "short-answer") {
-    return q.answer.kind === "number" ? q.answer.value : q.answer.accepted.map(shown).join("; ");
+    return q.answer.kind === "number"
+      ? q.answer.value
+      : q.answer.accepted.map(displayKey).join("; ");
   }
   const i = q.options.findIndex((o) => o.id === q.correctOptionId);
   return `${"ABCDE"[i]}. ${q.options[i]!.text}`;

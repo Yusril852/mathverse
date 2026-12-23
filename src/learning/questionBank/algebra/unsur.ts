@@ -40,7 +40,7 @@ export const unsurQuestions = [
         "Pasangan lain berbeda variabel, berbeda pangkat, atau salah satunya konstanta.",
       ],
     ),
-    isian("C2", "Tentukan koefisien x² pada bentuk aljabar 4x − x² + 6.", num("-1"), [
+    isian("C2", "Tentukan koefisien x² pada bentuk aljabar −x² + 4x + 6.", num("-1"), [
       "Suku yang memuat x² adalah −x².",
       "Bentuk −x² sama dengan −1 × x².",
       "Jadi koefisien x² adalah −1.",
@@ -74,7 +74,7 @@ export const unsurQuestions = [
   ...group("unsur-aljabar", 3, "Menganalisis unsur bentuk aljabar yang lebih rumit", [
     isian(
       "C4",
-      "Pada bentuk aljabar 3x² − 7x + 2 − x², tentukan koefisien x² setelah suku sejenis digabungkan.",
+      "Pada bentuk aljabar 3x² − x² − 7x + 2, tentukan koefisien x² setelah suku sejenis digabungkan.",
       num("2"),
       [
         "Suku yang memuat x² adalah 3x² dan −x².",
@@ -85,7 +85,7 @@ export const unsurQuestions = [
     ),
     mc(
       "C4",
-      "Diketahui bentuk aljabar 5a − 3b + a − 4. Pernyataan yang benar adalah …",
+      "Diketahui bentuk aljabar 5a + a − 3b − 4. Pernyataan yang benar adalah …",
       [
         "Ada dua suku yang sejenis, yaitu 5a dan a",
         "Koefisien b adalah 3",
@@ -113,7 +113,7 @@ export const unsurQuestions = [
     ),
     tf(
       "C4",
-      "Bentuk aljabar 4x + 2y − 4x + 1 masih memuat variabel x setelah disederhanakan.",
+      "Bentuk aljabar 4x − 4x + 2y + 1 masih memuat variabel x setelah disederhanakan.",
       false,
       [
         "Suku sejenis yang memuat x adalah 4x dan −4x.",

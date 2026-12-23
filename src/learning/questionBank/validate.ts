@@ -1,6 +1,7 @@
 import { gradeShortAnswer } from "@/learning/assessment/grade";
 import { isStandardOrder, normalizeText } from "@/learning/assessment/normalize";
 import { richTextProblems } from "./fraction";
+import { unorderedExpressions } from "./order";
 import { ALGEBRA_SUBTOPICS, type AnswerKey, type Question } from "./types";
 
 const filled = (s: unknown) => typeof s === "string" && s.trim().length > 0;
@@ -37,6 +38,7 @@ export function validateQuestion(q: Question): string[] {
   const shown = [q.prompt, ...q.explanation];
   if (q.type === "multiple-choice") shown.push(...q.options.map((o) => o.text));
   out.push(...new Set(shown.flatMap(richTextProblems)));
+  out.push(...shown.flatMap(unorderedExpressions).map((e) => `urutan tidak baku: "${e}"`));
   if (q.timeSeconds !== undefined && !(Number.isInteger(q.timeSeconds) && q.timeSeconds > 0)) {
     out.push("waktu harus bilangan bulat positif");
   }

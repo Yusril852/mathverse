@@ -39,6 +39,9 @@ export class KeyboardInput {
   private handleDown(e: KeyboardEvent): void {
     const code = e.code;
     if (!code) return;
+    // Mengetik jawaban tidak boleh dianggap perintah gerak.
+    const tag = (e.target as { tagName?: string } | null)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
     if (GAME_KEYS.has(code)) e.preventDefault();
     this.down.add(code);
     if (e.repeat) return;

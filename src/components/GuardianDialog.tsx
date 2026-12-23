@@ -59,7 +59,7 @@ export function GuardianDialog({
               <p className="muted">Hadiah: {state.quest.rewards.xp} XP (level aktif di Fase 9)</p>
             </div>
           )}
-          <p className="muted">Semua misi tercatat di Jurnal Misi (tombol di kiri atas).</p>
+          <p className="muted">Semua misi tercatat di Jurnal Misi.</p>
           <SyncNote status={sync} />
         </div>
         <div className="dialog-actions">

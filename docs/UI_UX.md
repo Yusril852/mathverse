@@ -135,3 +135,15 @@ Uji setelah deploy rules dan hosting (**semua lolos** di Redmi Note 10 Pro dan l
 
 ## Fase 7 Langkah 5: penutup
 Hanya teks yang berubah. Uji setelah deploy hosting (belum dijalankan): tanya-jawab Papan Misi, Plaza, dan podium Aula Prestasi terbaca penuh di 360 px; `/hub?mode=2d` menampilkan keterangan baru.
+
+## Fase 8 Langkah 3: latihan soal dan Mode 2D
+- **Hub 3D:** tombol "Latihan soal" di samping "Kembali"; panel menutupi layar (maks 560 px), isi bergulir, tombol aksi tetap di bawah, pemain diam.
+- **Alur:** pilih subbab dan tingkat, 5 soal, umpan balik dan pembahasan tiap soal, ringkasan. Label "Latihan mandiri, bukan nilai akademik" selalu terlihat. "Lewati" terpisah dari "Periksa"; soal dilewati dihitung tersendiri. Hasil tidak disimpan.
+- **Isian:** petunjuk koma desimal, pratinjau bersusun untuk `a/b`, Enter sama dengan "Periksa".
+- **Mode 2D:** tombol latihan, Math Guardian, Jurnal Misi, daftar tempat di Hub, dan Kristal Angka (muncul saat misinya aktif). Progres disimpan ke `playerProgress` (catatan Fase 7 "tanpa permintaan playerProgress" tidak berlaku lagi).
+
+Uji di HP (belum dijalankan):
+1. Potret dan lanskap: keyboard layar tidak menghalangi mengetik; Enter/"Periksa" terjangkau.
+2. `?debug=1`: draw call sama sebelum dan sesudah membuka latihan.
+3. `/hub?mode=2d`: tiga misi selesai berurutan, muat ulang, progres kembali.
+4. Akun yang sama di 3D dan 2D: progres tidak saling menghapus.
