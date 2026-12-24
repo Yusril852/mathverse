@@ -150,3 +150,8 @@ Uji di HP (belum dijalankan):
 
 ## Fase 8 Langkah 4: status simpan riwayat
 Menggantikan catatan "hasil tidak disimpan". Layar ringkasan menampilkan satu baris status: menyimpan, tersimpan, tertunda (koneksi), gagal, atau tidak disimpan (semua dilewati). Status tidak memblokir pembahasan atau sesi berikutnya. Sesi yang ditutup sebelum selesai tidak disimpan. Belum ada layar untuk melihat riwayat.
+
+## Fase 8 Langkah 5: tab admin "Latihan"
+- Label "Latihan mandiri, bukan nilai akademik" di atas daftar. Data dibaca saat tab pertama kali dibuka; "Muat 20 lagi" dan "Muat ulang hasil" manual.
+- Saringan kelas, subbab, tingkat hanya pada sesi yang sudah dimuat (tertulis di layar).
+- Tiap sesi: nama dan kelas, waktu, subbab, tingkat, benar, dilewati, dan rincian soal yang bisa dibuka. Akun di luar daftar siswa (mis. admin) tampil sebagai "Akun lain".

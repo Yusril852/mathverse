@@ -121,3 +121,9 @@ UI latihan dan pembahasan (3D dan 2D), misi pengantar di Mode 2D. `typecheck`, `
 
 ### Langkah 4: selesai di kode, rules belum diuji
 `typecheck`, `lint`, `build` bersih; 271 tes unit. `test:rules` belum dijalankan (emulator tidak bisa diunduh di lingkungan AI); diharapkan 42 tes. Belum deploy `firestore:rules` dan `hosting`.
+
+## Fase 8 selesai di kode (2026-12-24)
+- **Live:** Langkah 1–4. Verifikasi pemilik: 271/271 tes unit (45 file), `test:rules` 42/42, deploy `firestore:rules` + `hosting`.
+- **Langkah 5 (belum di-deploy):** tab admin "Latihan". Lokal: `typecheck`, `lint`, `build` bersih; 276 tes unit. Cukup deploy `hosting`.
+- **Ditunda:** seret-lepas, teka-teki interaktif, konstruksi diagram, pemodelan interaktif.
+- **Berikutnya:** Fase 9, menunggu persetujuan; belum ada kode.

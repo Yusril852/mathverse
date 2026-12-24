@@ -2,6 +2,11 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 8 Langkah 5: hasil latihan untuk admin, penutup Fase 8 (2026-12-24)
+- Langkah 4 diverifikasi pemilik: 271/271 tes unit, `test:rules` 42/42 (Firestore 35, RTDB 7), deploy `firestore:rules` lalu `hosting`.
+- Tab admin "Latihan": 20 sesi terbaru per permintaan, saringan kelas, subbab, tingkat. Rules tidak berubah. 276 tes unit.
+- Jenis soal lanjutan ditunda ke fase berikutnya.
+
 ## Fase 8 Langkah 4: riwayat latihan `submissions/` (2026-12-24)
 - Satu dokumen per sesi selesai; pesan lembut bila lambat atau gagal. Blok rules `submissions/` (hanya-tambah) dan 6 tes emulator baru. Rules belum diuji dan belum di-deploy.
 

@@ -205,3 +205,24 @@ Keputusan yang dibutuhkan sebelum Langkah 1:
 - **Batas yang diketahui:** rules tidak membatasi jumlah dokumen per siswa (klien nakal bisa menghabiskan kuota tulis); skor belum diverifikasi server; sesi tertutup di tengah tidak tersimpan; antrean tulis offline hilang bila tab ditutup.
 - **Urutan uji dan deploy:** `npm run test:rules` (harapan 42 lulus), `firebase deploy --only firestore:rules`, lalu `npm run build` dan `firebase deploy --only hosting`. Rules dulu, agar simpan tidak ditolak.
 - **Satu langkah berikutnya yang pasti:** pemilik menjalankan `test:rules` sebelum deploy.
+
+## 21. Fase 8 Langkah 5: hasil untuk admin, penutup, rencana Fase 9 (2026-12-24)
+- **Laporan pemilik (Langkah 4):** audit rules sesuai; 271/271 tes unit; `test:rules` 42/42 (Firestore 35, RTDB 7); deploy `firestore:rules` lalu `hosting`; uji cepat `submissions/` (sesi tersimpan, semua dilewati tidak menulis, offline memunculkan pesan lembut); 2 soal sesuai. Batas yang diketahui diterima.
+- **Baru:** `components/admin/PracticeResults.tsx`, `services/submissionAdmin.ts`, `learning/assessment/submissionView.ts`, beserta tes. **Diubah:** `AdminPage.tsx`, dokumen. Rules, RTDB, `functions/`, `package.json`, `MASTER_SPEC.md` tidak diubah.
+- **Kuota:** maks 20 dokumen per permintaan, indeks bawaan `createdAt`, nama dari daftar siswa yang sudah dimuat panel. Saringan di sisi klien agar tidak perlu indeks gabungan.
+- **Exit gate Fase 8:** soal acak, umpan balik dan pembahasan, riwayat tersimpan, admin melihat hasil dasar. Terpenuhi setelah deploy `hosting` dan cek tab admin dengan data asli.
+- **Ditunda (usul: Fase 10, saat bank soal dilengkapi):** seret-lepas, teka-teki interaktif, konstruksi diagram, pemodelan. Butuh skema, UI, dan mungkin revisi rules.
+
+### Ringkasan rencana Fase 9 (XP, level, achievement, leaderboard): menunggu persetujuan, belum ada kode
+Acuan: `MASTER_SPEC.md` bagian 8 dan Achievement Hall di Central Hub.
+1. Mesin murni XP, level, dan achievement dari progres misi dan latihan, dengan tes.
+2. Tampilan profil: XP, level, achievement (3D dan 2D).
+3. Leaderboard kelas, angkatan, sekolah: hanya `publicUsername` dan avatar, tanpa menonjolkan peringkat bawah.
+4. Koleksi publik leaderboard beserta rules dan tes emulator.
+5. Achievement Hall di Hub, admin, dan penutup.
+
+Keputusan sebelum mulai:
+- **Kepercayaan skor:** tanpa Cloud Functions, XP dari klien bisa dipalsukan. Usul: leaderboard diberi label permainan, terpisah dari nilai, dan bisa dimatikan admin.
+- **Sumber XP latihan:** `submissions/` bisa dibuat berulang. Usul: XP hanya sekali per soal yang pernah benar.
+- **Privasi dan kuota:** dokumen leaderboard apa yang boleh dibaca siswa lain, dan batas bacanya.
+- **Achievement awal:** beberapa (Angle Detective, Similarity Master, Data Investigator) bergantung pada kingdom Fase 11–12; usul tampil terkunci.
