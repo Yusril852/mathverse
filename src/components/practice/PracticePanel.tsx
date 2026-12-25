@@ -33,6 +33,10 @@ const RETRY: Record<InvalidReason, string> = {
 const SAVE_NOTE: Record<SaveResult | "saving" | "none", string> = {
   saving: "Menyimpan riwayat latihan…",
   saved: "Riwayat latihan tersimpan.",
+  cooldown:
+    "Dua latihan dikirim berdekatan, jadi sesi ini tidak masuk riwayat. XP untuk soal yang baru pertama kali kamu jawab benar tetap dihitung. Beri jeda 3 detik sebelum mengirim lagi, ya.",
+  limit:
+    "Dua latihan untuk subbab dan tingkat ini sudah tersimpan. Kamu tetap bisa berlatih dan mendapat XP untuk setiap soal yang baru pertama kali kamu jawab benar.",
   pending: "Koneksi lambat. Penyimpanan riwayat belum terkonfirmasi.",
   failed: "Riwayat belum bisa disimpan. Tidak apa-apa, pembahasan dan latihan tetap bisa dipakai.",
   none: "Sesi ini tidak disimpan.",

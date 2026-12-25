@@ -19,6 +19,16 @@ describe("practiceSaver", () => {
     expect(send).toHaveBeenCalledWith("s1", { kind: "practice", attempt: summary });
   });
 
+  it.each(["cooldown", "limit"])("meneruskan alasan %s dari Firebase", async (reason) => {
+    send.mockRejectedValue({ code: "functions/resource-exhausted", details: { reason } });
+    expect(await practiceSaver("s1")(summary)).toBe(reason);
+  });
+
+  it("tidak menganggap kuota Firebase lain sebagai batas riwayat", async () => {
+    send.mockRejectedValue({ code: "functions/resource-exhausted" });
+    expect(await practiceSaver("s1")(summary)).toBe("failed");
+  });
+
   it("gagal dan lambat tidak melempar galat", async () => {
     send.mockRejectedValue(new Error("permission-denied"));
     expect(await practiceSaver("s1")(summary)).toBe("failed");

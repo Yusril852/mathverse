@@ -54,6 +54,22 @@ assert.equal(second.filter((a) => a.status === "fulfilled").length, 1);
 assert.equal(second.find((a) => a.status === "rejected").reason.details.reason, "limit");
 await assert.rejects(call(), (e) => e.details.reason === "limit");
 assert.equal((await ref.get()).get("xp.total"), 5);
+// Soal kelima baru dijawab benar setelah dua riwayat tersimpan.
+const extra = structuredClone(command);
+extra.attempt.answers[4] = { type: "short-answer", text: "11" };
+for (let i = 0; i < 2; i++) {
+  await assert.rejects(
+    call(uid, extra),
+    (e) =>
+      e.code === "resource-exhausted" &&
+      e.details.reason === "limit" &&
+      e.details.progressProcessed === true &&
+      e.details.historySaved === false,
+  );
+  const progress = await ref.get();
+  assert.equal(progress.get("xp.total"), 10);
+  assert.ok(progress.get("mastered").includes(questionIds[4]));
+}
 const history = await db.collection("submissions").where("uid", "==", uid).get();
 assert.equal(history.size, 2);
 for (const doc of history.docs) {
