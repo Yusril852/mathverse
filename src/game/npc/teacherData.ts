@@ -175,7 +175,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "gate-statistika": {
     place: "Gerbang Kerajaan Statistika",
-    greeting: "Pilar Kerajaan Statistika. Gerbangnya masih terkunci. Ada pertanyaan?",
+    greeting: "Dara menunggu di Kota Data.",
     questions: [
       {
         id: "isi",
@@ -185,7 +185,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "buka",
         q: "Kapan gerbangnya dibuka?",
-        a: "Gerbang ini masih terkunci dan segera hadir.",
+        a: "Gerbang Statistika sudah terbuka.",
       },
       ASK_LESSON,
     ],

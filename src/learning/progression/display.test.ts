@@ -40,7 +40,7 @@ describe("Prestasi siswa", () => {
       "unlocked",
       "locked",
       "locked",
-      ...Array(3).fill("coming"),
+      ...Array(3).fill("locked"),
     ]);
   });
 });

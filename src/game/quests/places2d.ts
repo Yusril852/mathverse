@@ -12,6 +12,11 @@ export interface Place2D {
 
 export const PLACES_2D: readonly Place2D[] = [
   {
+    label: "Gerbang Statistika",
+    event: { type: "interact", target: "gate-statistika" },
+    dialog: "gate-statistika",
+  },
+  {
     label: "Gerbang Geometri",
     event: { type: "interact", target: "gate-geometri" },
     dialog: "gate-geometri",

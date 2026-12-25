@@ -10,7 +10,7 @@ describe("Spark", () => {
     for (const uid of ["u_1", "u_2"])
       for (const q of questionBank)
         for (const slot of [1, 2] as const) ids.add(slotId(uid, q, slot));
-    expect(ids.size).toBe(72);
+    expect(ids.size).toBe(144);
     expect(ids.has("spark_unsur-aljabar_1_2_u_1")).toBe(true);
   });
   it("menjaga jeda tiga detik termasuk retry transaksi", () => {

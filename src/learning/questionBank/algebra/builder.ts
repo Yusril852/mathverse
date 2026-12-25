@@ -48,7 +48,7 @@ export const isian = (
   explanation: string[],
 ): Draft => ({ level, prompt, explanation, body: { type: "short-answer", answer } });
 
-const CODE: Record<SubtopicId, string> = {
+const CODE: Partial<Record<SubtopicId, string>> = {
   sudut: "angle",
   sebangun: "scale",
   segitiga: "triangle",

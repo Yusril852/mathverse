@@ -7,6 +7,7 @@ import { questionBank } from "@/learning/questionBank/all";
 import type { Question } from "@/learning/questionBank/types";
 import {
   COMING_ACHIEVEMENTS,
+  BADGE_TOPICS,
   EXPLORER_PER_SUBTOPIC,
   EXPLORER_SUBTOPICS,
   LEVEL_STEP,
@@ -90,25 +91,20 @@ export function computeProgression(input: {
     target,
   };
 
-  const badges = COMING_ACHIEVEMENTS.slice(0, 2).map((a, i): Achievement => {
-    const count = (id: string) => Math.min(5, known.filter((q) => q.subtopic === id).length);
-    const progress = i === 0 ? count("sudut") : count("sebangun") + count("segitiga");
-    const target = i === 0 ? 5 : 10;
-    return { ...a, target, progress, status: progress === target ? "unlocked" : "locked" };
+  const badges = COMING_ACHIEVEMENTS.map((badge): Achievement => {
+    const groups = BADGE_TOPICS[badge.id];
+    const progress = groups.reduce(
+      (sum, id) =>
+        sum + Math.min(EXPLORER_PER_SUBTOPIC, known.filter((q) => q.subtopic === id).length),
+      0,
+    );
+    const target = groups.length * EXPLORER_PER_SUBTOPIC;
+    return { ...badge, progress, target, status: progress === target ? "unlocked" : "locked" };
   });
   const total = quest + practice;
   return {
     xp: { total, quest, practice },
     level: levelFor(total),
-    achievements: [
-      explorer,
-      ...badges,
-      ...COMING_ACHIEVEMENTS.slice(2).map((a) => ({
-        ...a,
-        status: "coming" as const,
-        progress: 0,
-        target: 0,
-      })),
-    ],
+    achievements: [explorer, ...badges],
   };
 }

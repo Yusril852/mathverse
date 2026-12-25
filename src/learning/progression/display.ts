@@ -1,4 +1,7 @@
-import { geometryBank, sites } from "@/learning/geometry/bank";
+import { questionBank } from "@/learning/questionBank/all";
+import { statisticsBank } from "@/learning/statistics/bank";
+import { TOPICS } from "@/learning/questionBank/types";
+import { geometryBank } from "@/learning/geometry/bank";
 import { repair } from "@/learning/algebra/mission";
 import { QUESTS } from "@/content/quests";
 import { sanitizeProgress } from "@/game/quests/sanitize";
@@ -34,11 +37,12 @@ export function displayProgress(data?: { quests?: unknown; mastered?: unknown })
   return {
     ...result,
     geometry: geometryBank.filter((q) => mastered.has(q.id)).length,
-    geoTopics: sites.map((s) => ({
-      id: s.topic,
+    statistics: statisticsBank.filter((q) => mastered.has(q.id)).length,
+    badgeCounts: Object.keys(TOPICS).map((id) => ({
+      id: id as keyof typeof TOPICS,
       count: Math.min(
-        5,
-        geometryBank.filter((q) => q.subtopic === s.topic && mastered.has(q.id)).length,
+        EXPLORER_PER_SUBTOPIC,
+        questionBank.filter((q) => q.subtopic === id && mastered.has(q.id)).length,
       ),
     })),
     rewards,
