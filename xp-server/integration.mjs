@@ -40,12 +40,31 @@ await assert.rejects(call("other"), { code: "permission-denied" });
 await assert.rejects(call(uid, { kind: "quests", completed: { "hub-jelajah": 1 } }), {
   code: "invalid-argument",
 });
-await Promise.all([call(), call()]);
+const attempts = await Promise.allSettled([call(), call()]);
+assert.equal(attempts.filter((a) => a.status === "fulfilled").length, 1);
+const blocked = attempts.find((a) => a.status === "rejected").reason;
+assert.equal(blocked.code, "resource-exhausted");
+assert.equal(blocked.details.reason, "cooldown");
+const sessions = db.collection("submissions").where("uid", "==", uid);
+const initial = await sessions.get();
+assert.equal(initial.size, 1);
+await initial.docs[0].ref.update({ createdAt: new Date(Date.now() - 10000) });
+const second = await Promise.allSettled([call(), call()]);
+assert.equal(second.filter((a) => a.status === "fulfilled").length, 1);
+assert.equal(second.find((a) => a.status === "rejected").reason.details.reason, "limit");
+await assert.rejects(call(), (e) => e.details.reason === "limit");
 assert.equal((await ref.get()).get("xp.total"), 5);
 const history = await db.collection("submissions").where("uid", "==", uid).get();
 assert.equal(history.size, 2);
 for (const doc of history.docs) {
   assert.equal(doc.get("score"), 1);
+  assert.deepEqual(doc.get("questionIds"), questionIds);
+  assert.equal(doc.get("outcomes").length, 5);
+  assert.equal(doc.get("difficulty"), 1);
+  assert.equal(typeof doc.get("subtopic"), "string");
+  assert.equal(doc.get("bankVersion"), 1);
+  assert.equal(doc.get("kind"), "latihan-mandiri");
+  assert.ok(doc.get("createdAt").toMillis());
   assert.equal(doc.get("verified"), true);
   assert.equal(doc.get("answers"), undefined);
 }
@@ -77,6 +96,17 @@ await profile.set({
 });
 const trigger = (fn) => fn.run({ params: { uid } });
 const board = db.collection("leaderboard");
+for (const [fn, source, bad] of [
+  [boardProgress, ref, { xp: { total: "bad" } }],
+  [boardProfile, profile, { avatarConfig: 42 }],
+  [boardAccount, user, { classId: [] }],
+]) {
+  const original = (await source.get()).data();
+  await source.update(bad);
+  assert.equal(await trigger(fn), "invalid");
+  assert.equal((await board.get()).size, 0);
+  await source.set(original);
+}
 await trigger(boardProgress);
 const first = (await board.get()).docs[0];
 assert.notEqual(first.id, uid);
@@ -101,7 +131,20 @@ await trigger(boardAccount);
 await trigger(boardProgress);
 assert.equal((await board.get()).size, 0);
 await user.update({ isActive: true });
-execFileSync(process.execPath, ["xp-server/lib/backfill.js", projectId, "--apply"]);
+const backfill = (...flags) =>
+  JSON.parse(
+    execFileSync(process.execPath, ["xp-server/lib/backfill.js", projectId, ...flags], {
+      encoding: "utf8",
+    }),
+  );
+const preview = backfill();
+assert.equal(preview.applied, false);
+assert.equal(preview.upsert, 1);
+assert.equal((await board.get()).size, 0);
+assert.equal((await db.doc("leaderboardKeys/" + uid).get()).exists, false);
+assert.deepEqual(await scoped("room"), []);
+assert.equal(backfill("--apply").applied, true);
+assert.equal(backfill().upsert, 1);
 assert.equal((await board.get()).size, 1);
 await ref.delete();
 await trigger(boardProgress);

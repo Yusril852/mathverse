@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase-admin/app";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { applyCommand, type Command } from "@/learning/progression/verify";
 
@@ -13,7 +13,8 @@ export const recordProgress = onCall<{ uid: string; command: Command }>(
     const db = getFirestore();
     const ref = db.collection("progressSummaries").doc(uid);
     const history = db.collection("submissions").doc();
-    return db.runTransaction(async (tx) => {
+    const receivedAt = Date.now();
+    const result = await db.runTransaction(async (tx) => {
       const [user, previous] = await tx.getAll(db.collection("users").doc(uid), ref);
       if (!user || !previous || user.get("isActive") !== true || user.get("role") !== "student")
         throw new HttpsError("permission-denied", "Akun siswa tidak aktif.");
@@ -24,16 +25,50 @@ export const recordProgress = onCall<{ uid: string; command: Command }>(
         throw new HttpsError("invalid-argument", "Data progres tidak valid.");
       }
       const { next, submission } = result;
-      if (submission)
-        tx.create(history, {
-          ...submission,
-          uid,
-          verified: true,
-          createdAt: FieldValue.serverTimestamp(),
-        });
-      tx.set(ref, { ...next, updatedAt: FieldValue.serverTimestamp() });
-      return next.quests;
+      let blocked: "limit" | "cooldown" | undefined;
+      if (submission) {
+        // Ringkasan UID dibaca dan ditulis dalam transaksi yang sama, termasuk saat
+        // belum ada riwayat. Transaksi paralel harus membaca ulang setelah konflik.
+        const rows = await tx.get(
+          db
+            .collection("submissions")
+            .where("uid", "==", uid)
+            .where("subtopic", "==", submission.subtopic)
+            .where("difficulty", "==", submission.difficulty)
+            .limit(2),
+        );
+        const last = rows.docs[0]?.get("createdAt");
+        if (rows.size >= 2) blocked = "limit";
+        else if (last instanceof Timestamp && receivedAt - last.toMillis() < 3000)
+          blocked = "cooldown";
+        if (!blocked)
+          tx.create(history, {
+            ...submission,
+            uid,
+            verified: true,
+            createdAt: FieldValue.serverTimestamp(),
+          });
+      }
+      // Hindari memicu sinkronisasi papan lagi untuk pengulangan tanpa XP baru.
+      const mastered = previous.get("mastered");
+      if (
+        !blocked ||
+        !Array.isArray(mastered) ||
+        next.mastered.some((id) => !mastered.includes(id))
+      )
+        tx.set(ref, { ...next, updatedAt: FieldValue.serverTimestamp() });
+      return { quests: next.quests, blocked };
     });
+    // Hanya riwayat yang dibatasi. XP soal unik tetap diproses sebelum merespons.
+    if (result.blocked)
+      throw new HttpsError(
+        "resource-exhausted",
+        result.blocked === "limit"
+          ? "Batas dua riwayat latihan untuk subbab dan tingkat ini tercapai."
+          : "Pengiriman terlalu cepat. Tunggu tiga detik.",
+        { reason: result.blocked, historySaved: false, progressProcessed: true },
+      );
+    return result.quests;
   },
 );
 
