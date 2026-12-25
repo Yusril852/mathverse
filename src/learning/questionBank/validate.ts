@@ -2,7 +2,7 @@ import { gradeShortAnswer } from "@/learning/assessment/grade";
 import { isStandardOrder, normalizeText } from "@/learning/assessment/normalize";
 import { richTextProblems } from "./fraction";
 import { unorderedExpressions } from "./order";
-import { ALGEBRA_SUBTOPICS, type AnswerKey, type Question } from "./types";
+import { TOPICS, type AnswerKey, type Question } from "./types";
 
 const filled = (s: unknown) => typeof s === "string" && s.trim().length > 0;
 
@@ -31,7 +31,7 @@ export function validateQuestion(q: Question): string[] {
   for (const field of ["prompt", "topic", "learningObjective"] as const) {
     if (!filled(q[field])) out.push(`${field} kosong`);
   }
-  if (!Object.hasOwn(ALGEBRA_SUBTOPICS, q.subtopic)) out.push("subbab tidak dikenal");
+  if (!Object.hasOwn(TOPICS, q.subtopic)) out.push("subbab tidak dikenal");
   if (![1, 2, 3].includes(q.difficulty)) out.push("tingkat kesulitan harus 1 sampai 3");
   if (!/^C[1-6]$/.test(q.cognitiveLevel)) out.push("level kognitif harus C1 sampai C6");
   if (q.explanation.length === 0 || !q.explanation.every(filled)) out.push("pembahasan kosong");

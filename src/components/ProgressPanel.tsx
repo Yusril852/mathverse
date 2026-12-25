@@ -6,7 +6,7 @@ import { ROUTES } from "@/app/routes";
 import { requireFirebase } from "@/firebase/app";
 import { displayProgress } from "@/learning/progression/display";
 import { EXPLORER_PER_SUBTOPIC, PROGRESSION_LABEL } from "@/learning/progression/rules";
-import { ALGEBRA_SUBTOPICS } from "@/learning/questionBank/types";
+import { TOPICS } from "@/learning/questionBank/types";
 import "./progress.css";
 
 type Stats = ReturnType<typeof displayProgress>;
@@ -122,7 +122,14 @@ export function ProgressView({
               max={stats.mastery.total}
               value={stats.mastery.correct}
             />
-            <p className="small muted">Geometri dan Statistika masih terkunci.</p>
+            <p className="small muted">Geometri · {stats.geometry}/225 soal</p>
+            <progress
+              style={{ width: "100%" }}
+              max={225}
+              value={stats.geometry}
+              aria-label="Geometri"
+            />
+            <p className="small muted">Statistika masih terkunci.</p>
           </section>
           <section className="card">
             <h3>Koleksi hadiah ({stats.rewards.length})</h3>
@@ -160,9 +167,14 @@ export function ProgressView({
                       <p className="small">
                         Jawab {EXPLORER_PER_SUBTOPIC} soal berbeda dengan benar di setiap subbab.
                       </p>
-                      {topics.map((t) => (
+                      {(a.id === "algebra-explorer"
+                        ? topics
+                        : a.id === "angle-detective"
+                          ? stats.geoTopics.slice(0, 1)
+                          : stats.geoTopics.slice(1)
+                      ).map((t) => (
                         <div className="xp-line small" key={t.id}>
-                          <span>{ALGEBRA_SUBTOPICS[t.id]}</span>
+                          <span>{TOPICS[t.id]}</span>
                           <b>
                             {t.count}/{EXPLORER_PER_SUBTOPIC}
                           </b>

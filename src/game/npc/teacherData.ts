@@ -158,7 +158,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "gate-geometri": {
     place: "Gerbang Kerajaan Geometri",
-    greeting: "Pilar Kerajaan Geometri. Gerbangnya masih terkunci. Silakan bertanya.",
+    greeting: "Arka menunggu di Angle Temple.",
     questions: [
       {
         id: "isi",
@@ -168,7 +168,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "buka",
         q: "Kapan gerbangnya dibuka?",
-        a: "Gerbang ini masih terkunci dan segera hadir.",
+        a: "Gerbang Geometri sudah terbuka.",
       },
       ASK_LESSON,
     ],

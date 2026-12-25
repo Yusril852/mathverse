@@ -1,15 +1,16 @@
 import type { Scene } from "three";
+import { sites } from "@/learning/geometry/bank";
 import { stations } from "@/learning/algebra/mission";
 import { buildGuardianOrb } from "../npc/orb";
 import { StaticBatch } from "./batch";
 import type { WorldData } from "./hubWorld";
 
-export function factory(scene: Scene): WorldData {
+export function factory(scene: Scene, geometry = false): WorldData {
   const b = new StaticBatch();
   const colliders: WorldData["colliders"] = [];
   const interactables: WorldData["interactables"] = [];
   const steel = "#283858",
-    dark = "#142038";
+    dark = geometry ? "#154754" : "#142038";
   b.box(48, 1, 48, dark, 0, -0.5, 0);
   for (let i = -22; i <= 22; i += 2) {
     b.box(46, 0.02, 0.04, steel, 0, 0, i);
@@ -26,7 +27,7 @@ export function factory(scene: Scene): WorldData {
       top: h,
     });
   };
-  const guides = stations.map(({ name, npc, color }, i) => {
+  const guides = (geometry ? sites : stations).map(({ name, npc, color }, i) => {
     const x = (i - 1) * 13,
       light = "!" + color;
     b.box(11, 0.08, 15, steel, x, 0, -4);
@@ -37,7 +38,24 @@ export function factory(scene: Scene): WorldData {
     }
     b.box(9, 1, 1.5, color, x, 6, -7);
     for (let j = 0; j <= i; j++) b.box(0.5, 0.5, 0.2, "!#ffffff", x + j - i / 2, 6, -6.18);
-    if (i === 0) {
+    if (geometry) {
+      if (i === 0) {
+        for (let j = 0; j < 9; j++) b.box(0.18, 0.2, 5, light, x, 0.16, -3, (j * Math.PI) / 9);
+      }
+      if (i === 1) {
+        for (let j = 0; j < 4; j++) {
+          const w = 5 - j;
+          block(x, -6, w, 2 + j * 1.5, w, j % 2 ? color : steel);
+        }
+      }
+      if (i === 2) {
+        for (let j = 0; j < 9; j++)
+          b.box(9 - j, 0.55, 3, j % 2 ? color : steel, x, j * 0.55 + 0.28, -6);
+      }
+      for (const side of [-1, 1])
+        for (let j = 0; j < 5; j++)
+          b.box(2 - j * 0.35, 0.5, 2 - j * 0.35, color, x + side * 4, 6.7 + j * 0.5, -7);
+    } else if (i === 0) {
       block(x, -6, 5, 3, 2, dark);
       for (let j = -1; j <= 1; j++) b.box(1.2, 1.2, 0.25, light, x + j * 1.5, 1.6, -4.9, 0);
       for (let j = 0; j < 6; j++) b.box(3, 0.18, 0.42, "#899abb", x, 0.12, -4 + j * 0.55);

@@ -65,6 +65,11 @@ export function TeacherDialog({
               <ProgressPanel detailed />
             </>
           )}
+          {(place === "gate-geometri" || place === "main-portal") && (
+            <Link className="btn" to={ROUTES.geometry}>
+              Masuk Kerajaan Geometri
+            </Link>
+          )}
           {note && (
             <div className="quest-note">
               <strong>{note.title}</strong>

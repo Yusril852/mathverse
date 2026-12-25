@@ -36,8 +36,8 @@ describe("XP dan achievement", () => {
     expect(p.xp.total).toBe(0);
     expect(p.achievements.map((a) => a.status)).toEqual([
       "locked",
-      "coming",
-      "coming",
+      "locked",
+      "locked",
       "coming",
       "coming",
       "coming",

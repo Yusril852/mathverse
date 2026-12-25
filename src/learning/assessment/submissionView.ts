@@ -1,5 +1,5 @@
 /** Membaca dan menyaring dokumen `submissions/` untuk tampilan admin. Murni. */
-import { ALGEBRA_SUBTOPICS, type Difficulty, type SubtopicId } from "@/learning/questionBank/types";
+import { TOPICS, type Difficulty, type SubtopicId } from "@/learning/questionBank/types";
 import type { Outcome } from "./practice";
 
 export interface SubmissionRow {
@@ -28,7 +28,7 @@ export function parseSubmission(id: string, data: unknown): SubmissionRow | null
   const d = data as Record<string, unknown> | null | undefined;
   if (!d || typeof d.uid !== "string") return null;
   const { subtopic, difficulty, questionIds, outcomes } = d;
-  if (typeof subtopic !== "string" || !Object.hasOwn(ALGEBRA_SUBTOPICS, subtopic)) return null;
+  if (typeof subtopic !== "string" || !Object.hasOwn(TOPICS, subtopic)) return null;
   if (difficulty !== 1 && difficulty !== 2 && difficulty !== 3) return null;
   if (!Array.isArray(questionIds) || !Array.isArray(outcomes)) return null;
   if (questionIds.length !== outcomes.length) return null;

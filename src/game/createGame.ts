@@ -31,6 +31,7 @@ export interface GameStats {
 }
 
 export interface GameOptions {
+  geometry?: boolean;
   onStation?: (index: number) => void;
   quality: QualityLevel;
   avatar: AvatarAppearance;
@@ -80,7 +81,7 @@ export interface Game {
 export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const engine = createEngine(container, opts.quality);
   addLighting(engine.scene);
-  const world = opts.onStation ? factory(engine.scene) : buildHubWorld(engine.scene);
+  const world = opts.onStation ? factory(engine.scene, opts.geometry) : buildHubWorld(engine.scene);
   world.setQuality(opts.quality);
   const crystals = createCrystalField();
   if (opts.onStation) crystals.setState({ mode: "done", found: [] });
