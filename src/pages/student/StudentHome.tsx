@@ -41,6 +41,9 @@ export function StudentHome() {
           <Link className="btn" to={ROUTES.hub}>
             Masuk ke Central Hub
           </Link>
+          <Link className="btn alt" to={ROUTES.algebra}>
+            Kerajaan Aljabar
+          </Link>
         </section>
       )}
 

@@ -1,17 +1,19 @@
 # Arsitektur
 
+**100% Firebase Spark sampai akhir proyek.** Semua fase wajib berjalan tanpa akun penagihan. Dilarang menambahkan Cloud Functions, Cloud Build, Artifact Registry, atau layanan lain yang memerlukan Blaze.
+
 ## Lapisan
 ```
 Pages (React) -> Components -> game/ (Three.js, tanpa React)
      |
      v
- services/ -> firebase/ -> Firebase Spark (Auth Google, Firestore, Hosting)
+ services/ -> firebase/ -> Firebase Spark (Auth Google, Firestore, RTDB, Hosting)
 ```
 - **Pages/Components**: antarmuka, routing, pagar `RequireHome`.
 - **game/**: engine independen dari React.
 - **school/**, **auth/**: logika murni (parser roster, analitik, username publik, penentuan beranda) yang mudah dites.
 - **services/**: satu-satunya tempat membaca/menulis Firestore.
-- **functions/**: Cloud Functions, **diparkir** sampai fase pembayaran (butuh Blaze).
+- **functions/** dan **xp-server/** hanya arsip dan tidak masuk build.
 
 ## Data
 | Koleksi | Isi | Akses |
@@ -43,11 +45,12 @@ Jalur RTDB `presence/hub/{uid}`: `{ x, y, z, rotY, anim, t }`, x/y/z/rotY dibula
 `database.rules.json`: hanya pengguna login yang boleh membaca `presence/hub`; menulis atau menghapus hanya pada node ber-`uid` sendiri; hanya enam field dengan tipe dan rentang tertentu (`anim` salah satu dari idle, walk, run, jump, interact, victory); dunia selain `hub` dan jalur lain ditolak.
 
 Batas yang diketahui:
-- **Siapa pun yang bisa login Google dapat menulis node kehadirannya sendiri**, karena RTDB tidak bisa membaca `users/{uid}` di Firestore (siswa nonaktif atau akun asing tidak terfilter). Dampaknya terbatas (satu node kecil per akun, tervalidasi). Penutupnya ada di Fase 14: klaim kustom lewat Cloud Functions lalu `auth.token.role` di aturan.
+- **Siapa pun yang bisa login Google dapat menulis node kehadirannya sendiri**, karena RTDB tidak bisa membaca `users/{uid}` di Firestore (siswa nonaktif atau akun asing tidak terfilter). Dampaknya terbatas (satu node kecil per akun, tervalidasi). Perubahan proteksi berikutnya harus tetap kompatibel dengan Spark.
 - **Kuota Spark:** satu pemain bergerak penuh mengirim sekitar 5 pesan/detik (±100 byte). Satu kelas 30 pemain yang bergerak semua mengunduh sekitar 30 × 5 × 29 × 100 byte ≈ 435 KB/detik, jadi ±1,2 GB per jam. Pemain diam tidak mengirim apa pun. Batas 10 GB/bulan bisa habis dalam beberapa kelas bila semua bergerak terus; Batas jumlah pemain yang digambar (Langkah 3) hanya membatasi beban render, bukan unduhan; unduhan dibatasi interval, keheningan pemain diam, dan berhentinya langganan saat tab tersembunyi.
 
 ## Mesin misi (Fase 7 Langkah 1)
-`game/quests` murni (tanpa DOM, Three.js, jaringan): `types`, `engine` (misi diambil dari NPC pemberi, kejadian `talk|visit|interact|collect` memajukan tujuan misi aktif, penyerahan ke NPC mencatat reward), `sanitize` (data Firestore dipercaya seminimal mungkin; reward dihitung ulang dari misi selesai). Definisi misi ada di kode, `content/quests`, bukan Firestore, sampai Fase 10. Bentuk progres (`PlayerProgress`) disiapkan untuk dokumen `playerProgress/{uid}`. Sejak Langkah 4, `services/progressStore.ts` memuat dan menyimpannya lewat transaksi yang menggabungkan data server dengan lokal (`game/quests/merge.ts`); batas di `firestore.rules` disamakan dengan konten oleh `rulesSync.test.ts`.
+`game/quests` murni (tanpa DOM, Three.js, jaringan): `types`, `engine` (misi diambil dari NPC pemberi, kejadian `talk|visit|interact|collect` memajukan tujuan misi aktif, penyerahan ke NPC mencatat reward), `sanitize` (data Firestore dipercaya seminimal mungkin; reward dihitung ulang dari misi selesai). Definisi misi ada di kode, `content/quests`, bukan Firestore, sampai Fase 10. Progres misi kini disimpan di `progressSummaries/{uid}.quests`.
+
 
 ## Peta fase
 Sumber tunggal: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 13 (6 tahap, 15 fase). Kolom modul adalah perkiraan awal.
@@ -67,7 +70,7 @@ Sumber tunggal: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 13 (6 tahap, 15 fase). K
 | IV | 11 | Geometry Kingdom | learning/geometry |
 | IV | 12 | Statistics Kingdom | learning/statistics |
 | V | 13 | Avatar, Inventory & Creator Shop | game/inventory, marketplace |
-| V | 14 | QRIS Payment & Guardian Approval (Blaze + Functions) | functions, payments |
+| V | 14 | Persetujuan wali sesuai batas Spark | desain perlu ditinjau |
 | VI | 15 | School Dashboard, Testing & Deployment | pages/admin, pages/teacher, ekspor laporan |
 
 ## Keputusan
@@ -76,12 +79,20 @@ Sumber tunggal: [MASTER_SPEC.md](MASTER_SPEC.md) bagian 13 (6 tahap, 15 fase). K
 - Dua peran saja (`admin`, `student`); admin dikunci pada satu email terverifikasi.
 
 ## Soal dan penilaian (Fase 8)
-`src/learning` murni (tanpa DOM, Three.js, jaringan). `questionBank/` berisi skema dan `validateBank`; soal disimpan di kode agar tidak memakai kuota baca dan dapat ditinjau lewat Git. `assessment/` berisi normalisasi isian, penilaian (tanpa `eval`), dan pemilihan soal berbenih yang mendahulukan soal yang belum atau paling lama tidak muncul. Kunci jawaban ikut terkirim ke klien, jadi skor hanya latihan mandiri sampai validasi server di Fase 14.
+`src/learning` murni (tanpa DOM, Three.js, jaringan). `questionBank/` berisi skema dan `validateBank`; soal disimpan di kode agar tidak memakai kuota baca dan dapat ditinjau lewat Git. `assessment/` berisi normalisasi isian, penilaian (tanpa `eval`), dan pemilihan soal berbenih yang mendahulukan soal yang belum atau paling lama tidak muncul. Kunci jawaban ikut terkirim ke klien, jadi skor hanya latihan mandiri dan tidak dipakai untuk nilai akademik.
 Urutan suku isian wajib baku secara default (`isStandardOrder`); salah urutan atau belum sederhana membawa `note` dengan pesan di `FEEDBACK`. Pecahan ditulis `$\frac{a}{b}$` dan diurai `questionBank/fraction.ts` menjadi data (tanpa HTML mentah).
 
-### Riwayat latihan (`submissions/{idOtomatis}`)
-Field: `uid`, `kind` (`latihan-mandiri`), `subtopic`, `difficulty`, `bankVersion`, `questionIds` (5), `outcomes` (5), `score` (jumlah benar), `createdAt` (waktu server). Ditulis sekali saat sesi selesai dan minimal satu soal dijawab (`learning/assessment/submission.ts`, `services/submissionStore.ts`). Pemilik non-anonim membuat dan membaca miliknya; admin membaca semua; tidak bisa diubah atau dihapus. Rules memeriksa bentuk dan konsistensi, bukan kebenaran jawaban: skor tetap bisa dipalsukan klien sampai Fase 14.
-Bila id soal atau bank berubah berarti, naikkan `BANK_VERSION` di `algebra/index.ts` dan di `firestore.rules`, lalu deploy rules sebelum hosting.
+## Fase 9 di Spark
 
-## Progres permainan (Fase 9)
-`learning/progression/` murni. XP = XP misi selesai (dari definisi misi) + XP tiap soal unik yang pernah benar (5/10/15 menurut tingkat di bank). Level L mulai pada 50·L(L−1)/2 XP. Angka XP tersimpan milik klien tidak dipakai, sehingga XP punya batas atas; jawaban benar tetap bisa dipalsukan sampai Fase 14.
+`services/xp.ts` membaca ringkasan terkini dalam transaksi Firestore dan memanggil `applyCommand` dari `learning/progression/verify.ts`. Modul tersebut memutar ulang aksi misi, memeriksa jawaban dan menghitung XP dengan himpunan ID unik. Bila ringkasan belum ada, misi dibaca dari `playerProgress/{uid}` yang kini hanya bisa dibaca. Perubahan pertama menyimpan ringkasan baru. Riwayat lama tidak otomatis memberi XP.
+
+- `progressSummaries/{uid}` menyimpan quests, mastered, xp dan updatedAt. Level dan lencana dihitung saat ditampilkan. Rules memeriksa daftar ID, total per tingkat (5, 10, 15), XP misi (10, 20, 30), struktur dan pertumbuhan progres. Saat bank atau hadiah berubah, perbarui rules dan uji migrasi data lama.
+- `submissions/spark_{subtopic}_{difficulty}_{attempt}_{uid}` memakai dua slot khusus Spark. Rules memeriksa ID, pemilik, waktu server, skor, kelompok soal dan jeda 3 detik. Riwayat hanya bisa dibuat. Kolom uid, subtopic, difficulty, questionIds, outcomes, createdAt, kind, bankVersion dan score dipertahankan. Kolom tambahan adalah attempt dan verificationMode bernilai client-spark. Pembaca admin tetap menerima ID acak lama.
+- Saat slot penuh atau masih dalam jeda, transaksi tetap menyimpan XP soal baru. Percobaan ulang transaksi membaca ulang slot dan ringkasan. Koneksi diperlukan untuk menyelesaikan transaksi.
+- `leaderboard/{uid}` ikut ditulis saat progres berubah. Rules memeriksa kesesuaian XP menggunakan `getAfter` di kedua arah. Perubahan identitas, nama samaran dan status lewat aplikasi admin juga memakai transaksi. Lihat [papan peringkat](LEADERBOARD.md).
+
+Klien mengetahui kunci jawaban. Rules membatasi bentuk dan nilai yang dapat ditulis, tetapi tidak bisa membuktikan aktivitas siswa. Gunakan XP hanya untuk permainan.
+
+## Kerajaan Aljabar (Fase 10)
+
+Rute `/algebra` memakai peta 2D dan dunia 3D. Tiga stasiun menyediakan eksperimen lokal dan misi dari `learning/algebra/mission.ts`. Lima soal dasar tiap subbab membentuk misi Teknisi Aljabar. Misi dan latihan bebas berbagi bank versi 1, slot dan XP unik. Bank berisi 25 soal per kombinasi subbab dan tingkat. Batas penguasaan adalah 225 soal dengan 2.250 XP latihan ditambah maksimal 60 XP misi Hub. Periksa sinkronisasi daftar ID di rules melalui `src/services/xp.test.ts`.

@@ -2,6 +2,12 @@
 
 Dokumen estafet antar sesi dan antar akun AI (`Akun Claude 1` ↔ `Akun Claude 2`). Wajib dibaca sebelum mengubah kode dan wajib diperbarui di akhir setiap sesi.
 
+## Keputusan terkini untuk seluruh fase
+
+**100% Firebase Spark sampai akhir proyek.** Semua fase wajib berjalan tanpa akun penagihan. Dilarang menambahkan Cloud Functions, Cloud Build, Artifact Registry, atau layanan lain yang memerlukan Blaze.
+
+Keputusan ini menggantikan seluruh rencana lama yang membutuhkan layanan berbayar. Gunakan `firebase.json` dan [panduan Spark](LEADERBOARD.md). Konfigurasi XP lama dan kedua folder server tetap sebagai arsip. Deploy belum dilakukan. Jika pernah ada trigger lama di produksi, periksa dan nonaktifkan terpisah sebelum peralihan agar tidak membuat entri acak baru.
+
 ## 1. Identitas & Lingkungan Proyek
 - Repo lokal: `D:\CLAUDE\AA_MATHVERSE\mathverse-vii`
 - Proyek Firebase: `mathverse-vii` (paket **Spark gratis** — Auth Google Sign-In, Cloud Firestore, Firebase Hosting)
@@ -236,3 +242,11 @@ Keputusan sebelum mulai:
 
 ## 23. Fase 9 selesai di kode
 Status terbaru ada di STATUS.md dan LEADERBOARD.md. Belum deploy.
+
+## 24. Konversi Fase 9 ke Spark
+
+Gunakan transaksi klien dan validasi silang rules. Pengujian emulator mencakup dua tab, dua slot, XP setelah batas, seluruh bank soal, akses privat dan sinkronisasi admin. Jalankan empat pemeriksaan dalam AGENTS.md saat mengubah alur ini. Langkah rilis berikutnya adalah menyiapkan indeks dan memeriksa statusnya sebelum merilis rules dan Hosting.
+
+## 25. Fase 10 di Spark
+
+Paket Kerajaan Aljabar digabungkan dengan transaksi Spark. Pertahankan dua slot per siswa, subbab dan tingkat. ID lama versi 1 tetap berlaku. Rules menerima 225 soal dan 2.310 XP termasuk misi Hub. Uji emulator menggunakan ID tambahan dan seluruh bank. Tinjau docs/REVIEW_SOAL_FASE10.md sebelum kegiatan kelas. Belum deploy.

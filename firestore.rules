@@ -63,7 +63,7 @@ service cloud.firestore {
       allow read: if isOwner(uid);
 
       allow create: if isAdmin();
-      allow create: if isOwner(uid) && validStudentDoc(uid);
+      allow create: if member() && isOwner(uid) && validStudentDoc(uid);
 
       // Setelah onboarding, siswa tidak bisa mengubah apa pun. Koreksi hanya lewat admin.
       allow update: if isAdmin();
@@ -89,9 +89,23 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // ---------- progres misi (Fase 7 Langkah 4, revisi-4) ----------
+    // Progres Spark. Dokumen playerProgress lama hanya boleh dibaca.
     // Daftar dan batas di blok ini disalin dari src/content/quests; rulesSync.test.ts menjaga kesamaannya.
+    function member() {
+      return isSignedIn() && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous';
+    }
+    function active(uid) {
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      return u.role == 'student' && u.isActive == true && u.onboardingCompleted == true;
+    }
+    function student(uid) { return member() && isOwner(uid) && active(uid); }
+
     match /playerProgress/{uid} {
+      allow get: if isAdmin() || (member() && isOwner(uid));
+      allow write: if false;
+    }
+
+    match /progressSummaries/{uid} {
       function QUEST_IDS() { return ['hub-selamat-datang', 'hub-jelajah', 'hub-kristal-angka']; }
       function MAX_QUEST_XP() { return 30; }
       function MAX_TOTAL_XP() { return 60; }
@@ -99,10 +113,6 @@ service cloud.firestore {
       function AREA_IDS() { return ['plaza-utama', 'plaza-komunitas', 'depan-aula-prestasi', 'depan-toko-item']; }
       function CRYSTAL_IDS() {
         return ['kristal-angka-1', 'kristal-angka-2', 'kristal-angka-3', 'kristal-angka-4', 'kristal-angka-5'];
-      }
-
-      function isPlayer() {
-        return isOwner(uid) && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous';
       }
 
       // Hitungan tujuan: tidak ada, atau bilangan bulat 1..max.
@@ -145,39 +155,30 @@ service cloud.firestore {
       }
       function validActive(active, completed) {
         return active is map
-          && active.keys().hasOnly(QUEST_IDS())
-          && !active.keys().hasAny(completed.keys())
-          && (!('hub-selamat-datang' in active) || validWelcome(active['hub-selamat-datang']))
-          && (!('hub-jelajah' in active) || validExplore(active['hub-jelajah']))
-          && (!('hub-kristal-angka' in active) || validCrystals(active['hub-kristal-angka']));
+          && (active.size() == 0 || (active.size() == 1 && (
+            completed.size() == 0 ? ('hub-selamat-datang' in active && validWelcome(active['hub-selamat-datang'])) :
+            completed.size() == 1 ? ('hub-jelajah' in active && validExplore(active['hub-jelajah'])) :
+            (completed.size() == 2 && 'hub-kristal-angka' in active && validCrystals(active['hub-kristal-angka']))
+          )));
       }
 
       function isTime(completed, id) { return !(id in completed) || completed[id] is int; }
       function validCompleted(completed) {
         return completed is map
           && completed.keys().hasOnly(QUEST_IDS())
+          && (!('hub-jelajah' in completed) || 'hub-selamat-datang' in completed)
+          && (!('hub-kristal-angka' in completed) || 'hub-jelajah' in completed)
           && isTime(completed, 'hub-selamat-datang')
           && isTime(completed, 'hub-jelajah')
           && isTime(completed, 'hub-kristal-angka');
       }
 
-      // Misi masih satu-satunya sumber XP (Fase 7), jadi bySource.quest harus sama dengan total.
+      // Bagian quests.rewards hanya berisi XP misi.
       function validRewards(r) {
-        return r is map
-          && r.keys().hasOnly(['xp', 'items', 'badges'])
-          && r.keys().hasAll(['xp', 'items', 'badges'])
-          && r.items == []
-          && r.badges == []
-          && r.xp is map
-          && r.xp.keys().hasOnly(['total', 'bySource'])
-          && r.xp.keys().hasAll(['total', 'bySource'])
-          && r.xp.total is int
-          && r.xp.total >= 0
-          && r.xp.total <= MAX_TOTAL_XP()
-          && r.xp.bySource is map
-          && r.xp.bySource.keys().hasOnly(['quest'])
-          && r.xp.bySource.get('quest', 0) is int
-          && r.xp.bySource.get('quest', 0) == r.xp.total;
+        let total = r.xp.total;
+        return total is int && total >= 0 && total <= MAX_TOTAL_XP()
+          && r == {'xp': {'total': total, 'bySource': total == 0 ? {} : {'quest': total}},
+                   'items': [], 'badges': []};
       }
 
       function validCheckpoint(c) {
@@ -190,13 +191,11 @@ service cloud.firestore {
             && (c.areaId == null || c.areaId in AREA_IDS()));
       }
 
-      function validProgress() {
-        let d = request.resource.data;
-        let fields = ['version', 'active', 'completed', 'unlockedAreas', 'rewards', 'checkpoint', 'updatedAt'];
+      function validProgress(d) {
+        let fields = ['version', 'active', 'completed', 'unlockedAreas', 'rewards', 'checkpoint'];
         return d.keys().hasOnly(fields)
           && d.keys().hasAll(fields)
           && d.version == 1
-          && d.updatedAt == request.time
           && d.unlockedAreas == []
           && validCompleted(d.completed)
           && validActive(d.active, d.completed)
@@ -204,28 +203,39 @@ service cloud.firestore {
           && validCheckpoint(d.checkpoint);
       }
 
-      function validFirstXp() {
-        let d = request.resource.data;
-        return d.rewards.xp.total <= d.completed.size() * MAX_QUEST_XP();
+      function level1Ids() { return 'alj-unsur-1-01,alj-unsur-1-02,alj-unsur-1-03,alj-unsur-1-04,alj-unsur-1-05,alj-unsur-1-06,alj-unsur-1-07,alj-unsur-1-08,alj-unsur-1-09,alj-unsur-1-10,alj-unsur-1-11,alj-unsur-1-12,alj-unsur-1-13,alj-unsur-1-14,alj-unsur-1-15,alj-unsur-1-16,alj-unsur-1-17,alj-unsur-1-18,alj-unsur-1-19,alj-unsur-1-20,alj-unsur-1-21,alj-unsur-1-22,alj-unsur-1-23,alj-unsur-1-24,alj-unsur-1-25,alj-operasi-1-01,alj-operasi-1-02,alj-operasi-1-03,alj-operasi-1-04,alj-operasi-1-05,alj-operasi-1-06,alj-operasi-1-07,alj-operasi-1-08,alj-operasi-1-09,alj-operasi-1-10,alj-operasi-1-11,alj-operasi-1-12,alj-operasi-1-13,alj-operasi-1-14,alj-operasi-1-15,alj-operasi-1-16,alj-operasi-1-17,alj-operasi-1-18,alj-operasi-1-19,alj-operasi-1-20,alj-operasi-1-21,alj-operasi-1-22,alj-operasi-1-23,alj-operasi-1-24,alj-operasi-1-25,alj-model-1-01,alj-model-1-02,alj-model-1-03,alj-model-1-04,alj-model-1-05,alj-model-1-06,alj-model-1-07,alj-model-1-08,alj-model-1-09,alj-model-1-10,alj-model-1-11,alj-model-1-12,alj-model-1-13,alj-model-1-14,alj-model-1-15,alj-model-1-16,alj-model-1-17,alj-model-1-18,alj-model-1-19,alj-model-1-20,alj-model-1-21,alj-model-1-22,alj-model-1-23,alj-model-1-24,alj-model-1-25'.split(','); }
+      function level2Ids() { return 'alj-unsur-2-01,alj-unsur-2-02,alj-unsur-2-03,alj-unsur-2-04,alj-unsur-2-05,alj-unsur-2-06,alj-unsur-2-07,alj-unsur-2-08,alj-unsur-2-09,alj-unsur-2-10,alj-unsur-2-11,alj-unsur-2-12,alj-unsur-2-13,alj-unsur-2-14,alj-unsur-2-15,alj-unsur-2-16,alj-unsur-2-17,alj-unsur-2-18,alj-unsur-2-19,alj-unsur-2-20,alj-unsur-2-21,alj-unsur-2-22,alj-unsur-2-23,alj-unsur-2-24,alj-unsur-2-25,alj-operasi-2-01,alj-operasi-2-02,alj-operasi-2-03,alj-operasi-2-04,alj-operasi-2-05,alj-operasi-2-06,alj-operasi-2-07,alj-operasi-2-08,alj-operasi-2-09,alj-operasi-2-10,alj-operasi-2-11,alj-operasi-2-12,alj-operasi-2-13,alj-operasi-2-14,alj-operasi-2-15,alj-operasi-2-16,alj-operasi-2-17,alj-operasi-2-18,alj-operasi-2-19,alj-operasi-2-20,alj-operasi-2-21,alj-operasi-2-22,alj-operasi-2-23,alj-operasi-2-24,alj-operasi-2-25,alj-model-2-01,alj-model-2-02,alj-model-2-03,alj-model-2-04,alj-model-2-05,alj-model-2-06,alj-model-2-07,alj-model-2-08,alj-model-2-09,alj-model-2-10,alj-model-2-11,alj-model-2-12,alj-model-2-13,alj-model-2-14,alj-model-2-15,alj-model-2-16,alj-model-2-17,alj-model-2-18,alj-model-2-19,alj-model-2-20,alj-model-2-21,alj-model-2-22,alj-model-2-23,alj-model-2-24,alj-model-2-25'.split(','); }
+      function level3Ids() { return 'alj-unsur-3-01,alj-unsur-3-02,alj-unsur-3-03,alj-unsur-3-04,alj-unsur-3-05,alj-unsur-3-06,alj-unsur-3-07,alj-unsur-3-08,alj-unsur-3-09,alj-unsur-3-10,alj-unsur-3-11,alj-unsur-3-12,alj-unsur-3-13,alj-unsur-3-14,alj-unsur-3-15,alj-unsur-3-16,alj-unsur-3-17,alj-unsur-3-18,alj-unsur-3-19,alj-unsur-3-20,alj-unsur-3-21,alj-unsur-3-22,alj-unsur-3-23,alj-unsur-3-24,alj-unsur-3-25,alj-operasi-3-01,alj-operasi-3-02,alj-operasi-3-03,alj-operasi-3-04,alj-operasi-3-05,alj-operasi-3-06,alj-operasi-3-07,alj-operasi-3-08,alj-operasi-3-09,alj-operasi-3-10,alj-operasi-3-11,alj-operasi-3-12,alj-operasi-3-13,alj-operasi-3-14,alj-operasi-3-15,alj-operasi-3-16,alj-operasi-3-17,alj-operasi-3-18,alj-operasi-3-19,alj-operasi-3-20,alj-operasi-3-21,alj-operasi-3-22,alj-operasi-3-23,alj-operasi-3-24,alj-operasi-3-25,alj-model-3-01,alj-model-3-02,alj-model-3-03,alj-model-3-04,alj-model-3-05,alj-model-3-06,alj-model-3-07,alj-model-3-08,alj-model-3-09,alj-model-3-10,alj-model-3-11,alj-model-3-12,alj-model-3-13,alj-model-3-14,alj-model-3-15,alj-model-3-16,alj-model-3-17,alj-model-3-18,alj-model-3-19,alj-model-3-20,alj-model-3-21,alj-model-3-22,alj-model-3-23,alj-model-3-24,alj-model-3-25'.split(','); }
+
+      function validXp(d) {
+        let m = d.mastered.toSet();
+        let easy = m.intersection(level1Ids().toSet()).size();
+        let medium = m.intersection(level2Ids().toSet()).size();
+        let hard = m.intersection(level3Ids().toSet()).size();
+        let c = d.quests.completed;
+        let q = ('hub-selamat-datang' in c ? 10 : 0) + ('hub-jelajah' in c ? 20 : 0)
+          + ('hub-kristal-angka' in c ? 30 : 0);
+        return m.size() == d.mastered.size() && m.size() == easy + medium + hard
+          && d.xp.keys().hasOnly(['quest','practice','total'])
+          && d.xp.quest is int && d.xp.quest == q && d.quests.rewards.xp.total == q
+          && q <= c.size() * MAX_QUEST_XP()
+          && d.xp.practice is int && d.xp.practice == 5 * easy + 10 * medium + 15 * hard
+          && d.xp.total >= 0 && d.xp.total == q + d.xp.practice;
       }
-
-      // Misi selesai hanya bertambah; XP tidak turun dan kenaikannya sebanding dengan misi baru.
-      function validGrowth() {
-        let d = request.resource.data;
-        let change = d.completed.diff(resource.data.completed);
-        let before = resource.data.rewards.xp.total;
-        return change.removedKeys().size() == 0
-          && change.changedKeys().size() == 0
-          && d.rewards.xp.total >= before
-          && d.rewards.xp.total - before <= change.addedKeys().size() * MAX_QUEST_XP();
+      function validSummary(d) {
+        return d.keys().hasOnly(['quests','mastered','xp','updatedAt'])
+          && d.updatedAt == request.time && d.xp is map && d.xp.total is int
+          && getAfter(/databases/$(database)/documents/leaderboard/$(uid)).data.xp == d.xp.total
+          && d.quests is map && validProgress(d.quests)
+          && d.mastered is list && d.mastered.size() <= 225 && validXp(d);
       }
-
-      allow read: if isAdmin();
-      allow read: if isPlayer();
-
-      allow create: if isPlayer() && validProgress() && validFirstXp();
-      allow update: if isPlayer() && validProgress() && validGrowth();
-      allow delete: if false;
+      allow get: if student(uid);
+      function grows(d, old) {
+        let delta = d.quests.completed.diff(old.quests.completed);
+        return d.mastered.hasAll(old.mastered) && delta.affectedKeys().hasOnly(delta.addedKeys());
+      }
+      allow create, update: if student(uid) && validSummary(request.resource.data)
+        && (resource == null || grows(request.resource.data, resource.data));
     }
 
     // ---------- riwayat latihan mandiri (Fase 8 Langkah 4), hanya-tambah, bukan nilai akademik ----------
@@ -236,18 +246,15 @@ service cloud.firestore {
         return {'unsur-aljabar': 'unsur', 'operasi-aljabar': 'operasi', 'pemodelan-aljabar': 'model'};
       }
 
-      function isMember() {
-        return isSignedIn() && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous';
-      }
       function point(outcome) { return outcome == 'correct' ? 1 : 0; }
 
       // Satu sesi = 5 soal berbeda dari satu kelompok (subbab + tingkat).
       function validQuestions(d) {
-        let prefix = 'alj-' + SUBTOPIC_CODES()[d.subtopic] + '-' + string(d.difficulty) + '-0';
+        let prefix = 'alj-' + SUBTOPIC_CODES()[d.subtopic] + '-' + string(d.difficulty) + '-';
         return d.questionIds is list
           && d.questionIds.size() == 5
           && d.questionIds.toSet().size() == 5
-          && d.questionIds.hasOnly([prefix + '1', prefix + '2', prefix + '3', prefix + '4', prefix + '5']);
+          && d.questionIds.hasOnly([prefix + '01', prefix + '02', prefix + '03', prefix + '04', prefix + '05', prefix + '06', prefix + '07', prefix + '08', prefix + '09', prefix + '10', prefix + '11', prefix + '12', prefix + '13', prefix + '14', prefix + '15', prefix + '16', prefix + '17', prefix + '18', prefix + '19', prefix + '20', prefix + '21', prefix + '22', prefix + '23', prefix + '24', prefix + '25']);
       }
       // Minimal satu soal dijawab; skor = banyaknya 'correct'.
       function validOutcomes(d) {
@@ -261,7 +268,7 @@ service cloud.firestore {
       }
       function validSubmission() {
         let d = request.resource.data;
-        let fields = ['uid', 'kind', 'subtopic', 'difficulty', 'bankVersion', 'questionIds', 'outcomes', 'score', 'createdAt'];
+        let fields = ['uid', 'kind', 'subtopic', 'difficulty', 'bankVersion', 'questionIds', 'outcomes', 'score', 'createdAt', 'attempt', 'verificationMode'];
         return d.keys().hasOnly(fields)
           && d.keys().hasAll(fields)
           && d.uid == request.auth.uid
@@ -277,21 +284,27 @@ service cloud.firestore {
       }
 
       allow read: if isAdmin();
-      allow read: if isMember() && resource.data.uid == request.auth.uid;
-      allow create: if isMember() && validSubmission();
+
+      function slot(d, n) {
+        return 'spark_' + d.subtopic + '_' + string(d.difficulty) + '_' + string(n) + '_' + request.auth.uid;
+      }
+      function validSlot(d) {
+        let first = slot(d, 1);
+        return d.verificationMode == 'client-spark' && d.attempt is int && d.attempt in [1,2]
+          && submissionId == slot(d, d.attempt)
+          && (d.attempt == 1 || request.time >=
+            get(/databases/$(database)/documents/submissions/$(first)).data.createdAt + duration.value(3,'s'));
+      }
+      allow get: if member() && (resource == null
+        ? submissionId.replace('^spark_(unsur|operasi|pemodelan)-aljabar_[123]_[12]_', '') == request.auth.uid
+        : resource.data.uid == request.auth.uid);
+      allow list: if member() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn() && student(request.auth.uid) && validSubmission() && validSlot(request.resource.data);
       allow update, delete: if false;
     }
 
-    match /progressSummaries/{uid} {
-      allow get: if isOwner(uid) && request.auth.token.get("firebase", {}).get("sign_in_provider", "") != "anonymous";
-      allow list, write: if false;
-    }
-
     function canViewBoard() {
-      return isAdmin() || (isSignedIn()
-        && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous'
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isActive == true
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student');
+      return member() && (isAdmin() || active(request.auth.uid));
     }
 
     match /settings/leaderboard {
@@ -301,11 +314,34 @@ service cloud.firestore {
         && request.resource.data.enabled is bool;
     }
 
-    match /leaderboard/{entryId} {
-      allow list: if canViewBoard() && request.query.limit <= 10
+    match /leaderboard/{uid} {
+      function digest(s) { return hashing.sha256(s.toUtf8()); }
+      function validGroups(d, u) {
+        let school = u.school.upper();
+        let room = u.classId.upper().replace('^KELAS +', '').replace(' ', '');
+        let grade = room.matches('^(8|VIII).*') ? '8' : (room.matches('^(9|IX).*') ? '9' : '7');
+        return d.school == digest(school) && d.grade == digest(school + ':' + grade)
+          && d.room == digest(school + ':' + room);
+      }
+      function validRow(d) {
+        let u = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+        let profile = getAfter(/databases/$(database)/documents/publicProfiles/$(uid)).data;
+        return d.keys().hasOnly(['publicUsername','avatar','xp','visible','school','grade','room'])
+          && u.role == 'student' && u.onboardingCompleted == true
+          && d.publicUsername == u.publicUsername && d.publicUsername == profile.publicUsername
+          && d.publicUsername.matches('^[A-Za-z]+-[A-Z0-9]{5}$')
+          && d.avatar is map && d.avatar.keys().hasOnly(['preset','skin','shirt'])
+          && d.avatar.preset == 'explorer' && d.avatar.skin.matches('^#[a-fA-F0-9]{6}$')
+          && d.avatar.shirt.matches('^#[a-fA-F0-9]{6}$')
+          && d.xp is int && d.xp >= 0 && d.visible == (u.isActive && d.xp > 0)
+          && d.xp == getAfter(/databases/$(database)/documents/progressSummaries/$(uid)).data.xp.total
+          && validGroups(d,u);
+      }
+      allow get: if isAdmin() && member();
+      allow list: if canViewBoard() && request.query.limit <= 10 && resource.data.visible == true
         && (!exists(/databases/$(database)/documents/settings/leaderboard)
           || get(/databases/$(database)/documents/settings/leaderboard).data.enabled == true);
-      allow get, write: if false;
+      allow create, update: if (student(uid) || (member() && isAdmin())) && validRow(request.resource.data);
     }
 
     // Default: tolak semua. Koleksi lain dibuka bertahap di fase berikutnya.

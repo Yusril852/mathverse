@@ -4,7 +4,7 @@ import { TIMEOUT_MS } from "./progressStore";
 import { practiceSaver } from "./submissionStore";
 
 const send = vi.hoisted(() => vi.fn());
-vi.mock("./xp", () => ({ recordProgress: send }));
+vi.mock("./xp", () => ({ saveProgress: send }));
 const summary: Attempt = { questionIds: [], answers: [], bankVersion: 1 };
 afterEach(() => {
   send.mockReset();
@@ -13,19 +13,19 @@ afterEach(() => {
 
 describe("practiceSaver", () => {
   it("menulis sekali tanpa skor klien", async () => {
-    send.mockResolvedValue(undefined);
+    send.mockResolvedValue({ status: "saved" });
     expect(await practiceSaver("s1")(summary)).toBe("saved");
     expect(send).toHaveBeenCalledOnce();
     expect(send).toHaveBeenCalledWith("s1", { kind: "practice", attempt: summary });
   });
 
-  it.each(["cooldown", "limit"])("meneruskan alasan %s dari Firebase", async (reason) => {
-    send.mockRejectedValue({ code: "functions/resource-exhausted", details: { reason } });
+  it.each(["cooldown", "limit"])("meneruskan status %s dari transaksi", async (reason) => {
+    send.mockResolvedValue({ status: reason });
     expect(await practiceSaver("s1")(summary)).toBe(reason);
   });
 
   it("tidak menganggap kuota Firebase lain sebagai batas riwayat", async () => {
-    send.mockRejectedValue({ code: "functions/resource-exhausted" });
+    send.mockRejectedValue({ code: "resource-exhausted" });
     expect(await practiceSaver("s1")(summary)).toBe("failed");
   });
 

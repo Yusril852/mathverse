@@ -40,9 +40,9 @@ describe("buildHubWorld", () => {
   });
   it("gerbang kerajaan dan Toko Item bertanda segera hadir di petunjuk", () => {
     const locked = world.interactables.filter(
-      (i) => i.id.startsWith("gate-") || i.id === "item-shop",
+      (i) => (i.id.startsWith("gate-") && i.id !== "gate-aljabar") || i.id === "item-shop",
     );
-    expect(locked).toHaveLength(4);
+    expect(locked).toHaveLength(3);
     expect(world.interactables.find((i) => i.id === "achievement-hall")?.prompt).toBe(
       "Buka Aula Prestasi",
     );

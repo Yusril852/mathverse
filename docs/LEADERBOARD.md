@@ -1,28 +1,26 @@
-# Fase 9 Langkah 4
+# Papan peringkat Fase 9 di Spark
 
-Menu Papan Peringkat menampilkan hingga 10 siswa aktif dengan XP positif dari seluruh sekolah. Skor seri berbagi posisi. Bila ada seri pada batas kueri, Firestore memilih entri berdasarkan urutan dokumen. Halaman mengambil data saat dibuka dan saat pengguna menekan Muat ulang.
+**100% Firebase Spark sampai akhir proyek.** Semua fase wajib berjalan tanpa akun penagihan. Dilarang menambahkan Cloud Functions, Cloud Build, Artifact Registry, atau layanan lain yang memerlukan Blaze.
 
-## Privasi dan akses
+Klien menulis satu baris per UID dalam transaksi dengan progres. Papan menampilkan nama samaran, avatar dan XP. Baris siswa nonaktif atau tanpa XP diberi visible = false. Gunakan aplikasi admin untuk mengubah nama samaran, kelas, sekolah atau status agar transaksi ikut memperbarui baris. Edit langsung di Console tidak memicu sinkronisasi.
 
-- Dokumen leaderboard/{idAcak} hanya memuat publicUsername, avatar (preset, skin, shirt) dan xp. Pemetaan UID ke ID acak di leaderboardKeys hanya dapat diakses server. Nama samaran harus sesuai generator aplikasi.
-- Tiga pemicu Firestore pada users, publicProfiles dan progressSummaries membaca ulang keadaan terbaru dalam transaksi. Perubahan terlihat setelah pemicu selesai dan halaman dimuat ulang. Siswa nonaktif, tanpa profil yang cocok atau tanpa XP dikeluarkan.
-- Siswa aktif dan admin dapat meminta maksimal 10 dokumen per kueri. Batas ini tidak mencegah permintaan berulang atau paginasi. Tidak ada akses tulis dari klien ke entri peringkat.
-- Sakelar admin menyimpan enabled di settings/leaderboard. Default aktif. Saat dimatikan, rules memblokir kueri baru. Halaman yang sudah terbuka dapat menampilkan hasil sebelumnya hingga dimuat ulang. Sinkronisasi server tetap berjalan.
+Kueri memerlukan visible = true, urutan xp menurun dan maksimal 10 entri. Untuk lingkup tertentu tambahkan satu filter kesamaan room, grade atau school. Keempat indeks ada di `firestore.indexes.json`. Angkatan mengikuti tingkat kelas di sekolah yang sama. Kelas tanpa tingkat dikenali sebagai kelas 7. Kunci kelompok berupa SHA-256 dari teks baku lewat Web Crypto. Gunakan HTTPS atau localhost. Hash mengurangi paparan teks asli, tetapi kelompok masih bisa ditebak. UID terlihat pada ID dokumen dan dapat dikaitkan dengan profil publik. Filter lingkup membantu navigasi, bukan batas privasi antar sekolah.
 
-## Pengoperasian
+Siswa aktif dan admin dapat meminta daftar saat `settings/leaderboard.enabled` aktif atau dokumen belum ada. Hanya admin dapat mengubah sakelar. Menonaktifkan papan menghentikan kueri daftar baru. Penulisan progres serta koreksi admin tetap berjalan. Entri acak lama tidak memiliki visible dan tidak tampil. Baris Spark muncul ketika progres berikutnya disimpan.
 
-Ikuti persiapan dependensi di XP-LANGKAH-2.md, lalu jalankan npm --prefix xp-server run build. Konfigurasi firebase.xp.json memuat layanan XP beserta pemicu peringkat. Untuk produksi, rules dan layanan harus tersedia sebelum klien baru digunakan.
+## Pemeriksaan dan rilis
 
-Untuk mengisi skor lama setelah pemicu aktif, administrator dengan kredensial Admin SDK dapat menjalankan perintah berikut dari akar proyek setelah memeriksa ID proyek.
+Dari akar proyek jalankan `npm run typecheck`, `npm test`, `npm run build` dan `npm run test:rules`. Emulator tidak menguji kesiapan indeks produksi. Periksa proyek tujuan dan indeks yang sudah ada agar tidak menghapus indeks lain. Perintah rilis manual menggunakan konfigurasi utama.
 
-```sh
-node xp-server/lib/backfill.js PROJECT_ID --apply
+```powershell
+npx firebase deploy --project mathverse-vii --config firebase.json --only firestore:indexes
 ```
 
-Perintah menyelaraskan ulang pemetaan dan ringkasan yang ada. Perintah ini membaca dan menulis Firestore. Migrasi progres lama yang belum terverifikasi tetap mengikuti panduan Langkah 2. Pengujian lokal menggunakan npm run test:rules dan perintah integrasi emulator di XP-LANGKAH-2.md.
+Tunggu sampai empat indeks siap. Rilis rules dan Hosting dalam jendela pembaruan yang sama. Minta pengguna memuat ulang tab lama.
 
-## Cakupan akhir Fase 9
+```powershell
+npx firebase deploy --project mathverse-vii --config firebase.json --only firestore:rules
+npx firebase deploy --project mathverse-vii --config firebase.json --only hosting
+```
 
-Siswa bisa memilih Semua, Kelas, Angkatan atau Sekolah. Admin mengatur sakelar global. Fungsi scopedBoard menentukan kelompok dari akun pemanggil. Angkatan memakai tingkat kelas dalam sekolah yang sama karena belum ada tahun masuk. Kelas tanpa tingkat dikenali sebagai kelas 7. Nama sekolah manual harus konsisten.
-
-Indeks boardGroups dan pemetaan leaderboardKeys hanya diakses server. Dokumen publik tetap tiga kolom. Jalankan pengisian skor lama di atas setelah layanan baru aktif agar akun lama masuk ke kelompok yang sesuai.
+RTDB tidak berubah. Jangan menjalankan backfill atau trigger lama. Pantau kuota Spark, terutama pembacaan transaksi, pembacaan rules dan listener progres.

@@ -1,0 +1,286 @@
+import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { doc, onSnapshot } from "firebase/firestore";
+import { useAuth } from "@/app/authContext";
+import { ROUTES } from "@/app/routes";
+import { requireFirebase } from "@/firebase/app";
+import { TouchInput } from "@/game/controls/touch";
+import { TouchControls } from "@/components/TouchControls";
+import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
+import { createGame, type Game } from "@/game/createGame";
+import { repair, stations, tasks, type Station } from "@/learning/algebra/mission";
+import { practiceSaver } from "@/services/submissionStore";
+import { PracticePanel } from "@/components/practice/PracticePanel";
+import "./algebra.css";
+
+function Workshop({ station }: { station: Station }) {
+  const [parts, setParts] = useState<string[]>([]);
+  const [n, setN] = useState(0);
+  const [bars, setBars] = useState(0);
+  const tokens = ["4", "x", "+", "7"];
+  const right = tokens.join("") === parts.join("");
+  if (station.code === "unsur")
+    return (
+      <>
+        <p>Susun 4 kali x ditambah 7. Seret atau ketuk keping ke slot.</p>
+        <div className="pieces">
+          {["7", "+", "x", "4"].map((t) => (
+            <button
+              key={t}
+              disabled={parts.includes(t)}
+              draggable
+              onDragStart={(e) => e.dataTransfer.setData("text/plain", t)}
+              onClick={() => setParts([...parts, t])}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div
+          className="tray"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const t = e.dataTransfer.getData("text/plain");
+            if (tokens.includes(t) && !parts.includes(t)) setParts([...parts, t]);
+          }}
+        >
+          {parts.join(" ") || "□ □ □ □"}
+        </div>
+        <p role="status">
+          {right
+            ? "Tepat! x variabel, 4 koefisien, 7 konstanta."
+            : parts.length === 4
+              ? "Coba tulis pengali di depan x."
+              : ""}
+        </p>
+        <button className="btn alt" onClick={() => setParts([])}>
+          Susun ulang
+        </button>
+      </>
+    );
+  if (station.code === "operasi")
+    return (
+      <>
+        <p>Seimbangkan reaktor. Berapa blok x agar kedua sisi sama untuk semua x?</p>
+        <div className="tray">3x + 5x = {n}x</div>
+        <input
+          aria-label="Jumlah blok x"
+          style={{ width: "100%" }}
+          type="range"
+          min="0"
+          max="12"
+          value={n}
+          onChange={(e) => setN(Number(e.target.value))}
+        />
+        <p role="status">
+          {n === 8
+            ? "Seimbang! Jumlahkan koefisien 3 dan 5."
+            : n < 8
+              ? "Tambahkan blok."
+              : "Kurangi blok."}
+        </p>
+      </>
+    );
+  return (
+    <>
+      <p>
+        Jembatan panjangnya 17 m. Ada 2 m lantai tetap dan beberapa panel sepanjang 3 m. Bangun
+        diagramnya.
+      </p>
+      <svg viewBox="0 0 240 36" role="img" aria-label="Diagram panjang jembatan">
+        <rect width="20" height="32" fill="#fbbf24" />
+        {Array.from({ length: bars }, (_, i) => (
+          <rect key={i} x={21 + i * 30} width="28" height="32" fill="#22d3ee" />
+        ))}
+        <path d="M170 0V36" stroke="white" strokeWidth="2" />
+      </svg>
+      <div className="pieces">
+        <button disabled={!bars} onClick={() => setBars(bars - 1)}>
+          − Panel
+        </button>
+        <button disabled={bars === 7} onClick={() => setBars(bars + 1)}>
+          + Panel
+        </button>
+      </div>
+      <p role="status">
+        3 × {bars} + 2 = {bars * 3 + 2} m.{" "}
+        {bars === 5
+          ? "Tepat! Modelnya 3x + 2 = 17."
+          : bars > 5
+            ? "Terlalu panjang."
+            : "Belum sampai."}
+      </p>
+    </>
+  );
+}
+
+export function AlgebraPage() {
+  const { user, isAdmin } = useAuth();
+  const uid = user?.uid;
+  const [mode, setMode] = useState<"map" | "3d">("map");
+  const [station, setStation] = useState<Station>();
+  const [quiz, setQuiz] = useState<"mission" | "free">();
+  const [ids, setIds] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const [prompt, setPrompt] = useState<string | null>(null);
+  const [input] = useState(() => new TouchInput());
+  const touch = matchMedia("(pointer:coarse)").matches;
+  const ref = useRef<HTMLDivElement>(null);
+  const game = useRef<Game | null>(null);
+  const progress = repair(ids);
+  useEffect(() => {
+    if (!uid || isAdmin) return;
+    return onSnapshot(
+      doc(requireFirebase().db, "progressSummaries", uid),
+      (snap) => {
+        if (!snap.metadata.hasPendingWrites) setIds(snap.data()?.mastered ?? []);
+      },
+      () => setError("Progres belum bisa dimuat."),
+    );
+  }, [uid, isAdmin]);
+  useEffect(() => {
+    if (mode !== "3d" || !ref.current) return;
+    try {
+      const g = createGame(ref.current, {
+        quality: "low",
+        avatar: DEFAULT_AVATAR_CONFIG,
+        touch: touch ? input : undefined,
+        onPrompt: setPrompt,
+        onStation: (i) => setStation(stations[i]),
+        onMessage: () => {},
+        onHint: () => {},
+        onGuardian: () => {},
+        onTalk: () => {},
+        onQuestEvent: () => {},
+      });
+      g.setCrystals({ mode: "done", found: [] });
+      game.current = g;
+      return () => {
+        g.dispose();
+        game.current = null;
+        input.releaseAll();
+      };
+    } catch {
+      setMode("map");
+      setError("Mode 3D tidak tersedia. Gunakan peta 2D.");
+    }
+  }, [mode, input, touch]);
+  useEffect(() => {
+    game.current?.setPaused(!!station);
+    input.releaseAll();
+  }, [station, input]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (quiz) setQuiz(undefined);
+        else setStation(undefined);
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [quiz]);
+  return (
+    <main className="fill algebra">
+      {mode === "3d" ? (
+        <>
+          <div ref={ref} className="game-canvas" />
+          {touch && !station && <TouchControls input={input} canInteract={!!prompt} />}
+          <div className="factory-nav">
+            <button onClick={() => setMode("map")}>Peta 2D</button>
+            <span>
+              {prompt
+                ? touch
+                  ? prompt
+                  : "E · " + prompt
+                : "Kiri · Pabrik   |   Tengah · Lab   |   Kanan · Jembatan"}
+            </span>
+          </div>
+        </>
+      ) : (
+        <div className="page">
+          <Link to={ROUTES.hub}>← Central Hub</Link>
+          <h1>Kerajaan Aljabar</h1>
+          <section className="card">
+            <h3>Repair the Algebra Machine</h3>
+            <p>
+              {progress.done
+                ? "Mesin kembali menyala! Medali Teknisi Aljabar diraih."
+                : "Perbaiki tiga modul. Jawab lima soal misi di setiap area dengan benar. Jawaban benar tetap dihitung saat mengulang."}
+            </p>
+            <progress
+              aria-label="Perbaikan mesin"
+              max={15}
+              value={progress.counts.reduce((a, b) => a + b, 0)}
+            />
+            {isAdmin && <p>Pratinjau admin tanpa penyimpanan.</p>}
+            {error && <p role="alert">{error}</p>}
+          </section>
+          <button className="btn" onClick={() => setMode("3d")}>
+            Jelajahi pabrik 3D
+          </button>
+          <p className="small muted">
+            Gunakan joystick atau WASD. Dekati robot dan tekan Interaksi atau E. Untuk mode 2D pilih
+            area di bawah.
+          </p>
+          {stations.map((s, i) => (
+            <button
+              className="area"
+              key={s.code}
+              style={{ borderLeftColor: s.color }}
+              onClick={() => setStation(s)}
+            >
+              <strong>
+                {i + 1}. {s.name}
+              </strong>
+              <b>{progress.counts[i]}/5</b>
+              <small>
+                {s.npc} · {s.hint}
+              </small>
+            </button>
+          ))}
+          <Link className="btn alt" to={isAdmin ? ROUTES.admin : ROUTES.achievements}>
+            {isAdmin ? "Dasbor" : "Lihat prestasi"}
+          </Link>
+        </div>
+      )}
+      {station &&
+        (quiz ? (
+          <PracticePanel
+            key={station.code + quiz}
+            initialTopic={station.topic}
+            mission={quiz === "mission" ? tasks(station) : undefined}
+            onClose={() => setQuiz(undefined)}
+            onSave={uid && !isAdmin ? practiceSaver(uid) : undefined}
+          />
+        ) : (
+          <div className="journal-backdrop">
+            <section className="journal" role="dialog" aria-label={station.name}>
+              <div className="journal-title">
+                <h2>{station.name}</h2>
+                <button className="btn slim alt" onClick={() => setStation(undefined)}>
+                  Tutup
+                </button>
+              </div>
+              <div className="dialog-body">
+                <p>
+                  <strong>{station.npc}</strong> · {station.hint}
+                </p>
+                <section className="card">
+                  <h3>Eksperimen</h3>
+                  <Workshop key={station.code} station={station} />
+                </section>
+                <button className="btn" onClick={() => setQuiz("mission")}>
+                  Kerjakan misi · {progress.counts[stations.indexOf(station)]}/5
+                </button>
+                <button className="btn alt" onClick={() => setQuiz("free")}>
+                  Latihan tiga tingkat
+                </button>
+                <p role="status">{progress.done ? "Mesin berhasil diperbaiki!" : error}</p>
+              </div>
+            </section>
+          </div>
+        ))}
+    </main>
+  );
+}

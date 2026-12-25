@@ -49,8 +49,8 @@ describe("XP dan achievement", () => {
       completedQuests: { ...allQuests, "misi-palsu": 1 },
       mastered: [...ids, ...ids, "soal-palsu"],
     });
-    expect(p.xp).toEqual({ quest: MAX_TOTAL_XP, practice: 450, total: MAX_TOTAL_XP + 450 });
-    expect(p.level.level).toBe(5);
+    expect(p.xp).toEqual({ quest: MAX_TOTAL_XP, practice: 2250, total: MAX_TOTAL_XP + 2250 });
+    expect(p.level.level).toBe(10);
     expect(p.achievements[0]!.status).toBe("unlocked");
   });
 

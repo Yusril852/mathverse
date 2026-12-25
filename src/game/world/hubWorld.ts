@@ -159,7 +159,13 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
       [0.4, 0.7, 1.0].forEach((h, i) =>
         batch.box(0.22, h, 0.22, p.color, p.x - 0.3 + i * 0.3, 2.4 + h / 2, p.z),
       );
-    info(p.place, `Baca pilar ${p.name} (segera hadir)`, p, { x: p.fx, z: p.fz }, 4.1);
+    info(
+      p.place,
+      p.place === "gate-aljabar" ? "Masuk Kerajaan Aljabar" : `Baca pilar ${p.name} (segera hadir)`,
+      p,
+      { x: p.fx, z: p.fz },
+      4.1,
+    );
   }
 
   // Tangga kotak (0,8 / 1,6 / 2,4) untuk menguji lompat dan pendaratan

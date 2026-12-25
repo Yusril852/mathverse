@@ -38,7 +38,7 @@ function keyText(q: Question): string {
 
 export function reviewSheet(bank: readonly Question[]): string {
   const out = [
-    "# Lembar tinjauan soal Aljabar kelas 7 (Fase 8)",
+    "# Lembar tinjauan soal Aljabar kelas 7 (Fase 10)",
     "",
     `Draf AI, ${bank.length} soal, menunggu tinjauan pemilik. Latihan mandiri, bukan nilai akademik.`,
     "",

@@ -6,7 +6,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
-  updateDoc,
+  runTransaction,
   where,
   writeBatch,
 } from "firebase/firestore";
@@ -21,6 +21,8 @@ import { generatePublicUsername } from "@/auth/publicUsername";
 import { requireFirebase } from "@/firebase/app";
 import { COLLECTIONS } from "@/firebase/collections";
 import type { SchoolType, UserProfile } from "@/types";
+
+import { boardRow } from "./boardData";
 
 const db = () => requireFirebase().db;
 
@@ -84,7 +86,7 @@ export interface IdentityPatch {
 }
 
 export async function updateStudentIdentity(uid: string, p: IdentityPatch): Promise<void> {
-  await updateDoc(doc(db(), COLLECTIONS.users, uid), {
+  await updateStudent(uid, {
     school: cleanText(p.school),
     schoolType: p.schoolType,
     classId: cleanText(p.classId),
@@ -95,19 +97,34 @@ export async function updateStudentIdentity(uid: string, p: IdentityPatch): Prom
 }
 
 export async function setStudentActive(uid: string, isActive: boolean): Promise<void> {
-  await updateDoc(doc(db(), COLLECTIONS.users, uid), { isActive, updatedAt: serverTimestamp() });
+  await updateStudent(uid, { isActive, updatedAt: serverTimestamp() });
 }
 
-/** Admin: ganti publicUsername di dua dokumen sekaligus. */
+// Perubahan identitas dan status tidak menunggu siswa masuk lagi.
+async function updateStudent(uid: string, patch: Record<string, unknown>) {
+  const store = db();
+  await runTransaction(store, async (tx) => {
+    const account = doc(store, "users", uid);
+    const profile = doc(store, "publicProfiles", uid);
+    const board = doc(store, "leaderboard", uid);
+    const existing = await tx.get(board);
+    if (existing.exists()) {
+      const user = { ...(await tx.get(account)).data(), ...patch };
+      const identity = { ...(await tx.get(profile)).data(), publicUsername: user.publicUsername };
+      tx.set(board, await boardRow(user, identity, existing.get("xp")));
+    }
+    tx.update(account, patch);
+    if (patch.publicUsername)
+      tx.set(
+        profile,
+        { uid, publicUsername: patch.publicUsername, updatedAt: serverTimestamp() },
+        { merge: true },
+      );
+  });
+}
+
 export async function rerollPublicUsername(uid: string): Promise<string> {
   const publicUsername = generatePublicUsername(uid);
-  const batch = writeBatch(db());
-  batch.update(doc(db(), COLLECTIONS.users, uid), { publicUsername, updatedAt: serverTimestamp() });
-  batch.set(
-    doc(db(), COLLECTIONS.publicProfiles, uid),
-    { uid, publicUsername, updatedAt: serverTimestamp() },
-    { merge: true },
-  );
-  await batch.commit();
+  await updateStudent(uid, { publicUsername, updatedAt: serverTimestamp() });
   return publicUsername;
 }

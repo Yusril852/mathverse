@@ -12,6 +12,11 @@ export interface Place2D {
 
 export const PLACES_2D: readonly Place2D[] = [
   {
+    label: "Gerbang Aljabar",
+    event: { type: "interact", target: "gate-aljabar" },
+    dialog: "gate-aljabar",
+  },
+  {
     label: "Buka Aula Prestasi",
     event: { type: "interact", target: "achievement-hall" },
     dialog: "achievement-hall",

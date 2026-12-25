@@ -1,6 +1,6 @@
 import { doc, getDoc } from "firebase/firestore";
 import { requireFirebase } from "@/firebase/app";
-import { recordProgress } from "./xp";
+import { saveProgress } from "./xp";
 import type { Action } from "@/learning/progression/verify";
 import { sanitizeProgress } from "@/game/quests/sanitize";
 import type { PlayerProgress } from "@/game/quests/types";
@@ -25,8 +25,17 @@ function withTimeout<T>(work: Promise<T>): Promise<T> {
 export function firestoreProgressStore(uid: string): ProgressStore {
   const ref = () => doc(requireFirebase().db, "progressSummaries", uid);
   return {
-    load: async () => sanitizeProgress((await withTimeout(getDoc(ref()))).data()?.quests),
-    save: async (local, actions) =>
-      withTimeout(recordProgress(uid, { kind: "quests", actions, checkpoint: local.checkpoint })),
+    load: async () => {
+      const current = await withTimeout(getDoc(ref()));
+      if (current.exists()) return sanitizeProgress(current.get("quests"));
+      return sanitizeProgress(
+        (await withTimeout(getDoc(doc(requireFirebase().db, "playerProgress", uid)))).data(),
+      );
+    },
+    save: async (local, actions) => {
+      const command = { kind: "quests" as const, actions, checkpoint: local.checkpoint };
+      const result = await withTimeout(saveProgress(uid, command));
+      return result.quests;
+    },
   };
 }

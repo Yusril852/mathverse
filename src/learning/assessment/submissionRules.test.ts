@@ -24,7 +24,12 @@ describe("firestore.rules sinkron dengan bank soal", () => {
         const ids = algebraBank
           .filter((q) => q.subtopic === subtopic && q.difficulty === difficulty)
           .map((q) => q.id);
-        expect(ids).toEqual([1, 2, 3, 4, 5].map((n) => `alj-${code}-${difficulty}-0${n}`));
+        expect(ids).toEqual(
+          Array.from(
+            { length: 25 },
+            (_, i) => `alj-${code}-${difficulty}-${String(i + 1).padStart(2, "0")}`,
+          ),
+        );
       }
     }
   });

@@ -44,7 +44,7 @@ src/learning     Materi, bank soal, penilaian
 src/school       Konstanta sekolah, parser roster, analitik
 src/payments     Klien pembayaran QRIS (Phase 6)
 src/pages        student, admin
-functions/       Cloud Functions (DIPARKIR sampai fase pembayaran, tidak dipakai frontend)
+functions/       Arsip bersama xp-server/. Seluruh fase wajib berjalan di Firebase Spark.
 prototype/       Prototipe satu file HTML sebagai acuan gameplay
 docs/            ARCHITECTURE, FIREBASE_SETUP, CODING_STANDARDS, STATUS
 ```

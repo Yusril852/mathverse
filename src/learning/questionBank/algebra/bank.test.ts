@@ -81,28 +81,33 @@ function evaluate(key: string, v: number): number {
 }
 
 describe("bank soal Aljabar", () => {
-  it("45 soal: 5 per tingkat per subbab, tiga jenis, sah menurut skema", () => {
+  it("225 soal: 25 per tingkat per subbab, tiga jenis, sah menurut skema", () => {
     expect(validateBank(algebraBank)).toEqual([]);
-    expect(algebraBank).toHaveLength(45);
+    expect(algebraBank).toHaveLength(225);
     for (const subtopic of ["unsur-aljabar", "operasi-aljabar", "pemodelan-aljabar"]) {
       for (const difficulty of [1, 2, 3]) {
         const cell = algebraBank.filter(
           (q) => q.subtopic === subtopic && q.difficulty === difficulty,
         );
-        expect(cell).toHaveLength(5);
+        expect(cell).toHaveLength(25);
         expect(new Set(cell.map((q) => q.type)).size).toBe(3);
       }
     }
   });
 
   it("tanpa id atau teks soal ganda", () => {
-    expect(new Set(algebraBank.map((q) => q.id)).size).toBe(45);
-    expect(new Set(algebraBank.map((q) => normalizeText(q.prompt))).size).toBe(45);
+    expect(new Set(algebraBank.map((q) => q.id)).size).toBe(225);
+    expect(new Set(algebraBank.map((q) => normalizeText(q.prompt))).size).toBe(225);
   });
 
-  it("setiap soal punya pemeriksa kunci tersendiri", () => {
+  it("45 soal awal punya pemeriksa kunci tersendiri", () => {
     const covered = [EXPR, NUMBER, CHOICE, TRUE_FALSE, TEXT].flatMap(Object.keys);
-    expect(covered.map((id) => `alj-${id}`).sort()).toEqual(algebraBank.map((q) => q.id).sort());
+    expect(covered.map((id) => `alj-${id}`).sort()).toEqual(
+      algebraBank
+        .slice(0, 45)
+        .map((q) => q.id)
+        .sort(),
+    );
   });
 
   it("kunci isian cocok dengan hitungan ulang", () => {

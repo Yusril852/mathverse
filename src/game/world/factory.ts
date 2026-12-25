@@ -1,0 +1,82 @@
+import type { Scene } from "three";
+import { stations } from "@/learning/algebra/mission";
+import { buildGuardianOrb } from "../npc/orb";
+import { StaticBatch } from "./batch";
+import type { WorldData } from "./hubWorld";
+
+export function factory(scene: Scene): WorldData {
+  const b = new StaticBatch();
+  const colliders: WorldData["colliders"] = [];
+  const interactables: WorldData["interactables"] = [];
+  const steel = "#283858",
+    dark = "#142038";
+  b.box(48, 1, 48, dark, 0, -0.5, 0);
+  for (let i = -22; i <= 22; i += 2) {
+    b.box(46, 0.02, 0.04, steel, 0, 0, i);
+    b.box(0.04, 0.02, 46, steel, i, 0, 0);
+  }
+  const block = (x: number, z: number, w: number, h: number, d: number, c: string) => {
+    b.box(w, h, d, c, x, h / 2, z);
+    colliders.push({
+      kind: "box",
+      minX: x - w / 2,
+      maxX: x + w / 2,
+      minZ: z - d / 2,
+      maxZ: z + d / 2,
+      top: h,
+    });
+  };
+  const guides = stations.map(({ name, npc, color }, i) => {
+    const x = (i - 1) * 13,
+      light = "!" + color;
+    b.box(11, 0.08, 15, steel, x, 0, -4);
+    for (const sign of [-1, 1]) {
+      b.box(0.16, 0.08, 16, light, x + sign * 3, 0.04, 0);
+      block(x + sign * 4, -7, 1.3, 6, 1.3, steel);
+      for (let j = 0; j < 4; j++) b.box(1.5, 0.22, 1.5, light, x + sign * 4, 1 + j * 1.4, -7);
+    }
+    b.box(9, 1, 1.5, color, x, 6, -7);
+    for (let j = 0; j <= i; j++) b.box(0.5, 0.5, 0.2, "!#ffffff", x + j - i / 2, 6, -6.18);
+    if (i === 0) {
+      block(x, -6, 5, 3, 2, dark);
+      for (let j = -1; j <= 1; j++) b.box(1.2, 1.2, 0.25, light, x + j * 1.5, 1.6, -4.9, 0);
+      for (let j = 0; j < 6; j++) b.box(3, 0.18, 0.42, "#899abb", x, 0.12, -4 + j * 0.55);
+    } else if (i === 1) {
+      for (const j of [-1, 0, 1]) {
+        block(x + j * 2, -6, 1.5, 3 + j, 1.5, color);
+        b.box(1.7, 0.4, 1.7, dark, x + j * 2, 3 + j, -6);
+      }
+    } else {
+      for (let j = 0; j < 12; j++)
+        b.box(5, 0.15, 0.7, j % 2 ? steel : color, x, 0.06, -1 - j * 0.8);
+      for (const k of [-1, 1]) block(x + k * 2.7, -5, 0.3, 1.2, 9, color);
+    }
+    for (let j = 0; j < 9; j++) b.box(1, 0.04, 0.2, light, x * (1 - j / 9), 0.08, 3 + j * 0.8);
+    const orb = buildGuardianOrb(x, 1);
+    scene.add(orb.object);
+    interactables.push({
+      id: String(i),
+      x,
+      z: 2,
+      range: 4,
+      prompt: npc + " · " + name,
+      action: { type: "guardian" },
+    });
+    return orb;
+  });
+  for (let j = -3; j <= 3; j++) block(j * 6, -17, 4, 6 + ((j * j) % 7), 5, steel);
+  b.flush(scene);
+  let t = 0;
+  return {
+    colliders,
+    interactables,
+    bound: 22,
+    spawn: { x: 0, z: 10, rotY: Math.PI },
+    setQuality: (q) => guides.forEach((g) => g.setQuality(q)),
+    update(dt, x, z) {
+      t += dt;
+      guides.forEach((g) => g.update(dt, t, x, z));
+    },
+    onInteract: (id) => guides[Number(id)]?.greet(),
+  };
+}

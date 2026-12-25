@@ -90,9 +90,10 @@ export function createQuestSession(store?: ProgressStore): QuestSession {
     if (!store || !dirty()) return loadFailed ? load() : Promise.resolve();
     if (saving) return saving;
     clearTimeout(timer);
-    const sending = revision;
+    const actions = queue.slice(0, 64); // Batas replay() per transaksi, termasuk setelah offline.
+    const sending = savedRevision + actions.length;
     saving = store
-      .save(progress, queue.slice())
+      .save(progress, actions)
       .then((stored) => {
         queue.splice(0, sending - savedRevision);
         savedRevision = sending;

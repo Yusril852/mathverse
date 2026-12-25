@@ -1,5 +1,7 @@
 # Status fase
 
+**100% Firebase Spark sampai akhir proyek.** Semua fase wajib berjalan tanpa akun penagihan. Dilarang menambahkan Cloud Functions, Cloud Build, Artifact Registry, atau layanan lain yang memerlukan Blaze.
+
 ## Fase 1 (Fondasi): selesai
 Koneksi ke Firebase nyata diuji pemilik lewat `/status`.
 
@@ -132,4 +134,16 @@ UI latihan dan pembahasan (3D dan 2D), misi pengantar di Mode 2D. `typecheck`, `
 
 Beranda dan Jurnal Misi menampilkan progres. Menu Prestasi dan podium Aula Prestasi di Hub 3D atau 2D menampilkan lencana, koleksi hadiah, dan penguasaan kerajaan. Setiap misi selesai memberi satu medali. Koleksi dihitung ulang dari ringkasan privat. Penguasaan Aljabar dihitung dari jumlah soal unik benar dibandingkan dengan bank aktif. Geometri, Statistika, dan lima lencana menunggu materi. Inventaris kosmetik tetap di Fase 13.
 
-Lihat XP-LANGKAH-2.md untuk migrasi dan LEADERBOARD.md untuk sinkronisasi. Rilis memerlukan layanan xp-server, rules, dan hosting.
+Klien memakai transaksi Firestore untuk dua slot riwayat, ringkasan XP dan papan peringkat. Riwayat lama tetap terbaca. Empat indeks komposit perlu siap sebelum merilis Hosting. Gunakan `firebase.json` dan ikuti [panduan Spark](LEADERBOARD.md). Perubahan belum dirilis ke produksi.
+
+## Fase 10 · Kerajaan Aljabar
+
+Masuk dari Beranda siswa, kios Portal Utama atau pilar Aljabar. Peta 2D menyediakan tiga area dan tombol untuk masuk mode 3D. Gunakan joystick atau WASD, dekati robot lalu tekan Interaksi atau E.
+
+- Variable Factory bersama Vara. Susun ekspresi dengan seret atau ketuk.
+- Algebra Laboratory bersama Sigma. Seimbangkan koefisien dengan penggeser.
+- Equation Bridge bersama Delta. Bangun diagram panjang jembatan dan model persamaannya.
+
+Eksperimen memberi umpan balik lokal tanpa XP. Misi Repair the Algebra Machine memakai lima soal dasar pertama tiap subbab. Setelah semua 15 ID pernah benar, medali Teknisi Aljabar muncul di koleksi. ID lama dalam ringkasan progres ikut dihitung. Latihan bebas memakai seluruh 225 soal. Bank versi 1 tetap kompatibel dengan ID terdahulu. XP maksimal 2.310 termasuk tiga misi Hub.
+
+180 soal tambahan memakai 36 pola dengan lima variasi tiap pola. Periksa REVIEW_SOAL_FASE10.md sebelum dipakai di kelas. Rilis perlu pembaruan rules Firestore dan Hosting pada Spark. Belum deploy.

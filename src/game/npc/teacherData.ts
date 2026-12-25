@@ -66,7 +66,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "urutan",
         q: "Kerajaan mana yang sebaiknya dikunjungi dulu?",
-        a: "Semua gerbang masih terkunci dan akan dibuka bertahap. Urutan belajar yang Bapak sarankan: Aljabar, lalu Kesebangunan, lalu Data dan Diagram.",
+        a: "Gerbang Aljabar di utara sudah terbuka. Urutan belajar yang Bapak sarankan: Aljabar, lalu Kesebangunan, lalu Data dan Diagram.",
       },
       ASK_LESSON,
     ],
@@ -83,7 +83,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "menunggu",
         q: "Apa yang bisa kulakukan setelah misi selesai?",
-        a: "Jelajahi Hub dan coba melompati tangga kotak. Misi kerajaan segera hadir. Sapa Pak Yusril di dekat titik awal kalau ada yang ingin ditanyakan.",
+        a: "Jelajahi Hub dan coba melompati tangga kotak. Misi Aljabar tersedia di utara. Sapa Pak Yusril di dekat titik awal kalau ada yang ingin ditanyakan.",
       },
       ASK_LESSON,
     ],
@@ -141,7 +141,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "gate-aljabar": {
     place: "Gerbang Kerajaan Aljabar",
-    greeting: "Pilar Kerajaan Aljabar. Gerbangnya masih terkunci. Mau tahu apa di baliknya?",
+    greeting: "Vara menunggu di Variable Factory. Bantu perbaiki mesin aljabar!",
     questions: [
       {
         id: "isi",
@@ -151,7 +151,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "buka",
         q: "Kapan gerbangnya dibuka?",
-        a: "Gerbang ini masih terkunci dan segera hadir.",
+        a: "Gerbang sudah dibuka. Pilih Masuk Kerajaan Aljabar.",
       },
       ASK_LESSON,
     ],

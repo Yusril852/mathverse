@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { algebraBank } from "./algebra";
 import { reviewSheet } from "./reviewSheet";
 
-const FILE = "docs/REVIEW_SOAL_FASE8.md";
+const FILE = "docs/REVIEW_SOAL_FASE10.md";
 
 it("lembar tinjauan sama dengan bank soal", () => {
   const sheet = reviewSheet(algebraBank);

@@ -1,6 +1,4 @@
-import { httpsCallable } from "firebase/functions";
-import { xpFunctions } from "./xp";
-import type { Entry } from "@/learning/progression/leaderboard";
+import { boardGroups } from "./boardData";
 import {
   collection,
   doc,
@@ -10,6 +8,7 @@ import {
   orderBy,
   query,
   setDoc,
+  where,
 } from "firebase/firestore";
 import { requireFirebase } from "@/firebase/app";
 import { COLLECTIONS } from "@/firebase/collections";
@@ -20,18 +19,20 @@ export const setBoardEnabled = (enabled: boolean) => setDoc(settings(), { enable
 export const scopes = { all: "Semua", room: "Kelas", grade: "Angkatan", school: "Sekolah" };
 export type Scope = keyof typeof scopes;
 export async function loadBoard(scope: Scope = "all") {
-  if (scope !== "all") {
-    const result = await httpsCallable<{ scope: Scope }, Entry[] | null>(
-      xpFunctions(),
-      "scopedBoard",
-    )({ scope });
-    return result.data === null ? null : rankEntries(result.data);
-  }
+  const { db, auth } = requireFirebase();
   const config = await getDocFromServer(settings());
   if (config.exists() && config.get("enabled") !== true) return null;
+  const filters = [where("visible", "==", true)];
+  if (scope !== "all") {
+    if (!auth.currentUser) throw new Error("Silakan masuk kembali");
+    const user = (await getDocFromServer(doc(db, "users", auth.currentUser.uid))).data();
+    if (!user) return [];
+    filters.push(where(scope, "==", (await boardGroups(user))[scope]));
+  }
   const rows = await getDocsFromServer(
     query(
-      collection(requireFirebase().db, COLLECTIONS.leaderboard),
+      collection(db, COLLECTIONS.leaderboard),
+      ...filters,
       orderBy("xp", "desc"),
       limit(BOARD_SIZE),
     ),

@@ -1,0 +1,78 @@
+.algebra {
+  overflow: auto;
+  background: radial-gradient(ellipse at top, #202f69, #080f27);
+  padding-bottom: 32px;
+}
+.algebra h1 {
+  margin-top: 16px;
+}
+.algebra a:not(.btn) {
+  color: var(--cyan);
+}
+.algebra progress {
+  width: 100%;
+  accent-color: var(--cyan);
+}
+.algebra .area {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  background: #121f4a;
+  color: white;
+  border: 1px solid #415996;
+  border-left: 6px solid;
+  border-radius: 14px;
+  width: 100%;
+  padding: 16px;
+  margin: 12px 0;
+  gap: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.area small {
+  grid-column: 1/-1;
+  color: var(--muted);
+}
+.area b {
+  color: var(--gold);
+}
+.pieces,
+.factory-nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pieces button,
+.factory-nav button {
+  background: #324995;
+  border: 0;
+  padding: 12px;
+  color: white;
+  font: bold 16px system-ui;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.pieces button:disabled {
+  opacity: 0.4;
+}
+.tray {
+  text-align: center;
+  border: 2px dashed var(--cyan);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 14px 0;
+  font-size: 22px;
+}
+.factory-nav {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 5;
+  font-size: 14px;
+}
+.factory-nav span {
+  background: #081232df;
+  padding: 8px;
+  border-radius: 8px;
+}

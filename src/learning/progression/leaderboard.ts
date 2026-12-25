@@ -13,15 +13,15 @@ export function publicEntry(publicUsername: unknown, avatar: unknown, xp: unknow
     xp <= 0
   )
     return null;
+  return { publicUsername, avatar: publicAvatar(avatar), xp };
+}
+
+export function publicAvatar(avatar: unknown) {
   const a = avatar as { skin?: unknown; shirt?: unknown } | null;
   return {
-    publicUsername,
-    avatar: {
-      preset: "explorer",
-      skin: color(a?.skin, DEFAULT_AVATAR_CONFIG.skin),
-      shirt: color(a?.shirt, DEFAULT_AVATAR_CONFIG.shirt),
-    },
-    xp,
+    preset: "explorer",
+    skin: color(a?.skin, DEFAULT_AVATAR_CONFIG.skin),
+    shirt: color(a?.shirt, DEFAULT_AVATAR_CONFIG.shirt),
   };
 }
 export type Entry = NonNullable<ReturnType<typeof publicEntry>>;

@@ -32,9 +32,9 @@ describe("Prestasi siswa", () => {
       mastered: algebraBank.map((q) => q.id),
     });
     expect(p).toMatchObject({
-      remaining: 240,
-      xp: { total: 510 },
-      level: { level: 5, into: 10, needed: 250 },
+      remaining: 440,
+      xp: { total: 2310 },
+      level: { level: 10, into: 60, needed: 500 },
     });
     expect(p.achievements.map((a) => a.status)).toEqual(["unlocked", ...Array(5).fill("coming")]);
   });
@@ -45,7 +45,11 @@ it("hadiah dan penguasaan hanya dari progres unik", () => {
     quests: { completed: { [QUEST_IDS[0]!]: 1, palsu: 2 } },
     mastered: [...ids, ...ids, "asing"],
   });
-  expect(p.rewards).toEqual(["Medali · Selamat Datang", "Lencana · Algebra Explorer"]);
-  expect(p.mastery).toEqual({ correct: 45, total: 45 });
+  expect(p.rewards).toEqual([
+    "Medali · Teknisi Aljabar",
+    "Medali · Selamat Datang",
+    "Lencana · Algebra Explorer",
+  ]);
+  expect(p.mastery).toEqual({ correct: 225, total: 225 });
   expect(displayProgress().rewards).toEqual([]);
 });

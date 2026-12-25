@@ -1,3 +1,4 @@
+import { AlgebraPage } from "@/pages/AlgebraPage";
 import { LeaderboardPage } from "@/pages/LeaderboardPage";
 import { AchievementsPage } from "@/pages/student/AchievementsPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -18,6 +19,14 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          <Route
+            path={ROUTES.algebra}
+            element={
+              <RequireHome allow={["/student", "/admin"]}>
+                <AlgebraPage />
+              </RequireHome>
+            }
+          />
           <Route path={ROUTES.landing} element={<LandingPage />} />
           <Route path={ROUTES.login} element={<LoginPage />} />
           <Route path="/activate" element={<Navigate to="/login" replace />} />

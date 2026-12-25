@@ -52,6 +52,11 @@ export function TeacherDialog({
             )}
           </p>
           <p>{answer ? answer.a : (greeting ?? topic.greeting)}</p>
+          {(place === "gate-aljabar" || place === "main-portal") && (
+            <Link className="btn" to={ROUTES.algebra}>
+              Masuk Kerajaan Aljabar
+            </Link>
+          )}
           {place === "achievement-hall" && (
             <>
               <Link className="btn alt" to={ROUTES.leaderboard}>

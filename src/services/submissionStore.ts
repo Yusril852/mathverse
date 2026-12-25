@@ -1,4 +1,4 @@
-import { recordProgress } from "./xp";
+import { saveProgress } from "./xp";
 import type { Attempt } from "@/learning/progression/verify";
 import { TIMEOUT_MS } from "./progressStore";
 
@@ -12,22 +12,14 @@ export function practiceSaver(uid: string): PracticeSaver {
   return async (summary) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const write = recordProgress(uid, { kind: "practice", attempt: summary }).then(
-        () => "saved" as const,
+      const write = saveProgress(uid, { kind: "practice", attempt: summary }).then(
+        ({ status }) => status,
       );
       const slow = new Promise<SaveResult>((resolve) => {
         timer = setTimeout(() => resolve("pending"), TIMEOUT_MS);
       });
       return await Promise.race([write, slow]);
-    } catch (error) {
-      const failure = error as { code?: unknown; details?: { reason?: unknown } } | null;
-      if (
-        failure?.code === "functions/resource-exhausted" ||
-        failure?.code === "resource-exhausted"
-      ) {
-        const reason = failure.details?.reason;
-        if (reason === "cooldown" || reason === "limit") return reason;
-      }
+    } catch {
       return "failed";
     } finally {
       clearTimeout(timer);

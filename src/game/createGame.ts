@@ -1,3 +1,4 @@
+import { factory } from "./world/factory";
 import * as THREE from "three";
 import type { QualityLevel } from "@/config/quality";
 import { AnimationController } from "./avatar/animation";
@@ -30,6 +31,7 @@ export interface GameStats {
 }
 
 export interface GameOptions {
+  onStation?: (index: number) => void;
   quality: QualityLevel;
   avatar: AvatarAppearance;
   /** Titik mulai tersimpan; diabaikan bila tidak aman. */
@@ -78,9 +80,10 @@ export interface Game {
 export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const engine = createEngine(container, opts.quality);
   addLighting(engine.scene);
-  const world = buildHubWorld(engine.scene);
+  const world = opts.onStation ? factory(engine.scene) : buildHubWorld(engine.scene);
   world.setQuality(opts.quality);
   const crystals = createCrystalField();
+  if (opts.onStation) crystals.setState({ mode: "done", found: [] });
   engine.scene.add(crystals.object);
   const areas = new AreaTracker();
   let hint: number | null = null;
@@ -151,7 +154,8 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     if (it.action.type === "guardian") {
       world.onInteract(it.id);
       anim.play("interact");
-      opts.onGuardian();
+      if (opts.onStation) opts.onStation(Number(it.id));
+      else opts.onGuardian();
       return;
     }
     world.onInteract(it.id);

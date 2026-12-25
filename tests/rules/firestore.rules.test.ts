@@ -6,6 +6,7 @@ import {
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import {
+  type Firestore,
   collection,
   deleteDoc,
   doc,
@@ -20,7 +21,13 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { algebraBank } from "../../src/learning/questionBank/algebra";
+import { saveProgress, slotId } from "../../src/services/xp";
+import { boardRow } from "../../src/services/boardData";
+import { createProgress } from "../../src/game/quests/engine";
+import { parseSubmission } from "../../src/learning/assessment/submissionView";
 
 const ADMIN = "ysril852@gmail.com";
 let env: RulesTestEnvironment;
@@ -65,10 +72,7 @@ beforeEach(async () => {
     const db = ctx.firestore();
     for (const uid of ["s1", "s2"]) {
       await setDoc(doc(db, `users/${uid}`), studentDoc(uid));
-      await setDoc(
-        doc(db, `publicProfiles/${uid}`),
-        publicDoc(uid, `Prisma-${uid.toUpperCase()}ABC`),
-      );
+      await setDoc(doc(db, `publicProfiles/${uid}`), publicDoc(uid));
     }
     await setDoc(doc(db, "schoolRosters/smpn3kaliwungu"), {
       schoolName: "SMP Negeri 3 Kaliwungu",
@@ -232,112 +236,192 @@ describe("schoolRosters", () => {
   });
 });
 
-describe("playerProgress", () => {
-  const Q1 = "hub-selamat-datang";
-  const Q2 = "hub-jelajah";
-  const Q3 = "hub-kristal-angka";
-
-  const progress = (completed: Record<string, number> = {}, total = 0, over = {}) => ({
-    version: 1,
-    active: {},
-    completed,
-    unlockedAreas: [],
-    rewards: { xp: { total, bySource: total ? { quest: total } : {} }, items: [], badges: [] },
-    checkpoint: null,
+describe("Spark", () => {
+  const uid = "s1";
+  const Q1 = "hub-selamat-datang",
+    Q3 = "hub-kristal-angka";
+  const practice = (last = false) => ({
+    kind: "practice" as const,
+    attempt: {
+      bankVersion: 1,
+      questionIds: [1, 2, 3, 4, 5].map((n) => "alj-unsur-1-0" + n),
+      answers: [
+        null,
+        { type: "short-answer" as const, text: "-8" },
+        null,
+        null,
+        last ? { type: "short-answer" as const, text: "11" } : null,
+      ],
+    },
+  });
+  const stats = (over = {}) => ({
+    quests: createProgress(),
+    mastered: ["alj-unsur-1-02"],
+    xp: { total: 5, practice: 5, quest: 0 },
     updatedAt: serverTimestamp(),
     ...over,
   });
-  const mine = (uid = "s1") => doc(asUser(uid), `playerProgress/${uid}`);
-  const seed = (data: Record<string, unknown>) =>
-    env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "playerProgress/s1"), data));
-
-  it("pemilik membaca dokumen kosong, membuat, lalu memperbarui", async () => {
-    await assertSucceeds(getDoc(mine()));
-    await assertSucceeds(setDoc(mine(), progress()));
-    await assertSucceeds(setDoc(mine(), progress({ [Q1]: 1 }, 10)));
-    await assertSucceeds(getDoc(mine()));
+  async function pair(db: ReturnType<typeof asUser>, over = {}, row = {}) {
+    const batch = writeBatch(db);
+    batch.set(doc(db, "progressSummaries/s1"), stats(over));
+    batch.set(doc(db, "leaderboard/s1"), {
+      ...(await boardRow(studentDoc(uid), publicDoc(uid), 5)),
+      ...row,
+    });
+    return batch.commit();
+  }
+  it("progres lama hanya dibaca pemilik dan admin", async () => {
+    const ref = doc(asUser(uid), "playerProgress/s1");
+    await assertSucceeds(getDoc(ref));
+    await assertFails(setDoc(ref, createProgress()));
+    await assertFails(getDoc(doc(asUser("s2"), "playerProgress/s1")));
+    await assertSucceeds(getDoc(doc(asUser("admin", ADMIN), "playerProgress/s1")));
   });
-
-  it("menerima progres aktif dan checkpoint yang sah", async () => {
-    const active = {
-      [Q3]: {
-        startedAt: 5,
-        objectives: { "kumpul-kristal": 2 },
-        found: { "kumpul-kristal": ["kristal-angka-1", "kristal-angka-2"] },
-      },
+  it("dua tab, batas dua slot dan XP baru tetap atomik", async () => {
+    const db = asUser(uid);
+    // rules-unit-testing membungkus SDK modular dalam API compat.
+    const client = db as unknown as Firestore;
+    const results = await Promise.all([
+      saveProgress(uid, practice(), client),
+      saveProgress(uid, practice(), asUser(uid) as unknown as Firestore),
+    ]);
+    expect(results.map((x) => x.status).sort()).toEqual(["cooldown", "saved"]);
+    await new Promise((resolve) => setTimeout(resolve, 3200));
+    expect((await saveProgress(uid, practice(), client)).status).toBe("saved");
+    expect((await saveProgress(uid, practice(true), client)).status).toBe("limit");
+    expect((await getDoc(doc(db, "progressSummaries/s1"))).get("xp.total")).toBe(10);
+    const admin = asUser("admin", ADMIN);
+    expect((await getDoc(doc(admin, "leaderboard/s1"))).get("xp")).toBe(10);
+    const history = await getDocs(collection(admin, "submissions"));
+    expect(history.size).toBe(2);
+    for (const row of history.docs) expect(parseSubmission(row.id, row.data())?.score).toBe(1);
+    await saveProgress(
+      uid,
+      { kind: "quests", actions: [{ type: "accept", target: Q1 }], checkpoint: null },
+      client,
+    );
+    expect((await getDoc(doc(db, "progressSummaries/s1"))).get("quests.active")[Q1]).toBeDefined();
+  });
+  it("migrasi misi lama dengan kristal aktif dan latihan baru dalam satu transaksi", async () => {
+    const db = asUser(uid);
+    const quests = createProgress();
+    quests.completed = { [Q1]: 1, "hub-jelajah": 2 };
+    quests.rewards.xp = { total: 30, bySource: { quest: 30 } };
+    quests.checkpoint = { x: 1, z: 2, areaId: "plaza-utama" };
+    quests.active[Q3] = {
+      startedAt: 3,
+      objectives: { "kumpul-kristal": 1 },
+      found: { "kumpul-kristal": ["kristal-angka-1"] },
     };
-    await assertSucceeds(
-      setDoc(
-        mine(),
-        progress({ [Q1]: 1, [Q2]: 2 }, 30, {
-          active,
-          checkpoint: { x: -13.25, z: 3, areaId: null },
-        }),
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), "playerProgress/s1"), quests),
+    );
+    const client = db as unknown as Firestore;
+    expect((await saveProgress(uid, practice(), client)).status).toBe("saved");
+    expect((await getDoc(doc(db, "progressSummaries/s1"))).get("xp.total")).toBe(35);
+    await new Promise((resolve) => setTimeout(resolve, 3100));
+    expect((await saveProgress(uid, practice(true), client)).status).toBe("saved");
+    const saved = await getDoc(doc(db, "progressSummaries/s1"));
+    expect(saved.get("xp.total")).toBe(40);
+    expect(saved.get("quests")).toEqual(quests);
+  });
+  it("ringkasan privat dan XP papan harus cocok", async () => {
+    const db = asUser(uid),
+      ref = doc(db, "progressSummaries/s1");
+    await assertFails(setDoc(ref, stats()));
+    await assertFails(pair(db, {}, { xp: 6 }));
+    await assertFails(pair(db, {}, { room: "palsu" }));
+    await assertFails(pair(db, {}, { publicUsername: "Aljabar-ABCDE" }));
+    await assertSucceeds(pair(db));
+    await assertFails(deleteDoc(ref));
+    await assertFails(getDocs(collection(db, "progressSummaries")));
+    for (const other of [
+      asUser("s2"),
+      env.authenticatedContext(uid, { firebase: { sign_in_provider: "anonymous" } }).firestore(),
+      env.unauthenticatedContext().firestore(),
+    ]) {
+      await assertFails(getDoc(doc(other, "progressSummaries/s1")));
+      await assertFails(pair(other));
+    }
+    for (const bad of [
+      { mastered: ["x"] },
+      { mastered: ["alj-unsur-1-02", "alj-unsur-1-02"] },
+      { xp: { total: -1, practice: -1, quest: 0 } },
+      { xp: { total: 5, practice: 0, quest: 5 } },
+      { xp: 5 },
+      { updatedAt: 1 },
+      { extra: true },
+    ]) {
+      await assertFails(setDoc(ref, stats(bad)));
+    }
+    await assertFails(
+      pair(
+        db,
+        { mastered: [], xp: { total: 0, quest: 0, practice: 0 } },
+        { xp: 0, visible: false },
       ),
     );
+    await assertFails(updateDoc(doc(db, "leaderboard/s1"), { xp: 10 }));
   });
-
-  it("lintas uid dan tanpa login ditolak", async () => {
-    await seed(progress());
-    await assertFails(getDoc(doc(asUser("s2"), "playerProgress/s1")));
-    await assertFails(setDoc(doc(asUser("s2"), "playerProgress/s1"), progress()));
-    const anon = env.unauthenticatedContext().firestore();
-    await assertFails(getDoc(doc(anon, "playerProgress/s1")));
-    await assertFails(setDoc(doc(anon, "playerProgress/s1"), progress()));
+  it("menerima seluruh bank, misi dan checkpoint serta kueri tiap cakupan", async () => {
+    const db = asUser(uid);
+    const quests = createProgress();
+    quests.completed = { [Q1]: 1, "hub-jelajah": 2, [Q3]: 3 };
+    quests.rewards.xp = { total: 60, bySource: { quest: 60 } };
+    quests.checkpoint = { x: 2, z: 3, areaId: "plaza-utama" };
+    await assertSucceeds(
+      pair(
+        db,
+        {
+          quests,
+          mastered: algebraBank.map((q) => q.id),
+          xp: { total: 2310, quest: 60, practice: 2250 },
+        },
+        { xp: 2310 },
+      ),
+    );
+    const row = await boardRow(studentDoc(uid), publicDoc(uid), 2310);
+    for (const field of ["room", "grade", "school"] as const) {
+      const q = query(
+        collection(db, "leaderboard"),
+        where("visible", "==", true),
+        where(field, "==", row[field]),
+        orderBy("xp", "desc"),
+        limit(10),
+      );
+      expect((await getDocs(q)).size).toBe(1);
+    }
   });
-
-  it("login anonim ditolak walau uid cocok", async () => {
-    const db = env
-      .authenticatedContext("a1", { firebase: { sign_in_provider: "anonymous", identities: {} } })
-      .firestore();
-    await assertFails(getDoc(doc(db, "playerProgress/a1")));
-    await assertFails(setDoc(doc(db, "playerProgress/a1"), progress()));
+  it("akun nonaktif ditolak", async () => {
+    await updateDoc(doc(asUser("admin", ADMIN), "users/s1"), { isActive: false });
+    await assertFails(pair(asUser(uid)));
+    await assertFails(getDoc(doc(asUser(uid), "progressSummaries/s1")));
   });
-
-  it("admin hanya membaca milik orang lain, tetapi boleh menyimpan progresnya sendiri", async () => {
-    await seed(progress());
-    const db = asUser("adm", ADMIN, true);
-    await assertSucceeds(getDoc(doc(db, "playerProgress/s1")));
-    await assertFails(setDoc(doc(db, "playerProgress/s1"), progress({ [Q1]: 1 }, 10)));
-    await assertFails(deleteDoc(doc(db, "playerProgress/s1")));
-    await assertSucceeds(setDoc(doc(db, "playerProgress/adm"), progress()));
+  it("koreksi nama dan status admin memperbarui papan", async () => {
+    await pair(asUser(uid));
+    const admin = asUser("admin", ADMIN);
+    const batch = writeBatch(admin);
+    const publicUsername = "Prisma-7K4M2";
+    batch.update(doc(admin, "users/s1"), { publicUsername, isActive: false });
+    batch.update(doc(admin, "publicProfiles/s1"), { publicUsername });
+    batch.update(doc(admin, "leaderboard/s1"), { publicUsername, visible: false });
+    await assertSucceeds(batch.commit());
   });
-
-  it("pemilik tidak bisa menghapus dokumen", async () => {
-    await seed(progress());
-    await assertFails(deleteDoc(mine()));
+  it("misi selesai dan XP misi sah", async () => {
+    const db = asUser(uid);
+    const quests = createProgress();
+    quests.completed[Q1] = 1;
+    quests.rewards.xp = { total: 10, bySource: { quest: 10 } };
+    await assertSucceeds(
+      pair(db, { quests, xp: { total: 15, quest: 10, practice: 5 } }, { xp: 15 }),
+    );
+    await assertFails(pair(db));
   });
-
-  it("misi selesai tidak bisa dihapus atau diulang", async () => {
-    await seed(progress({ [Q1]: 1 }, 10));
-    await assertFails(setDoc(mine(), progress({}, 10)));
-    await assertFails(setDoc(mine(), progress({ [Q1]: 2 }, 10)));
-    await assertFails(setDoc(mine(), progress({ [Q2]: 3 }, 20)));
-    await assertSucceeds(setDoc(mine(), progress({ [Q1]: 1, [Q2]: 3 }, 30)));
-  });
-
-  it("XP tidak turun, tidak melompat, tidak melewati batas", async () => {
-    await assertFails(setDoc(mine(), progress({}, 10)));
-    await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 31)));
-    await seed(progress({ [Q1]: 1 }, 10));
-    await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 9)));
-    await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 11)));
-    await assertFails(setDoc(mine(), progress({ [Q1]: 1, [Q2]: 2 }, 41)));
-    await assertFails(setDoc(mine(), progress({ [Q1]: 1, [Q2]: 2, [Q3]: 3 }, 61)));
-    await assertSucceeds(setDoc(mine(), progress({ [Q1]: 1, [Q2]: 2, [Q3]: 3 }, 60)));
-  });
-
-  it("bySource.quest harus sama dengan total dan tanpa sumber lain", async () => {
-    const bad = (bySource: Record<string, number>) =>
-      progress({ [Q1]: 1 }, 10, {
-        rewards: { xp: { total: 10, bySource }, items: [], badges: [] },
-      });
-    await assertFails(setDoc(mine(), bad({})));
-    await assertFails(setDoc(mine(), bad({ quest: 9 })));
-    await assertFails(setDoc(mine(), bad({ quest: 10, bonus: 0 })));
-  });
-
-  it("menolak bentuk, ukuran, dan nilai yang tidak sah", async () => {
+  it("bentuk misi tidak sah ditolak", async () => {
+    const db = asUser(uid);
+    await pair(db);
+    const invalid = (over: object) =>
+      setDoc(doc(db, "progressSummaries/s1"), stats({ quests: { ...createProgress(), ...over } }));
     const active = (objectives: Record<string, unknown>, found = {}) => ({
       startedAt: 1,
       objectives,
@@ -360,9 +444,9 @@ describe("playerProgress", () => {
       { checkpoint: { x: 0, z: 0, areaId: "x".repeat(100) } },
       { checkpoint: { x: 0, z: 0 } },
     ]) {
-      await assertFails(setDoc(mine(), progress({}, 0, over)));
+      await assertFails(invalid(over));
     }
-    await assertFails(setDoc(mine(), progress({ [Q1]: 1 }, 10, { active: { [Q1]: active({}) } })));
+    await assertFails(invalid({ completed: { [Q1]: 1 }, active: { [Q1]: active({}) } }));
   });
 });
 
@@ -371,6 +455,8 @@ describe("submissions", () => {
   const entry = (over: Record<string, unknown> = {}) => ({
     uid: "s1",
     kind: "latihan-mandiri",
+    attempt: 1,
+    verificationMode: "client-spark",
     subtopic: "unsur-aljabar",
     difficulty: 1,
     bankVersion: 1,
@@ -380,12 +466,32 @@ describe("submissions", () => {
     createdAt: serverTimestamp(),
     ...over,
   });
-  const at = (db: ReturnType<typeof asUser>, id = "a") => doc(db, `submissions/${id}`);
+  const at = (db: ReturnType<typeof asUser>, id = "spark_unsur-aljabar_1_1_s1") =>
+    doc(db, `submissions/${id}`);
   const anonymous = () =>
     env.authenticatedContext("s1", { firebase: { sign_in_provider: "anonymous" } }).firestore();
-  const seed = () =>
-    env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "submissions/a"), entry()));
+  const seed = () => env.withSecurityRulesDisabled((ctx) => setDoc(at(ctx.firestore()), entry()));
 
+  it("ID acak lama tetap terbaca, slot palsu dan klik cepat ditolak", async () => {
+    const db = asUser("s1");
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), "submissions/legacy"), entry()),
+    );
+    await assertSucceeds(getDoc(at(db, "legacy")));
+    await assertFails(setDoc(at(db, "random"), entry()));
+    await assertFails(setDoc(at(db, "spark_unsur-aljabar_1_3_s1"), entry({ attempt: 3 })));
+    const second = at(db, "spark_unsur-aljabar_1_2_s1");
+    await assertFails(setDoc(second, entry({ attempt: 2 })));
+    await setDoc(at(db), entry());
+    await assertFails(setDoc(second, entry({ attempt: 2 })));
+    await assertFails(setDoc(at(db), entry()));
+  });
+  it("slot valid tetap privat dan wajib milik siswa aktif", async () => {
+    await assertFails(setDoc(at(anonymous()), entry()));
+    await assertFails(setDoc(at(asUser("s2")), entry()));
+    await updateDoc(doc(asUser("admin", ADMIN), "users/s1"), { isActive: false });
+    await assertFails(setDoc(at(asUser("s1")), entry()));
+  });
   it("klien tidak dapat memberi tanda verifikasi server", async () => {
     await assertFails(setDoc(at(asUser("s1")), entry({ verified: true })));
   });
@@ -405,10 +511,12 @@ describe("submissions", () => {
     ] as const;
     for (const [subtopic, code] of groups) {
       for (const difficulty of [1, 2, 3]) {
-        const questionIds = [3, 1, 5, 2, 4].map((n) => `alj-${code}-${difficulty}-0${n}`);
+        const questionIds = [25, 11, 6, 2, 4].map(
+          (n) => `alj-${code}-${difficulty}-${String(n).padStart(2, "0")}`,
+        );
         await assertSucceeds(
           setDoc(
-            at(asUser("s1"), `${code}${difficulty}`),
+            at(asUser("s1"), slotId("s1", { subtopic, difficulty: difficulty as 1 | 2 | 3 }, 1)),
             entry({ subtopic, difficulty, questionIds }),
           ),
         );
@@ -431,12 +539,12 @@ describe("submissions", () => {
     await assertFails(setDoc(doc(guest, "submissions/b"), entry()));
   });
 
-  it("admin membaca semua dan hanya membuat miliknya", async () => {
+  it("admin membaca semua, tanpa membuat riwayat", async () => {
     await seed();
     const admin = () => asUser("admin1", ADMIN);
     await assertSucceeds(getDoc(at(admin())));
     await assertSucceeds(getDocs(collection(admin(), "submissions")));
-    await assertSucceeds(setDoc(at(admin(), "b"), entry({ uid: "admin1" })));
+    await assertFails(setDoc(at(admin(), "b"), entry({ uid: "admin1" })));
     await assertFails(setDoc(at(admin(), "c"), entry()));
   });
 
@@ -480,37 +588,22 @@ describe("submissions", () => {
   });
 });
 
-describe("Ringkasan privat", () => {
-  it("hanya pemilik dapat membaca satu dokumen, tanpa akses tulis", async () => {
-    const path = "progressSummaries/s1";
-    await env.withSecurityRulesDisabled(async (ctx) =>
-      setDoc(doc(ctx.firestore(), path), { xp: 5 }),
-    );
-    const owner = asUser("s1");
-    await assertSucceeds(getDoc(doc(owner, path)));
-    await assertFails(getDocs(collection(owner, "progressSummaries")));
-    for (const db of [
-      asUser("s2"),
-      asUser("admin", ADMIN),
-      env.unauthenticatedContext().firestore(),
-    ]) {
-      await assertFails(getDoc(doc(db, path)));
-    }
-    await assertFails(setDoc(doc(owner, path), { mastered: ["palsu"] }));
-    await assertFails(updateDoc(doc(owner, path), { xp: 999 }));
-    await assertFails(deleteDoc(doc(owner, path)));
-    await assertFails(setDoc(doc(asUser("s2"), "progressSummaries/s2"), { xp: 999 }));
-  });
-});
-
 describe("Papan peringkat", () => {
   const row = {
     publicUsername: "Aljabar-7K4M2",
     avatar: { preset: "explorer", skin: "#abcdef", shirt: "#123456" },
     xp: 50,
+    visible: true,
   };
   const board = (db: ReturnType<typeof asUser>, n = 10) =>
-    getDocs(query(collection(db, "leaderboard"), orderBy("xp", "desc"), limit(n)));
+    getDocs(
+      query(
+        collection(db, "leaderboard"),
+        where("visible", "==", true),
+        orderBy("xp", "desc"),
+        limit(n),
+      ),
+    );
   beforeEach(async () =>
     env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
@@ -524,6 +617,7 @@ describe("Papan peringkat", () => {
     await assertSucceeds(board(db));
     await assertSucceeds(board(asUser("admin", ADMIN)));
     await assertFails(board(db, 11));
+    await assertFails(getDocs(query(collection(db, "leaderboard"), where("visible", "==", true))));
     await assertFails(getDocs(collection(db, "leaderboard")));
     await assertFails(getDoc(doc(db, "leaderboard/random")));
     await assertFails(getDoc(doc(db, "leaderboardKeys/s1")));

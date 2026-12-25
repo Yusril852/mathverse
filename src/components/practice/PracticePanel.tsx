@@ -57,13 +57,17 @@ function correctAnswer(q: Question): string {
 }
 
 export function PracticePanel({
+  initialTopic = "unsur-aljabar",
+  mission,
   onClose,
   onSave,
 }: {
+  initialTopic?: SubtopicId;
+  mission?: Question[];
   onClose: () => void;
   onSave?: PracticeSaver;
 }) {
-  const [subtopic, setSubtopic] = useState<SubtopicId>("unsur-aljabar");
+  const [subtopic, setSubtopic] = useState<SubtopicId>(initialTopic);
   const [difficulty, setDifficulty] = useState<Difficulty>(1);
   const [state, setState] = useState<PracticeState | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
@@ -104,7 +108,7 @@ export function PracticePanel({
     reset();
     session.current += 1;
     setSave("none");
-    const fresh = startPractice(algebraBank, { subtopic, difficulty, history: seen });
+    const fresh = startPractice(mission ?? algebraBank, { subtopic, difficulty, history: seen });
     seen.push(...fresh.items.map((i) => i.question.id));
     setState(fresh);
   };
@@ -167,7 +171,8 @@ export function PracticePanel({
         </header>
 
         <div className="dialog-body" ref={body}>
-          {!state && (
+          {!state && mission && <p>Misi mesin · {ALGEBRA_SUBTOPICS[subtopic]} · 5 soal</p>}
+          {!state && !mission && (
             <>
               <fieldset>
                 <legend>Pilih subbab</legend>

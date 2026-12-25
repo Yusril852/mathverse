@@ -1,3 +1,4 @@
+import { repair } from "@/learning/algebra/mission";
 import { QUESTS } from "@/content/quests";
 import { sanitizeProgress } from "@/game/quests/sanitize";
 import { algebraBank } from "@/learning/questionBank/algebra";
@@ -19,6 +20,7 @@ export function displayProgress(data?: { quests?: unknown; mastered?: unknown })
     ),
   }));
   const rewards = [
+    ...(repair(mastered).done ? ["Medali · Teknisi Aljabar"] : []),
     ...QUESTS.filter((q) => Object.hasOwn(completedQuests, q.questId)).map(
       (q) => "Medali · " + q.name,
     ),
