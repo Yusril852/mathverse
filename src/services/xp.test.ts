@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { algebraBank } from "@/learning/questionBank/algebra";
+import { questionBank } from "@/learning/questionBank/all";
 import { boardGroups } from "./boardData";
 import { chooseSlot, slotId } from "./xp";
 
@@ -8,9 +8,9 @@ describe("Spark", () => {
   it("membedakan semua slot berdasarkan siswa, subbab, tingkat dan percobaan", () => {
     const ids = new Set<string>();
     for (const uid of ["u_1", "u_2"])
-      for (const q of algebraBank)
+      for (const q of questionBank)
         for (const slot of [1, 2] as const) ids.add(slotId(uid, q, slot));
-    expect(ids.size).toBe(36);
+    expect(ids.size).toBe(72);
     expect(ids.has("spark_unsur-aljabar_1_2_u_1")).toBe(true);
   });
   it("menjaga jeda tiga detik termasuk retry transaksi", () => {
@@ -36,7 +36,7 @@ describe("Spark", () => {
       const line = rules.split("\n").find((l) => l.includes("function level" + n + "Ids()"))!;
       const ids = line.split("'")[1]!.split(",").sort();
       expect(ids).toEqual(
-        algebraBank
+        questionBank
           .filter((q) => q.difficulty === n)
           .map((q) => q.id)
           .sort(),

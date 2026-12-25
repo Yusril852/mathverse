@@ -161,7 +161,11 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
       );
     info(
       p.place,
-      p.place === "gate-aljabar" ? "Masuk Kerajaan Aljabar" : `Baca pilar ${p.name} (segera hadir)`,
+      p.place === "gate-geometri"
+        ? "Masuk Kerajaan Geometri"
+        : p.place === "gate-aljabar"
+          ? "Masuk Kerajaan Aljabar"
+          : `Baca pilar ${p.name} (segera hadir)`,
       p,
       { x: p.fx, z: p.fz },
       4.1,

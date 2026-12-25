@@ -49,6 +49,9 @@ export const isian = (
 ): Draft => ({ level, prompt, explanation, body: { type: "short-answer", answer } });
 
 const CODE: Record<SubtopicId, string> = {
+  sudut: "angle",
+  sebangun: "scale",
+  segitiga: "triangle",
   "unsur-aljabar": "unsur",
   "operasi-aljabar": "operasi",
   "pemodelan-aljabar": "model",

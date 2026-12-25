@@ -1,6 +1,6 @@
 /** Lembar tinjauan Markdown dibuat dari bank soal agar tidak berbeda dengan kode. */
 import { displayKey } from "./fraction";
-import { ALGEBRA_SUBTOPICS, type AnswerKey, type Question } from "./types";
+import { TOPICS, type AnswerKey, type Question } from "./types";
 
 const TYPE = {
   "multiple-choice": "Pilihan ganda",
@@ -48,7 +48,7 @@ export function reviewSheet(bank: readonly Question[]): string {
   ];
   let section = "";
   for (const q of bank) {
-    const title = `${ALGEBRA_SUBTOPICS[q.subtopic]}, tingkat ${q.difficulty}`;
+    const title = `${TOPICS[q.subtopic]}, tingkat ${q.difficulty}`;
     if (title !== section)
       out.push("", `## ${(section = title)}`, "", `Tujuan: ${q.learningObjective}.`);
     out.push("", `### ${q.id} (${TYPE[q.type]}, ${q.cognitiveLevel})`, "", q.prompt, "");

@@ -1,3 +1,4 @@
+import { geometryBank, sites } from "@/learning/geometry/bank";
 import { repair } from "@/learning/algebra/mission";
 import { QUESTS } from "@/content/quests";
 import { sanitizeProgress } from "@/game/quests/sanitize";
@@ -32,6 +33,14 @@ export function displayProgress(data?: { quests?: unknown; mastered?: unknown })
   };
   return {
     ...result,
+    geometry: geometryBank.filter((q) => mastered.has(q.id)).length,
+    geoTopics: sites.map((s) => ({
+      id: s.topic,
+      count: Math.min(
+        5,
+        geometryBank.filter((q) => q.subtopic === s.topic && mastered.has(q.id)).length,
+      ),
+    })),
     rewards,
     mastery,
     topics,

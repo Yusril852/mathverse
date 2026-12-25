@@ -9,6 +9,7 @@ export const ROUTES = {
   leaderboard: "/leaderboard",
   admin: "/admin",
   hub: "/hub",
+  geometry: "/geometry",
   algebra: "/algebra",
   status: "/status",
 } as const;

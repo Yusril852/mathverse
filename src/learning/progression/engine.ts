@@ -3,7 +3,7 @@
  * selesai dan id soal yang pernah benar; angka XP kiriman klien tidak dipakai.
  */
 import { QUESTS } from "@/content/quests/quests";
-import { algebraBank } from "@/learning/questionBank/algebra";
+import { questionBank } from "@/learning/questionBank/all";
 import type { Question } from "@/learning/questionBank/types";
 import {
   COMING_ACHIEVEMENTS,
@@ -39,7 +39,7 @@ export interface Progression {
   achievements: Achievement[];
 }
 
-const BANK = new Map(algebraBank.map((q) => [q.id, q]));
+const BANK = new Map(questionBank.map((q) => [q.id, q]));
 
 /** Gabungkan hasil sesi ke daftar soal yang sudah dikuasai; id di luar bank diabaikan. */
 export function masteredQuestions(
@@ -90,13 +90,20 @@ export function computeProgression(input: {
     target,
   };
 
+  const badges = COMING_ACHIEVEMENTS.slice(0, 2).map((a, i): Achievement => {
+    const count = (id: string) => Math.min(5, known.filter((q) => q.subtopic === id).length);
+    const progress = i === 0 ? count("sudut") : count("sebangun") + count("segitiga");
+    const target = i === 0 ? 5 : 10;
+    return { ...a, target, progress, status: progress === target ? "unlocked" : "locked" };
+  });
   const total = quest + practice;
   return {
     xp: { total, quest, practice },
     level: levelFor(total),
     achievements: [
       explorer,
-      ...COMING_ACHIEVEMENTS.map((a) => ({
+      ...badges,
+      ...COMING_ACHIEVEMENTS.slice(2).map((a) => ({
         ...a,
         status: "coming" as const,
         progress: 0,

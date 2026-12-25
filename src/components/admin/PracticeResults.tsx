@@ -7,15 +7,15 @@ import {
   type SubmissionFilter,
   type SubmissionRow,
 } from "@/learning/assessment/submissionView";
-import { algebraBank } from "@/learning/questionBank/algebra";
-import { ALGEBRA_SUBTOPICS, type Difficulty, type SubtopicId } from "@/learning/questionBank/types";
+import { questionBank } from "@/learning/questionBank/all";
+import { TOPICS, type Difficulty, type SubtopicId } from "@/learning/questionBank/types";
 import { CLASS_IDS, SMPN3, classLabel } from "@/school/constants";
 import { errorMessage } from "@/services/errors";
 import { listSubmissions } from "@/services/submissionAdmin";
 import type { UserProfile } from "@/types";
 
 const OUTCOME = { correct: "Benar", incorrect: "Belum tepat", skipped: "Dilewati" } as const;
-const PROMPTS = new Map(algebraBank.map((q) => [q.id, q.prompt]));
+const PROMPTS = new Map(questionBank.map((q) => [q.id, q.prompt]));
 
 export function PracticeResults({ students }: { students: readonly UserProfile[] }) {
   const [rows, setRows] = useState<SubmissionRow[]>([]);
@@ -80,7 +80,7 @@ export function PracticeResults({ students }: { students: readonly UserProfile[]
         }
       >
         <option value="">Semua subbab</option>
-        {Object.entries(ALGEBRA_SUBTOPICS).map(([id, name]) => (
+        {Object.entries(TOPICS).map(([id, name]) => (
           <option key={id} value={id}>
             {name}
           </option>
@@ -121,7 +121,7 @@ export function PracticeResults({ students }: { students: readonly UserProfile[]
                 {r.createdAt?.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
               </div>
               <div>
-                {ALGEBRA_SUBTOPICS[r.subtopic]}, tingkat {r.difficulty}
+                {TOPICS[r.subtopic]}, tingkat {r.difficulty}
               </div>
               <div>
                 Benar {r.score} dari {r.questions.length}, dilewati {r.skipped}

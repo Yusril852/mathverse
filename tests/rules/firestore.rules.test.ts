@@ -504,22 +504,40 @@ describe("submissions", () => {
   });
 
   it("menerima semua subbab dan tingkat, urutan soal bebas", async () => {
+    const geoIds = [1, 2, 3, 4, 5].map((n) => `geo-angle-1-0${n}`);
+    await assertFails(getDoc(at(asUser("s1"), "spark_sudut_1_1_s2")));
+    await assertFails(
+      setDoc(
+        at(asUser("s1"), "spark_sudut_1_1_s1"),
+        entry({ subtopic: "sudut", questionIds: ids }),
+      ),
+    );
+    await assertFails(setDoc(at(asUser("s1")), entry({ questionIds: geoIds })));
+    await assertFails(
+      setDoc(
+        at(asUser("s1"), "spark_sudut_1_3_s1"),
+        entry({ subtopic: "sudut", attempt: 3, questionIds: geoIds }),
+      ),
+    );
     const groups = [
-      ["unsur-aljabar", "unsur"],
-      ["operasi-aljabar", "operasi"],
-      ["pemodelan-aljabar", "model"],
+      ["alj", "unsur-aljabar", "unsur"],
+      ["alj", "operasi-aljabar", "operasi"],
+      ["alj", "pemodelan-aljabar", "model"],
+      ["geo", "sudut", "angle"],
+      ["geo", "sebangun", "scale"],
+      ["geo", "segitiga", "triangle"],
     ] as const;
-    for (const [subtopic, code] of groups) {
+    for (const [domain, subtopic, code] of groups) {
       for (const difficulty of [1, 2, 3]) {
         const questionIds = [25, 11, 6, 2, 4].map(
-          (n) => `alj-${code}-${difficulty}-${String(n).padStart(2, "0")}`,
+          (n) => `${domain}-${code}-${difficulty}-${String(n).padStart(2, "0")}`,
         );
-        await assertSucceeds(
-          setDoc(
-            at(asUser("s1"), slotId("s1", { subtopic, difficulty: difficulty as 1 | 2 | 3 }, 1)),
-            entry({ subtopic, difficulty, questionIds }),
-          ),
+        const ref = at(
+          asUser("s1"),
+          slotId("s1", { subtopic, difficulty: difficulty as 1 | 2 | 3 }, 1),
         );
+        await assertSucceeds(getDoc(ref));
+        await assertSucceeds(setDoc(ref, entry({ subtopic, difficulty, questionIds })));
       }
     }
   });

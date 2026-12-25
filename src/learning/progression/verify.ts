@@ -6,7 +6,7 @@ import type { GameEvent, PlayerProgress } from "@/game/quests/types";
 import { gradeAnswer, type Answer } from "@/learning/assessment/grade";
 import { PRACTICE_SIZE, type Outcome } from "@/learning/assessment/practice";
 import type { PracticeSummary } from "@/learning/assessment/submission";
-import { algebraBank, BANK_VERSION } from "@/learning/questionBank/algebra";
+import { questionBank, BANK_VERSION } from "@/learning/questionBank/all";
 import { computeProgression, masteredQuestions } from "./engine";
 
 export type Action = GameEvent | { type: "accept" | "turnIn"; target: string };
@@ -32,11 +32,11 @@ export function gradeSession({ questionIds, answers, bankVersion }: Attempt): Pr
       Array.isArray(answers) &&
       answers.length === PRACTICE_SIZE,
   );
-  const first = algebraBank.find((q) => q.id === questionIds[0]);
+  const first = questionBank.find((q) => q.id === questionIds[0]);
   check(first);
   const { subtopic, difficulty } = first;
   const outcomes = questionIds.map((id, i): Outcome => {
-    const q = algebraBank.find((q) => q.id === id);
+    const q = questionBank.find((q) => q.id === id);
     check(q && q.subtopic === subtopic && q.difficulty === difficulty);
     const a = answers[i];
     if (a === null) return "skipped";

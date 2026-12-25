@@ -9,7 +9,13 @@ export const ALGEBRA_SUBTOPICS = {
   "operasi-aljabar": "Sifat-sifat dan operasi aljabar",
   "pemodelan-aljabar": "Pemodelan dengan bentuk aljabar",
 } as const;
-export type SubtopicId = keyof typeof ALGEBRA_SUBTOPICS;
+export const TOPICS = {
+  ...ALGEBRA_SUBTOPICS,
+  sudut: "Hubungan antarsudut",
+  sebangun: "Arti kesebangunan",
+  segitiga: "Kesebangunan pada segitiga",
+} as const;
+export type SubtopicId = keyof typeof TOPICS;
 
 /** Bentuk penulisan bilangan. `mixed` = pecahan campuran, mis. "1 1/2". */
 export type NumberForm = "integer" | "decimal" | "fraction" | "mixed";

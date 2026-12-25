@@ -20,6 +20,14 @@ export function App() {
       <AuthProvider>
         <Routes>
           <Route
+            path={ROUTES.geometry}
+            element={
+              <RequireHome allow={["/student", "/admin"]}>
+                <AlgebraPage geometry />
+              </RequireHome>
+            }
+          />
+          <Route
             path={ROUTES.algebra}
             element={
               <RequireHome allow={["/student", "/admin"]}>

@@ -36,7 +36,12 @@ describe("Prestasi siswa", () => {
       xp: { total: 2310 },
       level: { level: 10, into: 60, needed: 500 },
     });
-    expect(p.achievements.map((a) => a.status)).toEqual(["unlocked", ...Array(5).fill("coming")]);
+    expect(p.achievements.map((a) => a.status)).toEqual([
+      "unlocked",
+      "locked",
+      "locked",
+      ...Array(3).fill("coming"),
+    ]);
   });
 });
 it("hadiah dan penguasaan hanya dari progres unik", () => {

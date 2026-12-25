@@ -1,3 +1,10 @@
+import { sites, geometryBank } from "@/learning/geometry/bank";
+import { GeometryLab } from "@/components/GeometryLab";
+type Station = AlgebraStation | (typeof sites)[number];
+const tasks = (s: Station) =>
+  s.code === "angle" || s.code === "scale" || s.code === "triangle"
+    ? geometryBank.filter((q) => q.subtopic === s.topic && q.difficulty === 1).slice(0, 5)
+    : algebraTasks(s);
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { doc, onSnapshot } from "firebase/firestore";
@@ -8,7 +15,11 @@ import { TouchInput } from "@/game/controls/touch";
 import { TouchControls } from "@/components/TouchControls";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { createGame, type Game } from "@/game/createGame";
-import { repair, stations, tasks, type Station } from "@/learning/algebra/mission";
+import {
+  stations as algebraSites,
+  tasks as algebraTasks,
+  type Station as AlgebraStation,
+} from "@/learning/algebra/mission";
 import { practiceSaver } from "@/services/submissionStore";
 import { PracticePanel } from "@/components/practice/PracticePanel";
 import "./algebra.css";
@@ -115,7 +126,8 @@ function Workshop({ station }: { station: Station }) {
   );
 }
 
-export function AlgebraPage() {
+export function AlgebraPage({ geometry = false }: { geometry?: boolean }) {
+  const stations: readonly Station[] = geometry ? sites : algebraSites;
   const { user, isAdmin } = useAuth();
   const uid = user?.uid;
   const [mode, setMode] = useState<"map" | "3d">("map");
@@ -128,7 +140,8 @@ export function AlgebraPage() {
   const touch = matchMedia("(pointer:coarse)").matches;
   const ref = useRef<HTMLDivElement>(null);
   const game = useRef<Game | null>(null);
-  const progress = repair(ids);
+  const counts = stations.map((s) => tasks(s).filter((q) => ids.includes(q.id)).length);
+  const progress = { counts, done: counts.every((n) => n === 5) };
   useEffect(() => {
     if (!uid || isAdmin) return;
     return onSnapshot(
@@ -143,6 +156,7 @@ export function AlgebraPage() {
     if (mode !== "3d" || !ref.current) return;
     try {
       const g = createGame(ref.current, {
+        geometry,
         quality: "low",
         avatar: DEFAULT_AVATAR_CONFIG,
         touch: touch ? input : undefined,
@@ -165,7 +179,7 @@ export function AlgebraPage() {
       setMode("map");
       setError("Mode 3D tidak tersedia. Gunakan peta 2D.");
     }
-  }, [mode, input, touch]);
+  }, [mode, input, touch, geometry, stations]);
   useEffect(() => {
     game.current?.setPaused(!!station);
     input.releaseAll();
@@ -193,20 +207,24 @@ export function AlgebraPage() {
                 ? touch
                   ? prompt
                   : "E · " + prompt
-                : "Kiri · Pabrik   |   Tengah · Lab   |   Kanan · Jembatan"}
+                : geometry
+                  ? "Kiri · Kuil | Tengah · Menara | Kanan · Kota"
+                  : "Kiri · Pabrik   |   Tengah · Lab   |   Kanan · Jembatan"}
             </span>
           </div>
         </>
       ) : (
         <div className="page">
           <Link to={ROUTES.hub}>← Central Hub</Link>
-          <h1>Kerajaan Aljabar</h1>
+          <h1>Kerajaan {geometry ? "Geometri" : "Aljabar"}</h1>
           <section className="card">
-            <h3>Repair the Algebra Machine</h3>
+            <h3>{geometry ? "Pulihkan Kota Geometri" : "Repair the Algebra Machine"}</h3>
             <p>
               {progress.done
-                ? "Mesin kembali menyala! Medali Teknisi Aljabar diraih."
-                : "Perbaiki tiga modul. Jawab lima soal misi di setiap area dengan benar. Jawaban benar tetap dihitung saat mengulang."}
+                ? geometry
+                  ? "Kota Geometri pulih!"
+                  : "Mesin kembali menyala! Medali Teknisi Aljabar diraih."
+                : "Selesaikan tiga area. Jawab lima soal misi di setiap area dengan benar. Jawaban benar tetap dihitung saat mengulang."}
             </p>
             <progress
               aria-label="Perbaikan mesin"
@@ -217,7 +235,7 @@ export function AlgebraPage() {
             {error && <p role="alert">{error}</p>}
           </section>
           <button className="btn" onClick={() => setMode("3d")}>
-            Jelajahi pabrik 3D
+            Jelajahi {geometry ? "kota" : "pabrik"} 3D
           </button>
           <p className="small muted">
             Gunakan joystick atau WASD. Dekati robot dan tekan Interaksi atau E. Untuk mode 2D pilih
@@ -268,7 +286,11 @@ export function AlgebraPage() {
                 </p>
                 <section className="card">
                   <h3>Eksperimen</h3>
-                  <Workshop key={station.code} station={station} />
+                  {geometry ? (
+                    <GeometryLab code={station.code} />
+                  ) : (
+                    <Workshop key={station.code} station={station} />
+                  )}
                 </section>
                 <button className="btn" onClick={() => setQuiz("mission")}>
                   Kerjakan misi · {progress.counts[stations.indexOf(station)]}/5
@@ -276,7 +298,7 @@ export function AlgebraPage() {
                 <button className="btn alt" onClick={() => setQuiz("free")}>
                   Latihan tiga tingkat
                 </button>
-                <p role="status">{progress.done ? "Mesin berhasil diperbaiki!" : error}</p>
+                <p role="status">{progress.done ? "Semua misi selesai!" : error}</p>
               </div>
             </section>
           </div>

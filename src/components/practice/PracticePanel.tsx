@@ -10,10 +10,10 @@ import {
 } from "@/learning/assessment/practice";
 import { summarizeSession } from "@/learning/assessment/submission";
 import type { PracticeSaver, SaveResult } from "@/services/submissionStore";
-import { algebraBank } from "@/learning/questionBank/algebra";
+import { questionBank } from "@/learning/questionBank/all";
 import { displayKey, previewFraction } from "@/learning/questionBank/fraction";
 import {
-  ALGEBRA_SUBTOPICS,
+  TOPICS,
   type Difficulty,
   type Question,
   type SubtopicId,
@@ -108,7 +108,7 @@ export function PracticePanel({
     reset();
     session.current += 1;
     setSave("none");
-    const fresh = startPractice(mission ?? algebraBank, { subtopic, difficulty, history: seen });
+    const fresh = startPractice(mission ?? questionBank, { subtopic, difficulty, history: seen });
     seen.push(...fresh.items.map((i) => i.question.id));
     setState(fresh);
   };
@@ -162,7 +162,7 @@ export function PracticePanel({
       <div className="journal practice" role="dialog" aria-label="Latihan soal">
         <header>
           <div className="journal-title">
-            <h2>Latihan Aljabar</h2>
+            <h2>Latihan matematika</h2>
             <button type="button" className="btn alt slim" onClick={onClose}>
               Tutup
             </button>
@@ -171,12 +171,12 @@ export function PracticePanel({
         </header>
 
         <div className="dialog-body" ref={body}>
-          {!state && mission && <p>Misi mesin · {ALGEBRA_SUBTOPICS[subtopic]} · 5 soal</p>}
+          {!state && mission && <p>Misi · {TOPICS[subtopic]} · 5 soal</p>}
           {!state && !mission && (
             <>
               <fieldset>
                 <legend>Pilih subbab</legend>
-                {(Object.keys(ALGEBRA_SUBTOPICS) as SubtopicId[]).map((id) => (
+                {(Object.keys(TOPICS) as SubtopicId[]).map((id) => (
                   <button
                     key={id}
                     type="button"
@@ -184,7 +184,7 @@ export function PracticePanel({
                     aria-pressed={id === subtopic}
                     onClick={() => setSubtopic(id)}
                   >
-                    {ALGEBRA_SUBTOPICS[id]}
+                    {TOPICS[id]}
                   </button>
                 ))}
               </fieldset>
@@ -218,7 +218,11 @@ export function PracticePanel({
 
               {question.type === "short-answer" ? (
                 <>
-                  <label htmlFor="practice-answer">Jawabanmu</label>
+                  <label htmlFor="practice-answer">
+                    {question.id.startsWith("geo-")
+                      ? "Jawabanmu (angka tanpa satuan)"
+                      : "Jawabanmu"}
+                  </label>
                   <input
                     id="practice-answer"
                     type="text"
