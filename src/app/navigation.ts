@@ -19,14 +19,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     id: "achievements",
     label: "Prestasi",
-    to: "/achievements",
+    to: ROUTES.achievements,
     audience: "student",
     flag: "achievements",
   },
   {
     id: "leaderboard",
     label: "Papan Peringkat",
-    to: "/leaderboard",
+    to: ROUTES.leaderboard,
     audience: "both",
     flag: "leaderboard",
   },

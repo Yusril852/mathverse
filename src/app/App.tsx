@@ -1,3 +1,5 @@
+import { LeaderboardPage } from "@/pages/LeaderboardPage";
+import { AchievementsPage } from "@/pages/student/AchievementsPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { RequireHome } from "@/components/RequireHome";
 import { InactivePage } from "@/pages/InactivePage";
@@ -34,6 +36,22 @@ export function App() {
             element={
               <RequireHome allow={["/student"]}>
                 <StudentHome />
+              </RequireHome>
+            }
+          />
+          <Route
+            path={ROUTES.achievements}
+            element={
+              <RequireHome allow={["/student"]}>
+                <AchievementsPage />
+              </RequireHome>
+            }
+          />
+          <Route
+            path={ROUTES.leaderboard}
+            element={
+              <RequireHome allow={["/student", "/admin"]}>
+                <LeaderboardPage />
               </RequireHome>
             }
           />

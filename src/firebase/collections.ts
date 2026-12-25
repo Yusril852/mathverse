@@ -13,6 +13,7 @@ export const COLLECTIONS = {
   playerProgress: "playerProgress",
   submissions: "submissions",
   achievements: "achievements",
+  leaderboard: "leaderboard",
   inventory: "inventory",
   shopItems: "shopItems",
   orders: "orders",

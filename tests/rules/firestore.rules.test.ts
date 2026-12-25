@@ -11,6 +11,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -384,6 +386,9 @@ describe("submissions", () => {
   const seed = () =>
     env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), "submissions/a"), entry()));
 
+  it("klien tidak dapat memberi tanda verifikasi server", async () => {
+    await assertFails(setDoc(at(asUser("s1")), entry({ verified: true })));
+  });
   it("pemilik membuat dan membaca miliknya", async () => {
     await assertSucceeds(setDoc(at(asUser("s1")), entry()));
     await assertSucceeds(getDoc(at(asUser("s1"))));
@@ -472,5 +477,83 @@ describe("submissions", () => {
     const missing: Record<string, unknown> = entry();
     delete missing.score;
     await assertFails(setDoc(at(asUser("s1")), missing));
+  });
+});
+
+describe("Ringkasan privat", () => {
+  it("hanya pemilik dapat membaca satu dokumen, tanpa akses tulis", async () => {
+    const path = "progressSummaries/s1";
+    await env.withSecurityRulesDisabled(async (ctx) =>
+      setDoc(doc(ctx.firestore(), path), { xp: 5 }),
+    );
+    const owner = asUser("s1");
+    await assertSucceeds(getDoc(doc(owner, path)));
+    await assertFails(getDocs(collection(owner, "progressSummaries")));
+    for (const db of [
+      asUser("s2"),
+      asUser("admin", ADMIN),
+      env.unauthenticatedContext().firestore(),
+    ]) {
+      await assertFails(getDoc(doc(db, path)));
+    }
+    await assertFails(setDoc(doc(owner, path), { mastered: ["palsu"] }));
+    await assertFails(updateDoc(doc(owner, path), { xp: 999 }));
+    await assertFails(deleteDoc(doc(owner, path)));
+    await assertFails(setDoc(doc(asUser("s2"), "progressSummaries/s2"), { xp: 999 }));
+  });
+});
+
+describe("Papan peringkat", () => {
+  const row = {
+    publicUsername: "Aljabar-7K4M2",
+    avatar: { preset: "explorer", skin: "#abcdef", shirt: "#123456" },
+    xp: 50,
+  };
+  const board = (db: ReturnType<typeof asUser>, n = 10) =>
+    getDocs(query(collection(db, "leaderboard"), orderBy("xp", "desc"), limit(n)));
+  beforeEach(async () =>
+    env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "users/s1"), studentDoc("s1"));
+      await setDoc(doc(db, "users/s2"), studentDoc("s2", { isActive: false }));
+      await setDoc(doc(db, "leaderboard/random"), row);
+    }),
+  );
+  it("daftar dibatasi untuk siswa aktif dan admin", async () => {
+    const db = asUser("s1");
+    await assertSucceeds(board(db));
+    await assertSucceeds(board(asUser("admin", ADMIN)));
+    await assertFails(board(db, 11));
+    await assertFails(getDocs(collection(db, "leaderboard")));
+    await assertFails(getDoc(doc(db, "leaderboard/random")));
+    await assertFails(getDoc(doc(db, "leaderboardKeys/s1")));
+    await assertFails(board(asUser("s2")));
+    await assertFails(board(asUser("unknown")));
+    await assertFails(board(env.unauthenticatedContext().firestore()));
+    await assertFails(
+      board(
+        env.authenticatedContext("s1", { firebase: { sign_in_provider: "anonymous" } }).firestore(),
+      ),
+    );
+  });
+  it("bahkan admin klien tidak dapat menulis skor", async () => {
+    for (const db of [asUser("s1"), asUser("admin", ADMIN)]) {
+      await assertFails(setDoc(doc(db, "leaderboard/new"), row));
+      await assertFails(updateDoc(doc(db, "leaderboard/random"), { xp: 999 }));
+      await assertFails(deleteDoc(doc(db, "leaderboard/random")));
+      await assertFails(setDoc(doc(db, "leaderboardKeys/s1"), { id: "random" }));
+    }
+  });
+  it("hanya admin dapat mengganti sakelar", async () => {
+    const db = asUser("s1"),
+      config = doc(asUser("admin", ADMIN), "settings/leaderboard");
+    await assertFails(setDoc(doc(db, "settings/leaderboard"), { enabled: true }));
+    await assertFails(setDoc(config, { enabled: true, extra: 1 }));
+    await assertFails(setDoc(config, { enabled: 1 }));
+    await assertSucceeds(setDoc(config, { enabled: false }));
+    await assertSucceeds(getDoc(doc(db, "settings/leaderboard")));
+    await assertFails(board(db));
+    await assertSucceeds(setDoc(config, { enabled: true }));
+    await assertSucceeds(board(db));
   });
 });

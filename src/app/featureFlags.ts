@@ -19,8 +19,8 @@ export const FEATURE_FLAGS: Flags = {
   systemStatus: true,
   installPrompt: true,
   questJournal: false, // Fase 7
-  achievements: false, // Fase 9
-  leaderboard: false, // Fase 9
+  achievements: true,
+  leaderboard: true,
   creatorShop: false, // Fase 13
 };
 

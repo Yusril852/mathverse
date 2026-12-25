@@ -1,0 +1,21 @@
+{
+  "name": "mathverse-xp",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "gcp-build": "",
+    "build": "npm run typecheck && esbuild index.ts migrate.ts backfill.ts --bundle --platform=node --packages=external --alias:@=../src --outdir=lib",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.4",
+    "typescript": "^5.6.2"
+  }
+}

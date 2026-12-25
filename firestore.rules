@@ -282,6 +282,32 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    match /progressSummaries/{uid} {
+      allow get: if isOwner(uid) && request.auth.token.get("firebase", {}).get("sign_in_provider", "") != "anonymous";
+      allow list, write: if false;
+    }
+
+    function canViewBoard() {
+      return isAdmin() || (isSignedIn()
+        && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isActive == true
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student');
+    }
+
+    match /settings/leaderboard {
+      allow get: if canViewBoard();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['enabled'])
+        && request.resource.data.enabled is bool;
+    }
+
+    match /leaderboard/{entryId} {
+      allow list: if canViewBoard() && request.query.limit <= 10
+        && (!exists(/databases/$(database)/documents/settings/leaderboard)
+          || get(/databases/$(database)/documents/settings/leaderboard).data.enabled == true);
+      allow get, write: if false;
+    }
+
     // Default: tolak semua. Koleksi lain dibuka bertahap di fase berikutnya.
     match /{document=**} {
       allow read, write: if false;

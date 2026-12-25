@@ -12,3 +12,4 @@ service-account*.json
 firestore-debug.log
 ui-debug.log
 *daftar_nama*
+xp-server/lib

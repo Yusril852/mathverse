@@ -62,3 +62,8 @@ export function generatePublicUsername(uid: string, random: RandomBytes = secure
   const word = WORDS[(bytes[SUFFIX_LENGTH] ?? 0) % WORDS.length];
   return `${word}-${suffix}`;
 }
+
+const publicPattern = new RegExp(`^(?:${WORDS.join("|")})-[${SUFFIX_ALPHABET}]{${SUFFIX_LENGTH}}$`);
+export function isPublicUsername(value: unknown): value is string {
+  return typeof value === "string" && publicPattern.test(value);
+}

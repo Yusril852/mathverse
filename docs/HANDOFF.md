@@ -226,3 +226,13 @@ Keputusan sebelum mulai:
 - **Sumber XP latihan:** `submissions/` bisa dibuat berulang. Usul: XP hanya sekali per soal yang pernah benar.
 - **Privasi dan kuota:** dokumen leaderboard apa yang boleh dibaca siswa lain, dan batas bacanya.
 - **Achievement awal:** beberapa (Angle Detective, Similarity Master, Data Investigator) bergantung pada kingdom Fase 11–12; usul tampil terkunci.
+
+## 22. Fase 9 Langkah 1: mesin XP, level, achievement (2026-12-24)
+- **Laporan pemilik:** Fase 8 ditutup (276/276, deploy `hosting`, tab "Latihan" lolos dengan Firestore asli, tag `fase8-selesai`); tipe soal lanjutan ke Fase 10 disetujui.
+- **Terkunci:** leaderboard berlabel permainan, terpisah dari nilai; admin bisa mematikannya; hanya `publicUsername` (dan avatar, sesuai spesifikasi); Top 10–20, muat manual atau cache, tanpa listener terus-menerus; tidak membuka baca lintas `uid` pada `submissions/` dan `playerProgress/`.
+- **Usulan AI, belum dikonfirmasi:** XP soal sekali per soal (5/10/15); ambang level 50·L(L−1)/2 (dengan konten sekarang maksimal level 5); Algebra Explorer = 5 soal benar di tiap subbab; lima achievement lain tampil terkunci.
+- **Untuk Langkah 2:** dari mana daftar soal dikuasai dibaca. Membaca seluruh `submissions/` milik sendiri makin mahal seiring waktu; menyimpan ringkasan per siswa butuh revisi rules (tahan, jangan deploy sebelum `test:rules`).
+- **Belum:** UI, penyimpanan, leaderboard, sakelar admin, Achievement Hall, reward inventory, kingdom mastery.
+
+## 23. Fase 9 selesai di kode
+Status terbaru ada di STATUS.md dan LEADERBOARD.md. Belum deploy.

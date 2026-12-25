@@ -243,7 +243,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   batch.box(2.4, 0.2, 0.5, "#fbbf24", 0, 1.9, 17.2);
   info("community-plaza", "Baca papan aturan Plaza", { x: 0, z: 17.2 }, { x: 0, z: 15.4 }, 3.0);
 
-  // Achievement Hall dan Item Shop: bangunan terkunci dengan podium dan etalase di depannya
+  // Achievement Hall dan Item Shop: bangunan dengan podium dan etalase di depannya
   const halls = [
     { x: -18, color: "#8b5cf6" },
     { x: 18, color: "#10b981" },
@@ -257,13 +257,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   solid(-18, 8.6, 1.4, 1.4, 1.0, "#8b5cf6");
   batch.box(0.2, 0.3, 0.2, "#fbbf24", -18, 1.15, 8.6);
   batch.box(0.55, 0.5, 0.55, "#fbbf24", -18, 1.55, 8.6);
-  info(
-    "achievement-hall",
-    "Baca podium Aula Prestasi (segera hadir)",
-    { x: -18, z: 8.6 },
-    { x: -18, z: 6.8 },
-    2.6,
-  );
+  info("achievement-hall", "Buka Aula Prestasi", { x: -18, z: 8.6 }, { x: -18, z: 6.8 }, 2.6);
   solid(18, 8.4, 3.0, 1.0, 1.1, "#10b981");
   batch.box(2.6, 0.12, 0.8, "#bfeaf5", 18, 1.16, 8.4);
   [

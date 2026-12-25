@@ -1,0 +1,15 @@
+{
+  "functions": {
+    "source": "xp-server",
+    "codebase": "xp",
+    "predeploy": ["npm --prefix xp-server run build"]
+  },
+  "emulators": {
+    "functions": { "port": 5001 },
+    "auth": { "port": 9099 },
+    "database": { "port": 9000 },
+    "firestore": { "port": 8080 }
+  },
+  "database": { "rules": "database.rules.json" },
+  "firestore": { "rules": "firestore.rules" }
+}

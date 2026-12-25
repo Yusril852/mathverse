@@ -45,6 +45,10 @@ describe("penyimpanan progres", () => {
     expect(store.save).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(SAVE_DEBOUNCE_MS);
     expect(store.save).toHaveBeenCalledTimes(1);
+    expect(store.save).toHaveBeenCalledWith(expect.anything(), [
+      { type: "accept", target: Q1 },
+      { type: "talk", target: "pak-yusril" },
+    ]);
     expect(store.data.checkpoint).toMatchObject({ x: 3, z: 2 });
     expect(s.status()).toBe("saved");
   });

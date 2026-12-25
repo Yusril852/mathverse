@@ -56,7 +56,7 @@ export function GuardianDialog({
                 {state.kind === "offer" ? state.quest.dialog.offer : state.quest.dialog[state.kind]}
               </p>
               <QuestObjectives rows={describeObjectives(progress, state.quest)} />
-              <p className="muted">Hadiah: {state.quest.rewards.xp} XP (level aktif di Fase 9)</p>
+              <p className="muted">Hadiah: {state.quest.rewards.xp} XP</p>
             </div>
           )}
           <p className="muted">Semua misi tercatat di Jurnal Misi.</p>

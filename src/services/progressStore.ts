@@ -1,15 +1,15 @@
-import { doc, getDoc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { requireFirebase } from "@/firebase/app";
-import { COLLECTIONS } from "@/firebase/collections";
-import { mergeProgress } from "@/game/quests/merge";
+import { recordProgress } from "./xp";
+import type { Action } from "@/learning/progression/verify";
 import { sanitizeProgress } from "@/game/quests/sanitize";
 import type { PlayerProgress } from "@/game/quests/types";
 
-/** Akses `playerProgress/{uid}`. Hanya dokumen langsung (tanpa query, tanpa indeks). */
+/** Akses `progressSummaries/{uid}`. Hanya dokumen langsung (tanpa query, tanpa indeks). */
 export interface ProgressStore {
   load: () => Promise<PlayerProgress>;
   /** Menggabungkan dengan isi server lalu menulis; mengembalikan yang tersimpan. */
-  save: (local: PlayerProgress) => Promise<PlayerProgress>;
+  save: (local: PlayerProgress, actions: Action[]) => Promise<PlayerProgress>;
 }
 
 export const TIMEOUT_MS = 10_000;
@@ -23,19 +23,10 @@ function withTimeout<T>(work: Promise<T>): Promise<T> {
 }
 
 export function firestoreProgressStore(uid: string): ProgressStore {
-  const ref = () => doc(requireFirebase().db, COLLECTIONS.playerProgress, uid);
+  const ref = () => doc(requireFirebase().db, "progressSummaries", uid);
   return {
-    load: async () => sanitizeProgress((await withTimeout(getDoc(ref()))).data()),
-    save: async (local) => {
-      const target = ref();
-      return withTimeout(
-        runTransaction(requireFirebase().db, async (tx) => {
-          const remote = sanitizeProgress((await tx.get(target)).data());
-          const next = mergeProgress(remote, local, true);
-          tx.set(target, { ...next, updatedAt: serverTimestamp() });
-          return next;
-        }),
-      );
-    },
+    load: async () => sanitizeProgress((await withTimeout(getDoc(ref()))).data()?.quests),
+    save: async (local, actions) =>
+      withTimeout(recordProgress(uid, { kind: "quests", actions, checkpoint: local.checkpoint })),
   };
 }

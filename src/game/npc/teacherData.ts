@@ -107,12 +107,12 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "achievement-hall": {
     place: "Aula Prestasi",
-    greeting: "Podium Aula Prestasi. Aulanya masih terkunci, tapi ini penjelasan isinya.",
+    greeting: "Lihat perkembanganmu dan koleksi hadiah di sini.",
     questions: [
       {
         id: "isi",
         q: "Apa isi Aula Prestasi?",
-        a: "Lencana pencapaian dan papan peringkat. Aula ini segera hadir, setelah sistem level dan lencana dibuat.",
+        a: "Di sini kamu bisa melihat level, lencana, hadiah misi, dan papan peringkat.",
       },
       {
         id: "peringkat",

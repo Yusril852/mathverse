@@ -1,0 +1,73 @@
+.xp-panel,
+.xp-list li {
+  border: 1px solid #415996;
+  border-radius: 16px;
+  background: var(--panel);
+  padding: 16px;
+  margin: 12px 0;
+}
+.xp-panel {
+  background: linear-gradient(115deg, #152b5a, #29215f);
+}
+.xp-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.xp-panel strong {
+  font-size: 1.4rem;
+}
+.xp-panel b,
+.xp-list .earned strong,
+.xp-list .earned small {
+  color: var(--gold);
+}
+.xp-panel a,
+.xp-sources {
+  display: block;
+  border-top: 1px solid #ffffff35;
+  margin-top: 14px;
+  padding-top: 12px;
+  font-weight: bold;
+}
+.xp-panel a,
+.xp-list b {
+  color: var(--cyan);
+}
+.xp-list {
+  list-style: none;
+  padding: 0;
+}
+.xp-list small {
+  color: var(--muted);
+}
+.xp-list .earned {
+  border-color: var(--gold);
+}
+.xp-panel progress,
+.xp-list progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 10px;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #09132f;
+  margin: 12px 0 8px;
+}
+.xp-panel progress::-webkit-progress-bar,
+.xp-list progress::-webkit-progress-bar {
+  background: #09132f;
+}
+.xp-panel progress::-webkit-progress-value,
+.xp-list progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--emerald), var(--cyan));
+}
+.xp-panel progress::-moz-progress-bar,
+.xp-list progress::-moz-progress-bar {
+  background: var(--cyan);
+}

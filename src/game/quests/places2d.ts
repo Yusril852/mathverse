@@ -11,6 +11,11 @@ export interface Place2D {
 }
 
 export const PLACES_2D: readonly Place2D[] = [
+  {
+    label: "Buka Aula Prestasi",
+    event: { type: "interact", target: "achievement-hall" },
+    dialog: "achievement-hall",
+  },
   { label: "Sapa Pak Yusril", event: { type: "talk", target: NPC.yusril }, dialog: "spawn" },
   {
     label: "Baca Papan Misi",

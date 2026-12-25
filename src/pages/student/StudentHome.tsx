@@ -1,3 +1,4 @@
+import { ProgressPanel } from "@/components/ProgressPanel";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/app/authContext";
@@ -32,6 +33,7 @@ export function StudentHome() {
         </div>
       </section>
 
+      {FEATURE_FLAGS.achievements && <ProgressPanel />}
       {FEATURE_FLAGS.hub && (
         <section className="card">
           <h3>Dunia MathVerse</h3>
@@ -63,10 +65,6 @@ export function StudentHome() {
           memperbaikinya.
         </p>
       </section>
-
-      <p className="muted small">
-        Quest, soal latihan, dan papan peringkat dibuka di pembaruan berikutnya.
-      </p>
     </AppShell>
   );
 }

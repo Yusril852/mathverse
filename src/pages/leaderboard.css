@@ -1,0 +1,84 @@
+.board {
+  background: var(--panel);
+  border: 1px solid #34498f;
+  border-radius: 16px;
+  padding: 14px;
+}
+.board-head,
+.board li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.board-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.board-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.board ol {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+.board li {
+  border-top: 1px solid #34498f;
+  padding: 12px 0;
+}
+.board li b {
+  width: 1.5em;
+  text-align: center;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.board li[value="1"] b,
+.board li[value="1"] strong {
+  color: var(--gold);
+}
+.board strong {
+  overflow-wrap: anywhere;
+}
+.board li span {
+  margin-left: auto;
+  color: var(--cyan);
+  font-weight: bold;
+  white-space: nowrap;
+}
+.board p:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 420px) {
+  .board {
+    padding: 10px;
+  }
+  .board li {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .board .avatar-preview {
+    width: 30px;
+    height: 30px;
+  }
+}
+.scope-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.scope-tabs button {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 8px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid #415996;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.scope-tabs button[aria-pressed="true"] {
+  background: var(--cyan);
+  color: var(--navy);
+  font-weight: bold;
+}

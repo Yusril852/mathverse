@@ -82,3 +82,6 @@ Urutan suku isian wajib baku secara default (`isStandardOrder`); salah urutan at
 ### Riwayat latihan (`submissions/{idOtomatis}`)
 Field: `uid`, `kind` (`latihan-mandiri`), `subtopic`, `difficulty`, `bankVersion`, `questionIds` (5), `outcomes` (5), `score` (jumlah benar), `createdAt` (waktu server). Ditulis sekali saat sesi selesai dan minimal satu soal dijawab (`learning/assessment/submission.ts`, `services/submissionStore.ts`). Pemilik non-anonim membuat dan membaca miliknya; admin membaca semua; tidak bisa diubah atau dihapus. Rules memeriksa bentuk dan konsistensi, bukan kebenaran jawaban: skor tetap bisa dipalsukan klien sampai Fase 14.
 Bila id soal atau bank berubah berarti, naikkan `BANK_VERSION` di `algebra/index.ts` dan di `firestore.rules`, lalu deploy rules sebelum hosting.
+
+## Progres permainan (Fase 9)
+`learning/progression/` murni. XP = XP misi selesai (dari definisi misi) + XP tiap soal unik yang pernah benar (5/10/15 menurut tingkat di bank). Level L mulai pada 50·L(L−1)/2 XP. Angka XP tersimpan milik klien tidak dipakai, sehingga XP punya batas atas; jawaban benar tetap bisa dipalsukan sampai Fase 14.

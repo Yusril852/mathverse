@@ -1,3 +1,4 @@
+import type { Action } from "@/learning/progression/verify";
 import { NPC } from "@/content/quests";
 import { makeCheckpoint, type Point } from "@/game/quests/checkpoint";
 import { acceptQuest, applyEvent, createProgress, turnInQuest } from "@/game/quests/engine";
@@ -11,7 +12,7 @@ export const RETRY_MAX_MS = 300_000;
 
 export type SyncStatus = "saved" | "pending" | "load-failed" | "save-failed";
 
-/** Progres misi satu akun: di memori, dimuat dari dan disimpan ke `playerProgress/{uid}`. */
+/** Progres misi satu akun: di memori, dimuat dari dan disimpan ke `progressSummaries/{uid}`. */
 export interface QuestSession {
   get: () => PlayerProgress;
   status: () => SyncStatus;
@@ -32,6 +33,7 @@ export function createQuestSession(store?: ProgressStore): QuestSession {
   let status: SyncStatus = "saved";
   let locate: (() => Point | null) | null = null;
   /** Nomor perubahan lokal dan nomor terakhir yang sudah tersimpan. */
+  const queue: Action[] = [];
   let revision = 0;
   let savedRevision = 0;
   let loadFailed = false;
@@ -90,8 +92,9 @@ export function createQuestSession(store?: ProgressStore): QuestSession {
     clearTimeout(timer);
     const sending = revision;
     saving = store
-      .save(progress)
+      .save(progress, queue.slice())
       .then((stored) => {
+        queue.splice(0, sending - savedRevision);
         savedRevision = sending;
         loadFailed = false;
         retryMs = RETRY_MIN_MS;
@@ -110,10 +113,11 @@ export function createQuestSession(store?: ProgressStore): QuestSession {
     return saving;
   }
 
-  const commit = (result: StepResult): StepResult => {
+  const commit = (result: StepResult, action: Action): StepResult => {
     if (result.progress === progress) return result;
     const at = locate?.();
     progress = at ? { ...result.progress, checkpoint: makeCheckpoint(at) } : result.progress;
+    if (store) queue.push(action);
     revision++;
     if (store) {
       // Pesan gagal dipertahankan sampai penyimpanan benar-benar berhasil.
@@ -131,9 +135,11 @@ export function createQuestSession(store?: ProgressStore): QuestSession {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    accept: (id) => commit(acceptQuest(progress, id, NPC.guardian, Date.now())),
-    emit: (ev) => commit(applyEvent(progress, ev)),
-    turnIn: (id) => commit(turnInQuest(progress, id, NPC.guardian, Date.now())),
+    accept: (id) =>
+      commit(acceptQuest(progress, id, NPC.guardian, Date.now()), { type: "accept", target: id }),
+    emit: (ev) => commit(applyEvent(progress, ev), ev),
+    turnIn: (id) =>
+      commit(turnInQuest(progress, id, NPC.guardian, Date.now()), { type: "turnIn", target: id }),
     load,
     flush,
     setLocator: (l) => {

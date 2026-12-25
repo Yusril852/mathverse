@@ -5,6 +5,8 @@ export const ROUTES = {
   onboarding: "/onboarding",
   inactive: "/inactive",
   student: "/student",
+  achievements: "/achievements",
+  leaderboard: "/leaderboard",
   admin: "/admin",
   hub: "/hub",
   status: "/status",

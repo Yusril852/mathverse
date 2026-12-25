@@ -3,3 +3,5 @@ node_modules
 prototype
 package-lock.json
 *.md
+xp-server/lib
+functions/lib

@@ -33,8 +33,7 @@ const RETRY: Record<InvalidReason, string> = {
 const SAVE_NOTE: Record<SaveResult | "saving" | "none", string> = {
   saving: "Menyimpan riwayat latihan…",
   saved: "Riwayat latihan tersimpan.",
-  pending:
-    "Koneksi lambat atau terputus. Riwayat akan dikirim saat tersambung, selama halaman ini tetap terbuka.",
+  pending: "Koneksi lambat. Penyimpanan riwayat belum terkonfirmasi.",
   failed: "Riwayat belum bisa disimpan. Tidak apa-apa, pembahasan dan latihan tetap bisa dipakai.",
   none: "Sesi ini tidak disimpan.",
 };
@@ -126,7 +125,11 @@ export function PracticePanel({
     if (!summary || !onSave) return;
     const current = session.current;
     setSave("saving");
-    void onSave(summary).then((result) => {
+    void onSave({
+      questionIds: summary.questionIds,
+      bankVersion: summary.bankVersion,
+      answers: after.answers,
+    }).then((result) => {
       if (session.current === current) setSave(result);
     });
   };

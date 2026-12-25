@@ -1,3 +1,4 @@
+import { ProgressPanel } from "./ProgressPanel";
 import { useEffect, useState } from "react";
 import { QuestObjectives } from "@/components/QuestObjectives";
 import { describeObjectives } from "@/game/quests/engine";
@@ -54,10 +55,6 @@ export function QuestJournal({
               Tutup
             </button>
           </div>
-          <p>
-            <strong>{journal.xp} XP</strong> tercatat.{" "}
-            <span className="muted">Level dan leaderboard aktif di Fase 9.</span>
-          </p>
           <div className="journal-tabs">
             {TABS.map((t) => (
               <button
@@ -72,6 +69,7 @@ export function QuestJournal({
           </div>
         </header>
         <div className="dialog-body">
+          <ProgressPanel />
           {quests.length === 0 && <p>{current.empty}</p>}
           {quests.map((q) => (
             <article key={q.questId} className="quest-note">

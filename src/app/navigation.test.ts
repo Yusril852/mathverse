@@ -24,7 +24,7 @@ describe("navigasi", () => {
     const ids = visibleNav("student").map((i) => i.id);
     expect(ids).not.toContain("quests");
     expect(ids).not.toContain("shop");
-    expect(ids).not.toContain("leaderboard");
+    expect(ids).toContain("leaderboard");
   });
   it("siswa tidak melihat menu admin; admin tidak melihat menu siswa", () => {
     expect(visibleNav("student").map((i) => i.id)).not.toContain("admin-home");

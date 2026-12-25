@@ -127,3 +127,9 @@ UI latihan dan pembahasan (3D dan 2D), misi pengantar di Mode 2D. `typecheck`, `
 - **Langkah 5 (belum di-deploy):** tab admin "Latihan". Lokal: `typecheck`, `lint`, `build` bersih; 276 tes unit. Cukup deploy `hosting`.
 - **Ditunda:** seret-lepas, teka-teki interaktif, konstruksi diagram, pemodelan interaktif.
 - **Berikutnya:** Fase 9, menunggu persetujuan; belum ada kode.
+
+## Fase 9 selesai di kode, belum deploy
+
+Beranda dan Jurnal Misi menampilkan progres. Menu Prestasi dan podium Aula Prestasi di Hub 3D atau 2D menampilkan lencana, koleksi hadiah, dan penguasaan kerajaan. Setiap misi selesai memberi satu medali. Koleksi dihitung ulang dari ringkasan privat. Penguasaan Aljabar dihitung dari jumlah soal unik benar dibandingkan dengan bank aktif. Geometri, Statistika, dan lima lencana menunggu materi. Inventaris kosmetik tetap di Fase 13.
+
+Lihat XP-LANGKAH-2.md untuk migrasi dan LEADERBOARD.md untuk sinkronisasi. Rilis memerlukan layanan xp-server, rules, dan hosting.

@@ -2,6 +2,10 @@
 
 Format: tanggal, fase, perubahan. Terbaru di atas.
 
+## Fase 9 Langkah 1: mesin XP, level, achievement (2026-12-24)
+- Modul murni `learning/progression/`. Belum ada UI, penyimpanan, atau perubahan rules.
+- Fase 8 ditutup pemilik: tag `fase8-selesai`, 276/276 tes, `hosting` di-deploy, tab admin "Latihan" diuji dengan data asli.
+
 ## Fase 8 Langkah 5: hasil latihan untuk admin, penutup Fase 8 (2026-12-24)
 - Langkah 4 diverifikasi pemilik: 271/271 tes unit, `test:rules` 42/42 (Firestore 35, RTDB 7), deploy `firestore:rules` lalu `hosting`.
 - Tab admin "Latihan": 20 sesi terbaru per permintaan, saringan kelas, subbab, tingkat. Rules tidak berubah. 276 tes unit.

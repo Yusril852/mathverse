@@ -10,6 +10,7 @@ export type Outcome = "correct" | "incorrect" | "skipped";
 export interface PracticeState {
   items: { question: Question; options: ChoiceOption[] }[];
   index: number;
+  answers: (Answer | null)[];
   outcomes: Outcome[];
   /** Hasil soal yang sedang tampil; null selama belum dijawab. */
   feedback: { outcome: Outcome; note?: IncorrectNote } | null;
@@ -33,6 +34,7 @@ export function startPractice(
       options: shuffledOptions(question, opts.random),
     })),
     index: 0,
+    answers: [],
     outcomes: [],
     feedback: null,
     retry: null,
@@ -51,6 +53,7 @@ export function submit(s: PracticeState, answer: Answer): PracticeState {
     ...s,
     retry: null,
     feedback: { outcome: grade.status, note },
+    answers: [...s.answers, answer],
     outcomes: [...s.outcomes, grade.status],
   };
 }
@@ -61,6 +64,7 @@ export function skip(s: PracticeState): PracticeState {
     ...s,
     retry: null,
     feedback: { outcome: "skipped" },
+    answers: [...s.answers, null],
     outcomes: [...s.outcomes, "skipped"],
   };
 }

@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { ROUTES } from "@/app/routes";
+import { ProgressPanel } from "./ProgressPanel";
 import { useEffect, useState } from "react";
 import { QuestObjectives } from "@/components/QuestObjectives";
 import type { QuestNote } from "@/game/quests/view";
@@ -33,7 +36,7 @@ export function TeacherDialog({
       <div
         className="teacher-dialog"
         role="dialog"
-        aria-label={`Dialog dengan ${TEACHER_NAME}`}
+        aria-label={place === "achievement-hall" ? topic.place : `Dialog dengan ${TEACHER_NAME}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dialog-body">
@@ -49,6 +52,14 @@ export function TeacherDialog({
             )}
           </p>
           <p>{answer ? answer.a : (greeting ?? topic.greeting)}</p>
+          {place === "achievement-hall" && (
+            <>
+              <Link className="btn alt" to={ROUTES.leaderboard}>
+                Papan Peringkat
+              </Link>
+              <ProgressPanel detailed />
+            </>
+          )}
           {note && (
             <div className="quest-note">
               <strong>{note.title}</strong>
