@@ -1,10 +1,14 @@
+import { dataSites, statisticsBank } from "@/learning/statistics/bank";
+import { StatisticsLab } from "@/components/StatisticsLab";
 import { sites, geometryBank } from "@/learning/geometry/bank";
 import { GeometryLab } from "@/components/GeometryLab";
-type Station = AlgebraStation | (typeof sites)[number];
+type Station = AlgebraStation | (typeof sites)[number] | (typeof dataSites)[number];
 const tasks = (s: Station) =>
   s.code === "angle" || s.code === "scale" || s.code === "triangle"
     ? geometryBank.filter((q) => q.subtopic === s.topic && q.difficulty === 1).slice(0, 5)
-    : algebraTasks(s);
+    : s.code === "unsur" || s.code === "operasi" || s.code === "model"
+      ? algebraTasks(s)
+      : statisticsBank.filter((q) => q.subtopic === s.topic && q.difficulty === 1).slice(0, 5);
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { doc, onSnapshot } from "firebase/firestore";
@@ -126,8 +130,14 @@ function Workshop({ station }: { station: Station }) {
   );
 }
 
-export function AlgebraPage({ geometry = false }: { geometry?: boolean }) {
-  const stations: readonly Station[] = geometry ? sites : algebraSites;
+export function AlgebraPage({
+  geometry = false,
+  statistics = false,
+}: {
+  geometry?: boolean;
+  statistics?: boolean;
+}) {
+  const stations: readonly Station[] = statistics ? dataSites : geometry ? sites : algebraSites;
   const { user, isAdmin } = useAuth();
   const uid = user?.uid;
   const [mode, setMode] = useState<"map" | "3d">("map");
@@ -157,6 +167,7 @@ export function AlgebraPage({ geometry = false }: { geometry?: boolean }) {
     try {
       const g = createGame(ref.current, {
         geometry,
+        statistics,
         quality: "low",
         avatar: DEFAULT_AVATAR_CONFIG,
         touch: touch ? input : undefined,
@@ -179,7 +190,7 @@ export function AlgebraPage({ geometry = false }: { geometry?: boolean }) {
       setMode("map");
       setError("Mode 3D tidak tersedia. Gunakan peta 2D.");
     }
-  }, [mode, input, touch, geometry, stations]);
+  }, [mode, input, touch, geometry, statistics, stations]);
   useEffect(() => {
     game.current?.setPaused(!!station);
     input.releaseAll();
@@ -207,35 +218,45 @@ export function AlgebraPage({ geometry = false }: { geometry?: boolean }) {
                 ? touch
                   ? prompt
                   : "E · " + prompt
-                : geometry
-                  ? "Kiri · Kuil | Tengah · Menara | Kanan · Kota"
-                  : "Kiri · Pabrik   |   Tengah · Lab   |   Kanan · Jembatan"}
+                : statistics
+                  ? "Dekati salah satu dari empat pos Kota Data"
+                  : geometry
+                    ? "Kiri · Kuil | Tengah · Menara | Kanan · Kota"
+                    : "Kiri · Pabrik   |   Tengah · Lab   |   Kanan · Jembatan"}
             </span>
           </div>
         </>
       ) : (
         <div className="page">
           <Link to={ROUTES.hub}>← Central Hub</Link>
-          <h1>Kerajaan {geometry ? "Geometri" : "Aljabar"}</h1>
+          <h1>Kerajaan {statistics ? "Statistika" : geometry ? "Geometri" : "Aljabar"}</h1>
           <section className="card">
-            <h3>{geometry ? "Pulihkan Kota Geometri" : "Repair the Algebra Machine"}</h3>
+            <h3>
+              {statistics
+                ? "Investigasi Kota Data"
+                : geometry
+                  ? "Pulihkan Kota Geometri"
+                  : "Repair the Algebra Machine"}
+            </h3>
             <p>
               {progress.done
-                ? geometry
-                  ? "Kota Geometri pulih!"
-                  : "Mesin kembali menyala! Medali Teknisi Aljabar diraih."
-                : "Selesaikan tiga area. Jawab lima soal misi di setiap area dengan benar. Jawaban benar tetap dihitung saat mengulang."}
+                ? statistics
+                  ? "Investigasi Kota Data selesai!"
+                  : geometry
+                    ? "Kota Geometri pulih!"
+                    : "Mesin kembali menyala! Medali Teknisi Aljabar diraih."
+                : "Selesaikan semua area. Jawab lima soal misi di setiap area dengan benar. Jawaban benar tetap dihitung saat mengulang."}
             </p>
             <progress
               aria-label="Perbaikan mesin"
-              max={15}
+              max={stations.length * 5}
               value={progress.counts.reduce((a, b) => a + b, 0)}
             />
             {isAdmin && <p>Pratinjau admin tanpa penyimpanan.</p>}
             {error && <p role="alert">{error}</p>}
           </section>
           <button className="btn" onClick={() => setMode("3d")}>
-            Jelajahi {geometry ? "kota" : "pabrik"} 3D
+            Jelajahi {geometry || statistics ? "kota" : "pabrik"} 3D
           </button>
           <p className="small muted">
             Gunakan joystick atau WASD. Dekati robot dan tekan Interaksi atau E. Untuk mode 2D pilih
@@ -286,7 +307,9 @@ export function AlgebraPage({ geometry = false }: { geometry?: boolean }) {
                 </p>
                 <section className="card">
                   <h3>Eksperimen</h3>
-                  {geometry ? (
+                  {statistics ? (
+                    <StatisticsLab code={station.code} />
+                  ) : geometry ? (
                     <GeometryLab code={station.code} />
                   ) : (
                     <Workshop key={station.code} station={station} />

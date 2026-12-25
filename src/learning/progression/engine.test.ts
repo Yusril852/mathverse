@@ -38,9 +38,9 @@ describe("XP dan achievement", () => {
       "locked",
       "locked",
       "locked",
-      "coming",
-      "coming",
-      "coming",
+      "locked",
+      "locked",
+      "locked",
     ]);
   });
 

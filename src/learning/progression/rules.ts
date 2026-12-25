@@ -26,3 +26,22 @@ export const COMING_ACHIEVEMENTS = [
   { id: "diagram-architect", name: "Diagram Architect" },
   { id: "kingdom-champion", name: "Kingdom Champion" },
 ] as const;
+
+export const BADGE_TOPICS = {
+  "angle-detective": ["sudut"],
+  "similarity-master": ["sebangun", "segitiga"],
+  "data-investigator": ["investigasi", "jenis-data"],
+  "diagram-architect": ["diagram-data", "batang", "lingkaran", "pilih-diagram"],
+  "kingdom-champion": [
+    ...EXPLORER_SUBTOPICS,
+    "sudut",
+    "sebangun",
+    "segitiga",
+    "investigasi",
+    "jenis-data",
+    "diagram-data",
+    "batang",
+    "lingkaran",
+    "pilih-diagram",
+  ],
+} satisfies Record<string, SubtopicId[]>;

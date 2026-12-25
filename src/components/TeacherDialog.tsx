@@ -70,6 +70,11 @@ export function TeacherDialog({
               Masuk Kerajaan Geometri
             </Link>
           )}
+          {(place === "gate-statistika" || place === "main-portal") && (
+            <Link className="btn" to={ROUTES.statistics}>
+              Masuk Kerajaan Statistika
+            </Link>
+          )}
           {note && (
             <div className="quest-note">
               <strong>{note.title}</strong>

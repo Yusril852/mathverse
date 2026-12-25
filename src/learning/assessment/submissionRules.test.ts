@@ -8,7 +8,7 @@ const rules = readFileSync("firestore.rules", "utf8");
 const block = rules.slice(rules.indexOf("match /submissions/"));
 const mapMatch = block.match(/function SUBTOPIC_CODES\(\) \{\s*return \{([^}]+)\};\s*\}/);
 const codes = Object.fromEntries(
-  [...(mapMatch?.[1] ?? "").matchAll(/'([a-z-]+)': '([a-z]+)'/g)].map((m) => [m[1], m[2]]),
+  [...(mapMatch?.[1] ?? "").matchAll(/'([a-z-]+)': '([a-z-]+)'/g)].map((m) => [m[1], m[2]]),
 );
 
 describe("firestore.rules sinkron dengan bank soal", () => {
@@ -28,7 +28,7 @@ describe("firestore.rules sinkron dengan bank soal", () => {
       const levelIds = (levelMatch?.[1] ?? "").split(",");
       const expectedLevelIds: string[] = [];
       for (const [subtopic, code] of Object.entries(codes)) {
-        const domain = subtopic.endsWith("-aljabar") ? "alj" : "geo";
+        const domain = subtopic.endsWith("-aljabar") ? "alj" : ["sudut", "sebangun", "segitiga"].includes(subtopic) ? "geo" : "stat";
         const expected = Array.from(
           { length: 25 },
           (_, i) => `${domain}-${code}-${difficulty}-${String(i + 1).padStart(2, "0")}`,

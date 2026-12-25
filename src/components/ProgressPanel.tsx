@@ -5,7 +5,11 @@ import { useAuth } from "@/app/authContext";
 import { ROUTES } from "@/app/routes";
 import { requireFirebase } from "@/firebase/app";
 import { displayProgress } from "@/learning/progression/display";
-import { EXPLORER_PER_SUBTOPIC, PROGRESSION_LABEL } from "@/learning/progression/rules";
+import {
+  BADGE_TOPICS,
+  EXPLORER_PER_SUBTOPIC,
+  PROGRESSION_LABEL,
+} from "@/learning/progression/rules";
 import { TOPICS } from "@/learning/questionBank/types";
 import "./progress.css";
 
@@ -129,7 +133,13 @@ export function ProgressView({
               value={stats.geometry}
               aria-label="Geometri"
             />
-            <p className="small muted">Statistika masih terkunci.</p>
+            <p className="small muted">Statistika · {stats.statistics}/450 soal</p>
+            <progress
+              style={{ width: "100%" }}
+              aria-label="Statistika"
+              max={450}
+              value={stats.statistics}
+            />
           </section>
           <section className="card">
             <h3>Koleksi hadiah ({stats.rewards.length})</h3>
@@ -169,9 +179,12 @@ export function ProgressView({
                       </p>
                       {(a.id === "algebra-explorer"
                         ? topics
-                        : a.id === "angle-detective"
-                          ? stats.geoTopics.slice(0, 1)
-                          : stats.geoTopics.slice(1)
+                        : stats.badgeCounts.filter((t) =>
+                            (
+                              BADGE_TOPICS[a.id as keyof typeof BADGE_TOPICS] as
+                                readonly string[] | undefined
+                            )?.includes(t.id),
+                          )
                       ).map((t) => (
                         <div className="xp-line small" key={t.id}>
                           <span>{TOPICS[t.id]}</span>

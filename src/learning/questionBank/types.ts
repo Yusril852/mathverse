@@ -11,6 +11,13 @@ export const ALGEBRA_SUBTOPICS = {
 } as const;
 export const TOPICS = {
   ...ALGEBRA_SUBTOPICS,
+  investigasi: "Investigasi statistika",
+  "jenis-data": "Macam-macam data",
+  "diagram-data": "Diagram dalam statistika",
+  batang: "Diagram batang",
+  lingkaran: "Diagram lingkaran",
+  "pilih-diagram": "Memilih diagram yang tepat",
+
   sudut: "Hubungan antarsudut",
   sebangun: "Arti kesebangunan",
   segitiga: "Kesebangunan pada segitiga",
