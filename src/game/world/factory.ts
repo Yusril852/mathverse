@@ -3,6 +3,7 @@ import { dataSites } from "@/learning/statistics/bank";
 import { sites } from "@/learning/geometry/bank";
 import { stations } from "@/learning/algebra/mission";
 import { buildGuardianOrb } from "../npc/orb";
+import { beamColor, dressFactory } from "./variableFactory";
 import { StaticBatch } from "./batch";
 import type { WorldData } from "./hubWorld";
 
@@ -28,8 +29,10 @@ export function factory(scene: Scene, geometry = false, statistics = false): Wor
       top: h,
     });
   };
+  let updateBelt: ((px: number, pz: number) => void) | undefined;
   const guides = (statistics ? dataSites : geometry ? sites : stations).map(
     ({ name, npc, color }, i) => {
+      const vara = !statistics && !geometry && i === 0;
       const x = statistics ? (i - 1.5) * 11 : (i - 1) * 13,
         light = "!" + color;
       b.box(11, 0.08, 15, steel, x, 0, -4);
@@ -38,7 +41,7 @@ export function factory(scene: Scene, geometry = false, statistics = false): Wor
         block(x + sign * 4, -7, 1.3, 6, 1.3, steel);
         for (let j = 0; j < 4; j++) b.box(1.5, 0.22, 1.5, light, x + sign * 4, 1 + j * 1.4, -7);
       }
-      b.box(9, 1, 1.5, color, x, 6, -7);
+      b.box(9, 1, 1.5, vara ? beamColor : color, x, 6, -7);
       for (let j = 0; j <= i; j++) b.box(0.5, 0.5, 0.2, "!#ffffff", x + j - i / 2, 6, -6.18);
       if (statistics) {
         for (let j = 0; j < 5; j++)
@@ -64,8 +67,7 @@ export function factory(scene: Scene, geometry = false, statistics = false): Wor
             b.box(2 - j * 0.35, 0.5, 2 - j * 0.35, color, x + side * 4, 6.7 + j * 0.5, -7);
       } else if (i === 0) {
         block(x, -6, 5, 3, 2, dark);
-        for (let j = -1; j <= 1; j++) b.box(1.2, 1.2, 0.25, light, x + j * 1.5, 1.6, -4.9, 0);
-        for (let j = 0; j < 6; j++) b.box(3, 0.18, 0.42, "#899abb", x, 0.12, -4 + j * 0.55);
+        updateBelt = dressFactory(scene, b, x, light);
       } else if (i === 1) {
         for (const j of [-1, 0, 1]) {
           block(x + j * 2, -6, 1.5, 3 + j, 1.5, color);
@@ -77,7 +79,7 @@ export function factory(scene: Scene, geometry = false, statistics = false): Wor
         for (const k of [-1, 1]) block(x + k * 2.7, -5, 0.3, 1.2, 9, color);
       }
       for (let j = 0; j < 9; j++) b.box(1, 0.04, 0.2, light, x * (1 - j / 9), 0.08, 3 + j * 0.8);
-      const orb = buildGuardianOrb(x, 1);
+      const orb = buildGuardianOrb(x, 1, vara ? "vara" : undefined);
       scene.add(orb.object);
       interactables.push({
         id: String(i),
@@ -101,6 +103,7 @@ export function factory(scene: Scene, geometry = false, statistics = false): Wor
     setQuality: (q) => guides.forEach((g) => g.setQuality(q)),
     update(dt, x, z) {
       t += dt;
+      updateBelt?.(x, z);
       guides.forEach((g) => g.update(dt, t, x, z));
     },
     onInteract: (id) => guides[Number(id)]?.greet(),
