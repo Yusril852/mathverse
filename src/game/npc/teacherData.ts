@@ -129,7 +129,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "isi",
         q: "Apa yang tersedia di Toko Item?",
-        a: "Aksesori untuk mempercantik avatarmu. Item berbayar hanya bisa dicoba. Pembayaran belum tersedia.",
+        a: "Aksesori untuk mempercantik avatarmu. Coba item berbayar dan checkout QRIS sandbox melalui keranjang.",
       },
       {
         id: "nilai",

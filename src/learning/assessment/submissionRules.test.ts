@@ -28,7 +28,11 @@ describe("firestore.rules sinkron dengan bank soal", () => {
       const levelIds = (levelMatch?.[1] ?? "").split(",");
       const expectedLevelIds: string[] = [];
       for (const [subtopic, code] of Object.entries(codes)) {
-        const domain = subtopic.endsWith("-aljabar") ? "alj" : ["sudut", "sebangun", "segitiga"].includes(subtopic) ? "geo" : "stat";
+        const domain = subtopic.endsWith("-aljabar")
+          ? "alj"
+          : ["sudut", "sebangun", "segitiga"].includes(subtopic)
+            ? "geo"
+            : "stat";
         const expected = Array.from(
           { length: 25 },
           (_, i) => `${domain}-${code}-${difficulty}-${String(i + 1).padStart(2, "0")}`,
