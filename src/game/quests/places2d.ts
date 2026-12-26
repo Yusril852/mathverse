@@ -43,7 +43,11 @@ export const PLACES_2D: readonly Place2D[] = [
     event: { type: "interact", target: "community-plaza" },
     dialog: "community-plaza",
   },
-  { label: "Datangi Toko Item", event: { type: "visit", target: "depan-toko-item" } },
+  {
+    label: "Datangi Toko Item",
+    event: { type: "visit", target: "depan-toko-item" },
+    dialog: "item-shop",
+  },
   {
     label: "Baca kios Portal Utama",
     event: { type: "interact", target: "main-portal" },

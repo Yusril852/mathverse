@@ -30,10 +30,10 @@ import {
 } from "@/game/quests/view";
 import { isWebGLAvailable } from "@/game/engine/support";
 import { connectPresence, type PresenceSink } from "@/services/presence";
-import { getPublicProfile } from "@/services/publicProfile";
+import { wardrobe } from "@/marketplace/store";
 import { getQuestSession } from "@/services/questSession";
 import { loadRemoteProfile } from "@/services/remoteProfiles";
-import type { AvatarConfig } from "@/types";
+import type { AvatarAppearance } from "@/game/avatar/createAvatar";
 
 const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
 const DEBUG = params.get("debug") === "1";
@@ -50,7 +50,7 @@ export function GameCanvas() {
   const ref = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Game | null>(null);
   const presenceRef = useRef<PresenceSink | null>(null);
-  const avatarRef = useRef<AvatarConfig>(DEFAULT_AVATAR_CONFIG);
+  const avatarRef = useRef<AvatarAppearance>(DEFAULT_AVATAR_CONFIG);
   const [supported] = useState(isWebGLAvailable);
   const [mode, setMode] = useState<HubMode>(() =>
     resolveMode(
@@ -169,13 +169,18 @@ export function GameCanvas() {
 
   useEffect(() => {
     if (!uid) return;
-    getPublicProfile(uid)
-      .then((p) => {
-        if (!p) return;
-        avatarRef.current = p.avatarConfig;
-        gameRef.current?.setAvatar(p.avatarConfig);
+    let active = true;
+    wardrobe(uid)
+      .then(({ avatar, look }) => {
+        if (active) {
+          avatarRef.current = { ...avatar, look };
+          gameRef.current?.setAvatar(avatarRef.current);
+        }
       })
       .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [uid]);
 
   useEffect(() => {

@@ -30,7 +30,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     audience: "both",
     flag: "leaderboard",
   },
-  { id: "shop", label: "Creator Shop", to: "/shop", audience: "student", flag: "creatorShop" },
+  { id: "shop", label: "Creator Shop", to: ROUTES.shop, audience: "student", flag: "creatorShop" },
   {
     id: "status",
     label: "Status sistem",

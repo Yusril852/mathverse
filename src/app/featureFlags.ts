@@ -21,7 +21,7 @@ export const FEATURE_FLAGS: Flags = {
   questJournal: false, // Fase 7
   achievements: true,
   leaderboard: true,
-  creatorShop: false, // Fase 13
+  creatorShop: true, // Fase 13
 };
 
 export const isEnabled = (flag: FeatureFlag, flags: Flags = FEATURE_FLAGS): boolean => flags[flag];

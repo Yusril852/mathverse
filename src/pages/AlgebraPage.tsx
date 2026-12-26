@@ -1,3 +1,4 @@
+import { wardrobe } from "@/marketplace/store";
 import { dataSites, statisticsBank } from "@/learning/statistics/bank";
 import { StatisticsLab } from "@/components/StatisticsLab";
 import { sites, geometryBank } from "@/learning/geometry/bank";
@@ -181,6 +182,12 @@ export function AlgebraPage({
       });
       g.setCrystals({ mode: "done", found: [] });
       game.current = g;
+      if (uid && !isAdmin)
+        wardrobe(uid)
+          .then(({ avatar, look }) => {
+            if (game.current === g) g.setAvatar({ ...avatar, look });
+          })
+          .catch(() => undefined);
       return () => {
         g.dispose();
         game.current = null;
@@ -190,7 +197,7 @@ export function AlgebraPage({
       setMode("map");
       setError("Mode 3D tidak tersedia. Gunakan peta 2D.");
     }
-  }, [mode, input, touch, geometry, statistics, stations]);
+  }, [mode, input, touch, geometry, statistics, stations, uid, isAdmin]);
   useEffect(() => {
     game.current?.setPaused(!!station);
     input.releaseAll();

@@ -1,3 +1,4 @@
+import { Shop } from "@/marketplace/Shop";
 import { AlgebraPage } from "@/pages/AlgebraPage";
 import { LeaderboardPage } from "@/pages/LeaderboardPage";
 import { AchievementsPage } from "@/pages/student/AchievementsPage";
@@ -19,6 +20,14 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          <Route
+            path={ROUTES.shop}
+            element={
+              <RequireHome allow={["/student"]}>
+                <Shop />
+              </RequireHome>
+            }
+          />
           <Route
             path={ROUTES.statistics}
             element={

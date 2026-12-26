@@ -1,0 +1,85 @@
+.studio .tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.studio button,
+.studio select {
+  background: #192960;
+  color: var(--text);
+  border: 1px solid #50649c;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  font: inherit;
+  min-height: 42px;
+}
+.studio button:is([aria-pressed="true"], :hover) {
+  background: var(--cyan);
+  color: var(--navy);
+}
+.showroom {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: start;
+}
+.showroom aside {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 8px;
+  background: radial-gradient(ellipse at top, #35498c, var(--panel) 76%);
+  border-radius: 18px;
+  padding: 12px;
+  text-align: center;
+  z-index: 1;
+}
+.showroom canvas {
+  width: 100%;
+  max-width: 260px;
+}
+.showroom input {
+  max-width: 100%;
+  vertical-align: middle;
+  accent-color: var(--cyan);
+}
+.showroom article {
+  border-left: 4px solid var(--cyan);
+  margin: 10px 0;
+}
+.showroom article[data-rare="true"] {
+  border-left-color: var(--gold);
+}
+.showroom small {
+  color: var(--muted);
+}
+.showroom h3,
+.showroom p {
+  margin: 6px 0;
+}
+@media (max-width: 600px) {
+  .showroom {
+    display: block;
+  }
+  .showroom aside {
+    grid-template-columns: 42% 1fr;
+    font-size: 0.88rem;
+    gap: 4px;
+    top: 0;
+  }
+  .showroom canvas {
+    grid-row: 1/5;
+    max-width: 140px;
+  }
+  .showroom input {
+    width: 100px;
+  }
+}
+@media (max-height: 480px) {
+  .showroom aside {
+    position: static;
+  }
+}

@@ -669,3 +669,37 @@ describe("Papan peringkat", () => {
     await assertSucceeds(board(db));
   });
 });
+describe("Creator Shop", () => {
+  it("hanya pemilik dapat menyimpan tampilan yang cocok", async () => {
+    const db = asUser("s1"),
+      ref = doc(db, "outfits/s1");
+    await assertSucceeds(
+      setDoc(ref, { head: "head_free", armor: "armor_free", body: "body_free" }),
+    );
+    await assertFails(getDoc(doc(asUser("s2"), "outfits/s1")));
+    await assertFails(setDoc(doc(asUser("s2"), "outfits/s1"), {}));
+    for (const data of [
+      { body: "head_free" },
+      { xp: 1 },
+      { armor: "armor_free", costume: "costume_free" },
+      { price: 0 },
+      { head: "head_prism" },
+    ])
+      await assertFails(setDoc(ref, data));
+    await assertSucceeds(setDoc(ref, {}));
+  });
+  it("hak milik hanya dari server", async () => {
+    const db = asUser("s1"),
+      ref = doc(db, "inventory/s1"),
+      data = { items: ["head_prism"] };
+    await assertFails(setDoc(ref, data));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "inventory/s1"), data);
+    });
+    await assertSucceeds(getDoc(ref));
+    await assertFails(getDoc(doc(asUser("s2"), "inventory/s1")));
+    await assertSucceeds(setDoc(doc(db, "outfits/s1"), { head: "head_prism" }));
+    await assertFails(setDoc(doc(db, "outfits/s1"), { shoes: "shoes_prism" }));
+    await assertFails(deleteDoc(ref));
+  });
+});

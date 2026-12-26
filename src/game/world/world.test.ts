@@ -38,20 +38,16 @@ describe("buildHubWorld", () => {
     ])
       expect(ids).toContain(id);
   });
-  it("gerbang kerajaan dan Toko Item bertanda segera hadir di petunjuk", () => {
-    const locked = world.interactables.filter(
-      (i) =>
-        (i.id.startsWith("gate-") &&
-          i.id !== "gate-aljabar" &&
-          i.id !== "gate-geometri" &&
-          i.id !== "gate-statistika") ||
-        i.id === "item-shop",
-    );
-    expect(locked).toHaveLength(1);
+  it("Toko Item aktif", () => {
+    expect(world.interactables.find((i) => i.id === "item-shop")?.prompt).toBe("Buka Creator Shop");
+    expect(
+      world.interactables
+        .filter((i) => i.id.startsWith("gate-"))
+        .every((i) => !i.prompt.includes("segera hadir")),
+    ).toBe(true);
     expect(world.interactables.find((i) => i.id === "achievement-hall")?.prompt).toBe(
       "Buka Aula Prestasi",
     );
-    for (const it of locked) expect(it.prompt).toMatch(/segera hadir/);
   });
   it("semua objek interaksi dan spawn berada di dalam batas dunia", () => {
     for (const it of world.interactables) {

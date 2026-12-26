@@ -265,13 +265,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     ["#f472b6", 0],
     ["#22d3ee", 0.8],
   ].forEach(([c, dx]) => batch.box(0.4, 0.4, 0.4, String(c), 18 + Number(dx), 1.5, 8.4));
-  info(
-    "item-shop",
-    "Lihat etalase Toko Item (segera hadir)",
-    { x: 18, z: 8.4 },
-    { x: 18, z: 6.6 },
-    2.5,
-  );
+  info("item-shop", "Buka Creator Shop", { x: 18, z: 8.4 }, { x: 18, z: 6.6 }, 2.5);
 
   // Pohon (batang menjadi penghalang)
   let seed = 7;

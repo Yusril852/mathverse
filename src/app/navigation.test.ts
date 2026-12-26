@@ -23,7 +23,7 @@ describe("navigasi", () => {
   it("fitur yang belum dibangun tersembunyi lewat flag", () => {
     const ids = visibleNav("student").map((i) => i.id);
     expect(ids).not.toContain("quests");
-    expect(ids).not.toContain("shop");
+    expect(ids).toContain("shop");
     expect(ids).toContain("leaderboard");
   });
   it("siswa tidak melihat menu admin; admin tidak melihat menu siswa", () => {

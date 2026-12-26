@@ -4,6 +4,7 @@ export const ROUTES = {
   login: "/login",
   onboarding: "/onboarding",
   inactive: "/inactive",
+  shop: "/shop",
   student: "/student",
   achievements: "/achievements",
   leaderboard: "/leaderboard",

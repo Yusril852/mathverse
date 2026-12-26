@@ -124,12 +124,12 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   },
   "item-shop": {
     place: "Toko Item",
-    greeting: "Etalase Toko Item. Tokonya masih terkunci. Mau tahu apa?",
+    greeting: "Coba aksesori di Creator Shop dan pakai koleksi gratis.",
     questions: [
       {
         id: "isi",
-        q: "Apa yang akan dijual di Toko Item?",
-        a: "Aksesori untuk mempercantik avatarmu. Toko ini belum aktif dan belum ada pembayaran apa pun.",
+        q: "Apa yang tersedia di Toko Item?",
+        a: "Aksesori untuk mempercantik avatarmu. Item berbayar hanya bisa dicoba. Pembayaran belum tersedia.",
       },
       {
         id: "nilai",

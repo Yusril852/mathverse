@@ -2,6 +2,34 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+
+    function shopper(uid) {
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      return isOwner(uid) && u.role == 'student' && u.isActive && u.onboardingCompleted;
+    }
+    match /inventory/{uid} {
+      allow get: if shopper(uid);
+    }
+    match /outfits/{uid} {
+      function validLook() {
+        let d = request.resource.data;
+        let path = /databases/$(database)/documents/inventory/$(uid);
+        let owned = exists(path) ? get(path).data.items : [];
+        return d.keys().hasOnly(['head', 'body', 'armor', 'costume', 'weapon', 'effect', 'mount', 'shoes'])
+          && !('costume' in d && ('armor' in d || 'body' in d))
+          && ( !('head' in d) || d.head == 'head_free' || (d.head == 'head_prism' && d.head in owned))
+          && ( !('body' in d) || d.body == 'body_free' || (d.body == 'body_prism' && d.body in owned))
+          && ( !('armor' in d) || d.armor == 'armor_free' || (d.armor == 'armor_prism' && d.armor in owned))
+          && ( !('costume' in d) || d.costume == 'costume_free' || (d.costume == 'costume_prism' && d.costume in owned))
+          && ( !('weapon' in d) || d.weapon == 'weapon_free' || (d.weapon == 'weapon_prism' && d.weapon in owned))
+          && ( !('effect' in d) || d.effect == 'effect_free' || (d.effect == 'effect_prism' && d.effect in owned))
+          && ( !('mount' in d) || d.mount == 'mount_free' || (d.mount == 'mount_prism' && d.mount in owned))
+          && ( !('shoes' in d) || d.shoes == 'shoes_free' || (d.shoes == 'shoes_prism' && d.shoes in owned))
+          ;
+      }
+      allow get: if shopper(uid);
+      allow create, update: if shopper(uid) && validLook();
+    }
     // ---------- helper ----------
     function isSignedIn() { return request.auth != null; }
     function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }

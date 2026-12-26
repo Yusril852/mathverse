@@ -1,3 +1,4 @@
+import { useAuth } from "@/app/authContext";
 import { Link } from "react-router-dom";
 import { ROUTES } from "@/app/routes";
 import { ProgressPanel } from "./ProgressPanel";
@@ -19,6 +20,7 @@ export function TeacherDialog({
   greeting?: string;
   onClose: () => void;
 }) {
+  const { isAdmin } = useAuth();
   const topic = TEACHER_TOPICS[place];
   const [answerId, setAnswerId] = useState<string | null>(null);
   const answer = topic.questions.find((q) => q.id === answerId);
@@ -55,6 +57,11 @@ export function TeacherDialog({
           {(place === "gate-aljabar" || place === "main-portal") && (
             <Link className="btn" to={ROUTES.algebra}>
               Masuk Kerajaan Aljabar
+            </Link>
+          )}
+          {place === "item-shop" && !isAdmin && (
+            <Link className="btn" to={ROUTES.shop}>
+              Buka Creator Shop
             </Link>
           )}
           {place === "achievement-hall" && (

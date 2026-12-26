@@ -1,3 +1,5 @@
+import { decorate } from "@/marketplace/models";
+import type { Look } from "@/marketplace/catalog";
 import * as THREE from "three";
 import type { Pose } from "./animation";
 
@@ -17,6 +19,7 @@ export const AVATAR_SLOTS: readonly AvatarSlot[] = [
 ];
 
 export interface AvatarAppearance {
+  look?: Look;
   skin: string;
   shirt: string;
 }
@@ -107,10 +110,13 @@ export function createAvatarRig(appearance: AvatarAppearance): AvatarRig {
     shoeR: marker("shoeR", legR, 0, -1, 0),
   };
 
+  let cleanup = decorate(slots, appearance.look ?? {});
   return {
     object: root,
     slots,
     setAppearance: (a) => {
+      cleanup();
+      cleanup = decorate(slots, a.look ?? {});
       mats.skin.color.set(a.skin);
       mats.shirt.color.set(a.shirt);
     },
@@ -123,6 +129,7 @@ export function createAvatarRig(appearance: AvatarAppearance): AvatarRig {
       legR.rotation.x = p.legRX;
     },
     dispose: () => {
+      cleanup();
       geos.forEach((g) => g.dispose());
       Object.values(mats).forEach((m) => m.dispose());
     },
