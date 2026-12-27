@@ -29,6 +29,7 @@ describe("pos kerajaan", () => {
         expect(findInteractable(x, 6.01, world.interactables)).toBeNull();
       });
       expect(!!world.forge).toBe(!geo && !stat);
+      expect(!!scene.getObjectByName("Delta")).toBe(!geo && !stat);
       expect(!!scene.getObjectByName("Sigma")).toBe(!geo && !stat);
       expect(!!scene.getObjectByName("Vara")).toBe(!geo && !stat);
     },
@@ -57,6 +58,8 @@ describe("pos kerajaan", () => {
     go(-8, 2);
     go(0, 2);
     expect(findInteractable(p.x, p.z, world.interactables)?.id).toBe("1");
+    go(13, 2);
+    go(13, -13);
     go(13, 2);
     expect(findInteractable(p.x, p.z, world.interactables)?.id).toBe("2");
     go(0, 2);
@@ -153,5 +156,27 @@ describe("pos kerajaan", () => {
     expect(answer.visible).toBe(true);
     expect(lights.geometry.drawRange.count).toBe(5 * 36);
     expect(scene.getObjectByName("forge-wheel")?.rotation.z).toBe(0);
+  });
+
+  it("menyeimbangkan Delta hanya saat uji model atau kelima soal dikuasai", () => {
+    const scene = new Scene(),
+      world = factory(scene),
+      controls = world.forge!;
+    const panels = scene.getObjectByName("delta-panels") as Mesh;
+    const scale = scene.getObjectByName("delta-scale")!;
+    controls.setProgress([5, 5, 4]);
+    world.update(0.1, 13, 2);
+    expect(scale.rotation.z).toBeGreaterThan(0);
+    controls.testRun("model");
+    world.update(0.5, 13, 2);
+    expect(panels.geometry.drawRange.count).toBe(72);
+    world.update(1, 13, 2);
+    expect(scale.rotation.z).toBe(0);
+    world.update(5, 13, 2);
+    expect(panels.geometry.drawRange.count).toBe(0);
+    controls.setProgress([0, 0, 5]);
+    world.update(10, 13, 2);
+    expect(panels.geometry.drawRange.count).toBe(180);
+    expect(scale.rotation.z).toBe(0);
   });
 });

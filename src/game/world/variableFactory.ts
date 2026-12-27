@@ -1,3 +1,4 @@
+import { bridge } from "./forge/bridge";
 import { laboratory } from "./forge/laboratory";
 import * as T from "three";
 import type { Collider } from "../engine/collision";
@@ -9,7 +10,7 @@ import { cargo, workshop } from "./forge/workshop";
 
 export interface ForgeControls {
   setProgress: (counts: readonly number[] | null) => void;
-  testRun: (station?: "unsur" | "operasi") => void;
+  testRun: (station?: "unsur" | "operasi" | "model") => void;
 }
 export function variableFactory(scene: T.Scene, walls: Collider[]) {
   const k = kit();
@@ -17,6 +18,7 @@ export function variableFactory(scene: T.Scene, walls: Collider[]) {
   const reactor = district(scene, k);
   workshop(k);
   const lab = laboratory(scene, k, walls);
+  const delta = bridge(scene, k, walls);
   const water = quay(scene, k, walls);
   function block(x: number, z: number, w: number, d: number, top: number) {
     walls.push({
@@ -108,6 +110,7 @@ export function variableFactory(scene: T.Scene, walls: Collider[]) {
     },
     testRun(station = "unsur") {
       if (station === "operasi") return lab.testRun();
+      if (station === "model") return delta.testRun();
       cycle = 0;
       acknowledgement = 3.6;
     },
@@ -149,6 +152,7 @@ export function variableFactory(scene: T.Scene, walls: Collider[]) {
       beacon.material.color.multiplyScalar(ok.visible ? 2 : 1 + 0.25 * Math.sin(t * 4));
       water(t);
       reactor(t, counts);
+      delta.update(dt, t, px, pz, counts?.[2] ?? 0, reduced);
       lab.update(dt, t, px, pz, counts?.[1] ?? 0, reduced);
       robot(reduced ? 1 : dt, t, px, pz, ok.visible);
     },

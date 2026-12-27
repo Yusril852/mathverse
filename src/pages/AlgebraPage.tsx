@@ -30,7 +30,7 @@ import { practiceSaver } from "@/services/submissionStore";
 import { PracticePanel } from "@/components/practice/PracticePanel";
 import "./algebra.css";
 
-type Experiment = "unsur" | "operasi" | null;
+type Experiment = "unsur" | "operasi" | "model" | null;
 function Workshop({
   station,
   onTest,
@@ -46,7 +46,8 @@ function Workshop({
   useEffect(() => {
     if (station.code === "unsur") onTest(right ? "unsur" : null);
     if (station.code === "operasi") onTest(n === 8 ? "operasi" : null);
-  }, [right, n, station.code, onTest]);
+    if (station.code === "model") onTest(bars === 5 ? "model" : null);
+  }, [right, n, bars, station.code, onTest]);
   if (station.code === "unsur")
     return (
       <>
@@ -256,7 +257,7 @@ export function AlgebraPage({
                   ? "Dekati salah satu dari empat pos Kota Data"
                   : geometry
                     ? "Kiri · Kuil | Tengah · Menara | Kanan · Kota"
-                    : "Vara di kiri · Seberangi kanal ke lab kaca Sigma"}
+                    : "Vara di kiri · Seberangi kanal ke Sigma dan Delta"}
             </span>
           </div>
         </>
