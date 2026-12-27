@@ -1,6 +1,6 @@
 import * as T from "three";
 import { kit, gold, ivory } from "../forge/kit";
-export function guide(scene: T.Scene, name: string, x: number, z: number) {
+export function guide(scene: T.Object3D, name: string, x: number, z: number) {
   const root = new T.Group();
   root.name = name;
   root.position.set(x, 0, z);

@@ -63,12 +63,12 @@ export const plazas: XY[] = [
 ];
 // Minimap and direction cue use the same cyclic road as the traversable surface.
 const edges = roads.flatMap((r, i) => r.slice(1).map((b, j) => ({ a: r[j]!, b, i })));
-export function directions(pos: XY, target: XY) {
+export function directions(pos: XY, target: XY, network = edges) {
   const dist = new Map<XY, number>([[target, 0]]);
   const cost = (p: XY) => dist.get(p) ?? Infinity;
-  for (let i = 0; i < edges.length; i++) {
+  for (let i = 0; i < network.length; i++) {
     let changed = false;
-    for (const { a, b } of edges) {
+    for (const { a, b } of network) {
       const len = distance(a, b);
       if (cost(a) > cost(b) + len) {
         dist.set(a, cost(b) + len);
@@ -84,11 +84,14 @@ export function directions(pos: XY, target: XY) {
   let best = Infinity,
     next = target,
     near = Infinity;
-  for (const { a, b } of edges) {
-    const projection: XY = [
-      Math.max(Math.min(a[0], b[0]), Math.min(Math.max(a[0], b[0]), pos[0])),
-      Math.max(Math.min(a[1], b[1]), Math.min(Math.max(a[1], b[1]), pos[1])),
-    ];
+  for (const { a, b } of network) {
+    const dx = b[0] - a[0],
+      dz = b[1] - a[1];
+    const ratio = Math.max(
+      0,
+      Math.min(1, ((pos[0] - a[0]) * dx + (pos[1] - a[1]) * dz) / (dx * dx + dz * dz)),
+    );
+    const projection: XY = [a[0] + dx * ratio, a[1] + dz * ratio];
     const offset = distance(pos, projection);
     if (offset > near + 0.01) continue;
     if (offset < near - 0.01) {
@@ -104,9 +107,9 @@ export function directions(pos: XY, target: XY) {
     }
   }
   if (distance(pos, next) < 2 && next !== target) {
-    for (const { a, b } of edges) {
+    for (const { a, b } of network) {
       const n = a === next ? b : b === next ? a : null;
-      if (n && cost(n) < cost(next)) {
+      if (n && Math.abs(cost(n) + distance(n, next) - cost(next)) < 0.0001) {
         next = n;
         break;
       }

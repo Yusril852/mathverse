@@ -273,8 +273,9 @@ export function AlgebraPage({
             </div>
           )}
           {!geometry && !statistics && <div aria-hidden="true" className="forge-doors" />}
-          {!geometry && !statistics && !station && (
+          {!statistics && !station && (
             <ForgeMap
+              geometry={geometry}
               game={game}
               known={known.current}
               found={found.current}
@@ -298,7 +299,7 @@ export function AlgebraPage({
                 : statistics
                   ? "Dekati salah satu dari empat pos Kota Data"
                   : geometry
-                    ? "Kiri · Kuil | Tengah · Menara | Kanan · Kota"
+                    ? "Ikuti prisma ke Simpang Lembah"
                     : "Ikuti panah atau pilih tujuan di peta"}
             </span>
           </div>
@@ -336,8 +337,8 @@ export function AlgebraPage({
             Jelajahi {geometry || statistics ? "kota" : "pabrik"} 3D
           </button>
           <p className="small muted">
-            Gunakan joystick atau WASD. Dekati robot dan tekan Interaksi atau E. Untuk mode 2D pilih
-            area di bawah.
+            Gunakan joystick atau WASD. Dekati {geometry ? "pemandu" : "robot"} dan tekan Interaksi
+            atau E. Untuk mode 2D pilih area di bawah.
           </p>
           {stations.map((s, i) => (
             <button

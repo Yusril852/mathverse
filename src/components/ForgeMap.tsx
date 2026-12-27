@@ -1,23 +1,35 @@
 import { useEffect, useState, type RefObject } from "react";
 import type { Game } from "@/game/createGame";
-import { roads, stops, discoveries, directions, distance, type XY } from "@/game/world/forge/plan";
-import { stations } from "@/learning/algebra/mission";
-const names = ["Gerbang", ...stations.map((s) => s.npc)];
+import * as islands from "@/game/world/prism/plan";
+import { sites } from "@/learning/geometry/bank";
+import * as forge from "@/game/world/forge/plan";
+import { directions, distance, type XY } from "@/game/world/forge/plan";
+import { stations as algebra } from "@/learning/algebra/mission";
+const network = islands.spans.map(({ a, b, trail }) => ({ a, b, i: trail }));
+const shortcutRoad = [islands.shortcut.a, islands.shortcut.b];
+const connected = [...network, { a: islands.shortcut.a, b: islands.shortcut.b, i: 1 }];
 const colors = ["#fff2c4", "#ffab45", "#c5a9ff", "#69efdf"];
 const bearings = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 export function ForgeMap({
+  geometry,
   game,
   known,
   found,
   open,
   setOpen,
 }: {
+  geometry: boolean;
   game: RefObject<Game | null>;
   known: Set<number>;
   found: Set<string>;
   open: boolean;
   setOpen: (v: boolean) => void;
 }) {
+  const [linked, setLinked] = useState(false);
+  const { stops, roads: routes, discoveries } = geometry ? islands : forge;
+  const roads = geometry && linked ? [...routes, shortcutRoad] : routes;
+  const stations = geometry ? sites : algebra;
+  const names = ["Gerbang", ...stations.map((s) => s.npc)];
   const [target, setTarget] = useState(1);
   const [pos, setPos] = useState<XY>(stops[0]!);
   const [yaw, setYaw] = useState(0);
@@ -26,6 +38,7 @@ export function ForgeMap({
     const timer = setInterval(() => {
       const g = game.current;
       if (!g) return;
+      setLinked(g.prism?.shortcutOpen ?? false);
       const p = g.getPosition();
       const v: XY = [p.x + 90, p.z + 90];
       setPos((old) => (distance(old, v) > 0.08 ? v : old));
@@ -35,20 +48,28 @@ export function ForgeMap({
       });
     }, 140);
     return () => clearInterval(timer);
-  }, [game, known]);
-  const { next, remaining } = directions(pos, stops[target]!);
+  }, [game, known, stops]);
+  const { next, remaining } = directions(
+    pos,
+    stops[target]!,
+    geometry ? (linked ? connected : network) : undefined,
+  );
   const bearing =
     ((Math.round(((Math.atan2(next[0] - pos[0], pos[1] - next[1]) + yaw) * 4) / Math.PI) % 8) + 8) %
     8;
   const map = (
-    <svg viewBox="-2 -2 184 184" aria-label="Peta Equation Forge" role="img">
-      <rect x="-2" y="-2" width="184" height="184" rx="9" fill="#102d3a" />
+    <svg
+      viewBox="-2 -2 184 184"
+      aria-label={geometry ? "Peta Prism Skylands" : "Peta Equation Forge"}
+      role="img"
+    >
+      <rect x="-2" y="-2" width="184" height="184" rx="9" fill={geometry ? "#251e49" : "#102d3a"} />
       {roads.map((r, i) => (
         <polyline
           key={i}
           points={r.map((p) => p.join(",")).join(" ")}
           fill="none"
-          stroke="#28554f"
+          stroke={geometry ? "#514a82" : "#28554f"}
           strokeWidth={i < 4 ? 11 : 7}
           strokeLinejoin="round"
         />
@@ -58,7 +79,7 @@ export function ForgeMap({
           key={i}
           points={r.map((p) => p.join(",")).join(" ")}
           fill="none"
-          stroke={i < 4 ? "#ffedc9" : "#61e1ce"}
+          stroke={geometry && i === 6 ? "#ffa9eb" : i < 4 ? "#ffedc9" : "#61e1ce"}
           strokeWidth={open ? 1.8 : 3}
           strokeDasharray={i < 4 ? undefined : "3 3"}
           strokeLinejoin="round"
@@ -71,20 +92,50 @@ export function ForgeMap({
             cx={x}
             cy={z}
             r="2.5"
-            fill={found.has("inspect-" + i) ? "#42ffc1" : "#ffae45"}
+            fill={found.has((geometry ? "view-" : "inspect-") + i) ? "#42ffc1" : "#ffae45"}
             stroke="#0a1929"
             strokeWidth="1"
           />
         ))}
+      {geometry && (
+        <>
+          {roads
+            .flat()
+            .filter((p) => !discoveries.includes(p))
+            .map(([x, z], i) => (
+              <circle key={i} cx={x} cy={z} r={open ? 2.2 : 2.5} fill="#d3abff" />
+            ))}
+          <circle cx="88" cy="94" r="4" fill="#7af1ff" />
+        </>
+      )}
       {open &&
-        [
-          [37, 17, "Gudang"],
-          [136, 65, "Kanal"],
-          [88, 104, "Reaktor"],
-          [34, 153, "Pasar"],
-          [146, 136, "Rel"],
-        ].map(([x, y, name]) => (
-          <text key={name} x={x} y={y} fill="#b7dce2" textAnchor="middle" fontSize="5">
+        (geometry
+          ? [
+              [89, 88, "Simpang"],
+              [42, 36, "Reruntuhan"],
+              [86, 153, "Taman"],
+              [144, 75, "Balkon"],
+              [40, 150, "Gua Gema"],
+            ]
+          : [
+              [37, 17, "Gudang"],
+              [136, 65, "Kanal"],
+              [88, 104, "Reaktor"],
+              [34, 153, "Pasar"],
+              [146, 136, "Rel"],
+            ]
+        ).map(([x, y, name]) => (
+          <text
+            key={name}
+            x={x}
+            y={y}
+            fill="#b7dce2"
+            textAnchor="middle"
+            fontSize="5"
+            stroke={geometry ? "#251e49" : "none"}
+            strokeWidth="1.5"
+            paintOrder="stroke"
+          >
             {name}
           </text>
         ))}
@@ -127,14 +178,22 @@ export function ForgeMap({
       </div>
     );
   return (
-    <div role="dialog" aria-label="Distrik Aljabar" className="forge-atlas">
+    <div
+      role="dialog"
+      aria-label={geometry ? "Kepulauan Geometri" : "Distrik Aljabar"}
+      className="forge-atlas"
+    >
       <div className="atlas-card">
         {map}
         <div>
-          <small>ALJABAR  /  180 × 180</small>
-          <h2>Equation Forge</h2>
+          <small>{geometry ? "GEOMETRI" : "ALJABAR"} / 180 × 180</small>
+          <h2>{geometry ? "Prism Skylands" : "Equation Forge"}</h2>
           <p>
-            Jalur inspeksi putus-putus · {found.size}/{discoveries.length} temuan
+            {geometry
+              ? "Panorama (sian) · Parkour opsional (merah muda)"
+              : "Jalur inspeksi putus-putus"}{" "}
+            {geometry ? <br /> : "· "}
+            {found.size}/{discoveries.length} temuan
           </p>
           {names.map((name, i) => (
             <div key={name} className="atlas-row">

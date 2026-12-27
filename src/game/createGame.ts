@@ -1,3 +1,4 @@
+import { stops as islands, heights } from "./world/prism/plan";
 import { heightAt, stops } from "./world/forge/plan";
 import { onRoad } from "./world/forge/city";
 import type { PrismControls } from "@/game/world/prism/skylands";
@@ -134,12 +135,16 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   }
   cam.snapTo(player.x, player.y, player.z);
   function travel(index: number) {
-    const dest = stops[index];
-    if (!world.forge || !dest) return;
+    const dest = (world.prism ? islands : stops)[index];
+    if ((!world.forge && !world.prism) || !dest) return;
     Object.assign(player, createPlayer(dest[0] - 90, dest[1] - 90 + (index ? 2 : 0)));
     cam.yaw = 0;
     cam.pitch = 0.144;
-    cam.snapTo(player.x, heightAt(player.x + 90, player.z + 90), player.z);
+    cam.snapTo(
+      player.x,
+      world.prism ? heights.get(dest)! : heightAt(player.x + 90, player.z + 90),
+      player.z,
+    );
     opts.touch?.releaseAll();
   }
   const anim = new AnimationController();
@@ -193,7 +198,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       return;
     }
     world.onInteract(it.id);
-    if (world.forge) opts.onInspection?.(it.id);
+    if (world.forge || world.prism) opts.onInspection?.(it.id);
     opts.onMessage(it.action.text);
     anim.play(it.action.type === "celebrate" ? "victory" : "interact");
   };
@@ -216,9 +221,9 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       world.bound,
     );
 
-    world.prism?.land(player);
+    const elevation = world.prism?.land(player) ?? 0;
     if (world.forge && !onRoad(player.x + 90, player.z + 90)) travel(0);
-    const groundY = world.forge ? heightAt(player.x + 90, player.z + 90) : 0;
+    const groundY = world.forge ? heightAt(player.x + 90, player.z + 90) : elevation;
     rig.object.position.set(player.x, player.y + groundY, player.z);
     rig.object.rotation.y = player.rotY;
     const sink = opts.getPresence?.();
@@ -267,7 +272,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     crystals.update(elapsed, engine.camera.position);
     crowd.update(dt, performance.now(), player.x, player.z);
     cam.update(dt, player.x, player.y + groundY, player.z);
-    if (world.forge) {
+    if (world.forge || world.prism) {
       const eye = engine.camera.position;
       const dx = eye.x - player.x,
         dz = eye.z - player.z;
@@ -320,7 +325,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       crowd.setQuality(q);
     },
     celebrate: () => anim.play("victory"),
-    travel: world.forge ? travel : undefined,
+    travel: world.forge || world.prism ? travel : undefined,
     heading: () => cam.yaw,
     getPosition: () => ({ x: player.x, z: player.z }),
     setCrystals: (state) => crystals.setState(state),

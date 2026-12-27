@@ -1,3 +1,17 @@
+import {
+  stops,
+  gate,
+  hub,
+  heights,
+  radius,
+  spans,
+  support,
+  events,
+  discoveries,
+  shortcut,
+  skala,
+} from "./plan";
+import type { XY } from "../forge/plan";
 import * as T from "three";
 import { sites } from "@/learning/geometry/bank";
 import { kit, type Kit } from "../forge/kit";
@@ -7,9 +21,10 @@ import { guide } from "./guides";
 
 export type Shape = (typeof sites)[number]["code"];
 export interface PrismControls {
+  readonly shortcutOpen: boolean;
   project: (code: Shape) => void;
   setMastery: (done: readonly boolean[]) => void;
-  land: (p: PlayerState) => void;
+  land: (p: PlayerState) => number;
 }
 const stone = "#efdece",
   shade = "#b2abc9",
@@ -48,8 +63,8 @@ function island(k: Kit, x: number, y: number, z: number, w: number, d: number) {
     );
   k.box(x, y - 0.19, z, w + 0.06, 0.42, d + 0.06, leaf);
 }
-function horizon(scene: T.Scene, k: Kit) {
-  scene.fog = new T.Fog("#c2e6ff", 23, 68);
+function horizon(scene: T.Scene) {
+  scene.fog = new T.Fog("#c2e6ff", 32, 96);
   const sky = new T.Mesh(
     new T.SphereGeometry(98, 24, 16),
     new T.ShaderMaterial({
@@ -65,29 +80,7 @@ function horizon(scene: T.Scene, k: Kit) {
   );
   sky.renderOrder = -4;
   scene.add(sky);
-  for (let i = 0; i < 19; i++) {
-    const a = (i * 2 * Math.PI) / 19,
-      x = 36 * Math.sin(a),
-      z = -36 * Math.cos(a),
-      y = 2 + ((i * 7) % 9),
-      w = 4 + (i % 4);
-    island(k, x, y, z, w, w * 0.85);
-    tree(k, x, y, z, 2.7);
-    if (i % 2)
-      for (let j = 0; j < 3; j++)
-        k.box(
-          x + 0.3 * j,
-          y - 7 + j,
-          z + w * 0.43,
-          0.33,
-          14 - j * 2,
-          0.39,
-          j === 1 ? blue : "#41c3fa",
-        );
-    k.box(x, 15 + (i % 4), z, 7, 0.81, 2, stone);
-    k.box(x - 1, 16 + (i % 4), z, 3, 1.4, 2, stone);
-    k.box(x * 0.61, -6 - (i % 4), z * 0.61, 9, 1, 5, "#ffffff");
-  }
+  return sky;
 }
 function peak(k: Kit, x: number, y: number, z: number, r: number) {
   for (const s of [-1, 1]) {
@@ -106,16 +99,16 @@ function lamp(k: Kit, x: number, z: number) {
 }
 function shrine(k: Kit) {
   const { box } = k;
-  island(k, 0, 4, -25, 14, 11);
-  peak(k, 0, 5, -23, 8);
-  box(0, 6, -25, 8, 4, 4, stone);
-  box(0, 6, -22.91, 3.7, 4, 0.26, violet);
-  box(0, 5.85, -22.71, 2.5, 3.7, 0.14, "#bd69ff");
-  crystal(k, 0, 9, -22, 1.9);
+  island(k, 0, 4, -19.5, 14, 8);
+  peak(k, 0, 5, -17, 8);
+  box(0, 6, -19, 8, 4, 4, stone);
+  box(0, 6, -16.91, 3.7, 4, 0.26, violet);
+  box(0, 5.85, -16.71, 2.5, 3.7, 0.14, "#bd69ff");
+  crystal(k, 0, 9, -16, 1.9);
 
   for (const s of [-1, 1]) {
-    tree(k, 5 * s, 4, -21, 3.4);
-    for (let i = 0; i < 5; i++) box(s * 6, 2.1 - i * 1.5, -21 + i * 0.42, 1.7, 2.4, 1, blue);
+    tree(k, 5 * s, 4, -17, 3.4);
+    for (let i = 0; i < 5; i++) box(s * 6, 2.1 - i * 1.5, -17 + i * 0.42, 1.7, 2.4, 1, blue);
     const x = s * 3.82;
     box(x, 4.46, -8, 2, 8.92, 2, stone);
     box(x, 4.68, -6.98, 1.36, 7.72, 0.14, violet);
@@ -190,29 +183,29 @@ function city(k: Kit) {
   tree(k, 18, 0, -1, 4.4);
 }
 
-function frames(scene: T.Scene, k: Kit) {
+function frames(groups: T.Group[], k: Kit, cityKit: Kit) {
   const ray = kit(),
     frame = kit(),
     triangle = kit();
   ray.box(1.55, 0, 0, 3.1, 0.22, 0.22, light);
   ray.box(2.94, 0, 0, 0.42, 0.42, 0.42, gold, Math.PI / 4);
-  const arm = ray.finish(scene, "angle-ray", -13, 1.62, -2.48);
+  const arm = ray.finish(groups[0]!, "angle-ray", -13, 1.62, -2.48);
   for (const s of [-1, 1]) {
     frame.box(2 * s, 0, 0, 0.12, 3, 0.14, gold);
     frame.box(0, s * 1.5, 0, 4.12, 0.12, 0.14, gold);
     k.box(-2 + s * 0.67, 1.48, -4, 0.08, 1, 0.1, blue);
     k.box(-2, 1.48 + s * 0.5, -4, 1.4, 0.08, 0.1, blue);
   }
-  const rect = frame.finish(scene, "scale-frame", 0.95, 2.16, -4.4);
+  const rect = frame.finish(groups[1]!, "scale-frame", 0.95, 2.16, -4.4);
   for (const [f, x, y, t] of [
-    [1, 10.9, 0.72, k],
+    [1, 10.9, 0.72, cityKit],
     [3, 0, 0, triangle],
   ] as const) {
     t.beam(x, y, x + f * 1.2, y, -1.82, 0.13, gold);
     t.beam(x, y, x, y + f * 0.9, -1.82, 0.13, gold);
     t.beam(x + f * 1.2, y, x, y + f * 0.9, -1.82, 0.13, gold);
   }
-  const tri = triangle.finish(scene, "triangle-frame", 12.45, 0.72, 0);
+  const tri = triangle.finish(groups[2]!, "triangle-frame", 12.45, 0.72, 0);
   return (a: number, b: number, c: number, z: number) => {
     const lift = T.MathUtils.smoothstep(-z, 1, 4);
     rect.position.y = 2.16 + lift * 3.2;
@@ -222,201 +215,366 @@ function frames(scene: T.Scene, k: Kit) {
   };
 }
 
+// Local +X follows the crossing. The slope uses exactly the same endpoints as support().
+function crossing(k: Kit, span: (typeof spans)[number]) {
+  const { a, ux, uz, begin, end, y, rise, jump, trail } = span;
+  const length = end - begin,
+    yaw = -Math.atan2(uz, ux);
+  const at = (
+    t: number,
+    v: number,
+    w: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    color: string,
+    angle = 0,
+  ) => {
+    k.box(
+      a[0] - 90 + ux * (begin + t) - uz * w,
+      y + (rise * t) / length + v,
+      a[1] - 90 + uz * (begin + t) + ux * w,
+      dx,
+      dy,
+      dz,
+      color,
+      angle,
+      yaw,
+    );
+  };
+  if (jump) {
+    for (let j = 0; j <= 4; j++) {
+      const t = (length * j) / 4;
+      at(t, -0.31, 0, 3.25, 0.62, 3.25, stone);
+      at(t, 0.008, 0, 2.92, 0.035, 2.92, purple);
+      at(t, 0.031, 0, 1.4, 0.03, 1.4, "#db99ff");
+    }
+    return;
+  }
+  const steps = Math.ceil(length / (rise ? 1 : 2)),
+    unit = length / steps;
+  const slope = Math.atan2(rise, length),
+    hyp = Math.hypot(length, rise);
+  at(length / 2, -0.47, 0, hyp + 0.08, 0.72, 5.25, shade, slope);
+  for (let i = 0; i < steps; i++) {
+    const t = unit * (i + 0.5);
+    at(t, -0.135, 0, unit - 0.012, 0.27, 5.11, i % 4 ? "#e6d4c6" : "#d4c2c1");
+  }
+  for (const s of [-1, 1]) {
+    at(length / 2, 0.9, 2.48 * s, hyp, 0.19, 0.25, stone, slope);
+    at(length / 2, 1.02, 2.48 * s, hyp, 0.06, 0.2, trail === 2 ? gold : purple, slope);
+    const count = Math.ceil(length / 3);
+    for (let j = 0; j <= count; j++) {
+      const t = (length * j) / count;
+      at(t, 0.41, s * 2.48, 0.24, 1.03, 0.24, stone);
+      if (j === 0 || j === count) {
+        at(t, 0.71, 2.48 * s, 0.49, 1.52, 0.51, stone);
+        at(t, 1.51, 2.48 * s, 0.64, 0.12, 0.63, gold);
+        at(t, 1.8, 2.48 * s, 0.42, 0.48, 0.42, light);
+      }
+      if (j < count && trail >= 3) {
+        const half = length / count / 2;
+        for (const d of [-1, 1])
+          at(
+            t + half + (d * half) / 2,
+            -1.25,
+            2.4 * s,
+            Math.hypot(half, 1.5),
+            0.24,
+            0.22,
+            stone,
+            d * Math.atan2(1.5, half) + slope,
+          );
+      }
+    }
+  }
+}
+function terrace(k: Kit, p: XY, y: number) {
+  const x = p[0] - 90,
+    z = p[1] - 90,
+    r = radius(p);
+  for (let i = 0; i < 4; i++) {
+    const w = r * (1 - i * 0.215);
+    k.part(
+      new T.CylinderGeometry(w, w * 0.86, 2, 12),
+      ["#8785a3", "#696995", "#676290", "#555180"][i]!,
+      x,
+      y - 1.52 - i * 1.9,
+      z,
+    );
+  }
+  k.part(new T.CylinderGeometry(r + 0.14, r + 0.14, 0.63, 24), leaf, x, y - 0.53, z);
+  k.part(new T.CylinderGeometry(r, r, 0.28, 32), p === hub ? shade : "#dfcdbe", x, y - 0.14, z);
+  k.part(new T.CylinderGeometry(r * 0.73, r * 0.73, 0.04, 24), "#eadbce", x, y - 0.012, z);
+  for (let j = 0; j < 8; j++) {
+    const a = (j * Math.PI) / 4;
+    k.box(
+      x + Math.sin(a) * r * 0.7,
+      y + 0.014,
+      z + Math.cos(a) * r * 0.7,
+      0.5,
+      0.025,
+      0.5,
+      j % 2 ? gold : purple,
+      0,
+      a + 0.785,
+    );
+  }
+  if (p === hub) {
+    for (let j = 0; j < 12; j++) {
+      const a = (j * Math.PI) / 6;
+      k.box(x + Math.sin(a) * 3, y + 0.02, z + Math.cos(a) * 3, 1.56, 0.03, 0.18, gold, 0, a);
+    }
+  }
+}
+function garden(k: Kit, x: number, y: number, z: number) {
+  k.box(x, y + 0.31, z, 2.35, 0.62, 1.58, shade);
+  k.box(x, y + 0.7, z, 2.39, 0.19, 1.63, stone);
+  k.box(x, y + 0.87, z, 2.28, 0.17, 1.5, leaf);
+  for (let n = -1; n <= 1; n++) crystal(k, x + 0.63 * n, y + (n ? 1.29 : 1.65), z, n ? 0.38 : 0.77);
+}
+function cascade(k: Kit, x: number, y: number, z: number) {
+  for (let j = 0; j < 5; j++) {
+    const h = 10 + ((j * 7) % 5);
+    k.box(x + 0.46 * j, y - h / 2, z, 0.48, h, 0.56, j % 2 ? blue : "#299ce7");
+    k.box(x + 0.46 * j, y - h, z, 0.55, 0.64, 0.62, "#b6fbff");
+  }
+}
+function arch(k: Kit, x: number, y: number, z: number, r: number) {
+  for (const side of [-1, 1]) {
+    k.box(x + side * r, y + 2.65, z, 1.04, 5.3, 1.2, stone);
+    for (const h of [0.4, 4.9]) {
+      k.box(x + side * r, y + h, z, 1.36, 0.43, 1.4, purple);
+      k.box(x + side * r, y + h + 0.27, z, 1.43, 0.12, 1.47, gold);
+    }
+  }
+  peak(k, x, y + 5.22, z, r + 0.45);
+  crystal(k, x, y + 5 + r * 0.56, z, r * 0.18);
+}
 export function skylands(scene: T.Scene): WorldData {
-  const k = kit(),
-    { box } = k;
-  horizon(scene, k);
-  shrine(k);
-  temple(k);
-  city(k);
-  const zones: [number, number, number, number][] = [];
-  function floor(x: number, z: number, w: number, d: number, bridge = false) {
-    zones.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]);
-    if (!bridge) island(k, x, -0.34, z, w, d);
-    box(x, -0.21, z, w, 0.38, d, shade);
-    for (let i = 0; i < w; i += 2)
-      for (let j = 0; j < d; j += 2) {
-        const a = Math.min(2, w - i),
-          b = Math.min(2, d - j);
-        box(
-          x - w / 2 + i + a / 2,
-          -0.05,
-          z - d / 2 + j + b / 2,
-          a - 0.037,
-          0.1,
-          b - 0.037,
-          (i * 7 + j * 3) % 10 ? "#deccc2" : "#cbb9b5",
-        );
-      }
-  }
-  floor(0, 11, 10, 6);
-  floor(0, 6, 5, 4, true);
-  floor(0, -3, 10, 14);
-  for (const s of [-1, 1]) {
-    floor(14 * s, -2, 10, 14);
-    floor(7 * s, 2, 4, 4, true);
-    for (const z of [0.1, 3.9]) {
-      box(7 * s, 0.77, z, 4, 0.17, 0.21, stone);
-      for (let j = 0; j < 4; j++) {
-        const x = (5.5 + j) * s;
-        box(x, 0.35, z, 0.15, 0.7, 0.16, shade);
-        k.beam(x - 0.5, -0.18, x, -1.12, z, 0.19, stone);
-        k.beam(x + 0.5, -0.18, x, -1.12, z, 0.19, stone);
-      }
-    }
-    for (const z of [4.24, 7.82]) {
-      lamp(k, s * 2.41, z);
-    }
-    box(s * 2.4, 0.77, 6, 0.22, 0.2, 3.6, stone);
-    for (let j = 0; j < 4; j++) box(s * 2.4, 0.38, 4.5 + j, 0.18, 0.76, 0.19, stone);
-    for (const z of [4.22, 1.2]) lamp(k, 17.8 * s, z);
-    for (const x of [4.26, 16.3]) {
-      box(s * x, 0.22, 3.45, 1.45, 0.44, 1.13, shade);
-      box(s * x, 0.53, 3.45, 1.4, 0.25, 1.08, leaf);
-      for (let j = -1; j <= 1; j++)
-        crystal(k, s * x + j * 0.4, 0.92 + (j ? 0 : 0.25), 3.45, j ? 0.31 : 0.54);
-    }
-  }
-  for (const x of [-17.8, 18]) tree(k, x, 0, -7, 5);
-  for (const x of [-4.35, 4.35]) {
-    const length = 3,
-      center = 12;
-    box(x, 0.32, center, 1.25, 0.64, length, shade);
-    box(x, 0.74, center, 1.2, 0.22, length, leaf);
-    for (let i = 0; i < length; i++) {
-      crystal(k, x, 1.21, center - length / 2 + 0.5 + i, 0.43);
-      box(x - 0.34, 0.98, center - length / 2 + 0.5 + i, 0.22, 0.32, 0.27, "#579633");
-    }
-  }
-  floor(14, 6, 4, 2, true);
-  for (const s of [-1, 1]) {
-    const x = s * 6.36;
-    box(x, 1.67, 3.83, 0.29, 3.34, 0.33, gold);
-    box(x - s * 0.58, 3.14, 3.83, 1.4, 0.13, 0.19, gold);
-    box(x - s * 0.64, 2.16, 3.83, 0.98, 1.84, 0.09, purple);
-    box(x - s * 0.64, 1.25, 3.83, 0.98, 0.09, 0.14, gold);
-    for (const d of [-1, 1])
-      k.beam(x - s * 0.64 + d * 0.29, 1.95, x - s * 0.64, 2.54, 3.91, 0.07, stone);
-    box(x - s * 0.64, 1.95, 3.91, 0.65, 0.07, 0.09, stone);
-    box(x, 0.3, 3.83, 0.7, 0.6, 0.7, stone);
-    crystal(k, x, 3.57, 3.83, 0.34);
-    for (const z of [7.8, 4.3]) {
-      box(s * 2.12, 0.008, z + 0.24, 1.03, 0.012, 0.84, "#a79ab0", 0, 0.25);
-    }
-    if (s === 1) for (const z of [8.38, 8.68]) box(0, 0.007, z, 5, 0.012, 0.09, gold);
-    box(s * 2.12, 0.007, 6, 0.09, 0.012, 4, purple);
-  }
-  for (const x of [10, 14, 17]) {
-    const z = x === 14 ? -6.41 : x === 10 ? -3.41 : -2.41;
-    box(x, 1.26, z, 1.05, 2.45, 0.11, "#533859");
-    box(x, 0.15, z + 0.24, 1.8, 0.3, 0.6, shade);
-    for (const d of [-1, 1]) {
-      box(x + d * 1.42, 1.62, z, 0.73, 1.13, 0.17, violet);
-      box(x + d * 1.42, 1.62, z + 0.1, 0.59, 0.99, 0.07, light);
-      box(x + d * 1.42, 1.62, z + 0.16, 0.08, 1, 0.09, stone);
-    }
-  }
-  for (const x of [-13, 0, 13]) {
-    for (const d of [-1, 1]) box(x + d * 0.53, 0.008, 2, 0.11, 0.012, 1.52, "#ab83b9", 0, d * 0.78);
-  }
-  for (const [x, y, z] of [
-    [-23, 7, -14],
-    [22, 9, -17],
-    [12, 8, -22],
-    [-10, 7, -19],
-  ] as const) {
-    island(k, x, y, z, 4.6, 3.7);
-    tree(k, x, y, z, 2.4);
-    for (let j = 0; j < 3; j++)
-      box(
-        x + j * 0.27,
-        y - 4 + j * 0.35,
-        z + 1.9,
-        0.28,
-        8 - j * 0.7,
-        0.31,
-        j === 1 ? blue : "#17c4f7",
-      );
-  }
-  for (const [x, z] of [
-    [6.7, 9.4],
-    [9.3, 8.6],
-    [11.8, 8.4],
-  ] as const) {
-    floor(x, z, 1.6, 1.6, true);
-    box(x, 0.008, z, 1.4, 0.012, 1.4, purple);
-  }
-  const shortcut = kit();
-  shortcut.box(-5.8, 0, 6.85, 1.6, 0.19, 5.7, stone);
-  shortcut.box(-5.8, 0.102, 6.85, 0.29, 0.03, 5.6, purple);
-  shortcut.box(-7.8, 0, 4.4, 2.4, 0.19, 1.6, stone);
-
-  const path = shortcut.finish(scene, "prism-shortcut", 0, -0.096, 0);
-  path.visible = false;
-  const animate = frames(scene, k);
-  const prism = kit();
-  crystal(prism, 0, 0, 0, 1.56);
-  const gem = prism.finish(scene, "prism", 0, 6.5, -6);
-  const people = sites.map((s, i) =>
-    guide(scene, s.npc, (i - 1) * 13 + (i === 2 ? 2.4 : -2.5), 0.06),
-  );
+  const sky = horizon(scene);
   const colliders: WorldData["colliders"] = [];
-  function wall(x: number, z: number, w: number, d: number, top = 5) {
+  const zones = new Map<number, Kit>();
+  function zone(x: number, z: number) {
+    const id = Math.floor(x / 36) * 20 + Math.floor(z / 36);
+    if (!zones.has(id)) zones.set(id, kit());
+    return zones.get(id)!;
+  }
+  function block(x: number, z: number, w: number, d: number, top = 6) {
     colliders.push({
       kind: "box",
-      minX: x - w / 2,
-      maxX: x + w / 2,
-      minZ: z - d / 2,
-      maxZ: z + d / 2,
+      minX: x - 90 - w / 2,
+      maxX: x - 90 + w / 2,
+      minZ: z - 90 - d / 2,
+      maxZ: z - 90 + d / 2,
       top,
     });
   }
-  wall(-14, -5, 10, 8);
-  wall(14, -5.5, 10, 7.4);
-  // Step heights stay below STEP_UP even for the sprint substeps.
-  const steps = 84,
-    run = 13.44 / steps;
-  zones.push([-2.5, 2.5, -19.84, -6.4], [-6.9, 6.9, -22, -19.5]);
-  for (let i = 0; i < steps; i++) {
-    const z = -6.4 - (i + 0.5) * run,
-      h = (4 * (i + 1)) / steps;
-    wall(0, z, 5, run, h);
-    box(0, h / 2, z, 5, h, run, i % 4 === 0 ? shade : stone);
-  }
-  wall(0, -21.42, 14, 3.16, 4);
-  box(0, 3.99, -21.42, 14, 0.04, 3.16, stone);
-  for (const s of [-1, 1]) {
-    wall(s * 3.82, -8, 2.1, 2.1, 13);
-    wall(s * 5, -21, 1, 1, 9);
-    for (let i = 0; i <= 7; i++) {
-      const z = -6.4 - i * 1.92,
-        y = (4 * i) / 7;
-      box(s * 2.47, y + 0.54, z, 0.24, 1.36, 0.24, stone);
-      box(s * 2.47, y + 1.25, z, 0.32, 0.18, 0.32, gold);
-      if (i < 7) box(s * 2.47, y + 1.05, z - 0.96, 0.18, 0.16, 2.05, stone);
+  for (const span of spans)
+    crossing(zone((span.a[0] + span.b[0]) / 2, (span.a[1] + span.b[1]) / 2), span);
+  let index = 0;
+  const observers: T.Mesh[] = [];
+  for (const [p, y] of heights) {
+    const [u, v] = p,
+      x = u - 90,
+      z = v - 90,
+      k = zone(u, v);
+    terrace(k, p, y);
+    index++;
+    if (stops.includes(p)) continue;
+    // Find an unoccupied bank so scenery never blocks a bridge exit.
+    const angles = [...spans, shortcut]
+      .filter((s) => s.a === p || s.b === p)
+      .map((s) => (s.a === p ? s.b : s.a));
+    const free = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6).filter((a) =>
+      angles.every((n) => Math.cos(a - Math.atan2(n[1] - v, n[0] - u)) < 0.44),
+    );
+    const a = free[0] ?? 0,
+      dx = Math.cos(a),
+      dz = Math.sin(a);
+    const ox = x + dx * 3.48,
+      oz = z + dz * 3.48;
+    const event = discoveries.indexOf(p);
+    if (event !== -1) {
+      const person = events[event]![3].includes(" · ");
+      const model = kit();
+      if (person) {
+        for (const s of [-1, 1]) {
+          model.box(s * 0.21, 0.41, 0, 0.36, 0.82, 0.4, violet);
+          model.box(s * 0.53, 1.13, 0, 0.27, 0.67, 0.43, stone, s * 0.24);
+          model.box(s * 0.22, 1.98, 0.39, 0.09, 0.14, 0.05, violet);
+        }
+        model.box(0, 1.1, 0, 0.88, 0.9, 0.61, event % 2 ? purple : "#278ea5");
+        model.box(0, 1.04, 0, 0.93, 0.16, 0.64, gold);
+        model.box(0, 1.99, 0, 0.89, 0.89, 0.75, "#e6a073");
+        model.box(0, 2.39, 0, 1.07, 0.31, 0.95, "#683737");
+        model.box(0, 2.06, -0.37, 1, 0.87, 0.3, "#683737");
+        model.box(0, 2.67, 0, 1.23, 0.2, 1.18, gold);
+      } else {
+        model.ring(0, 1.65, 0, 0.94, 0.095, gold);
+        crystal(model, 0, 1.65, 0, 0.64);
+        k.box(ox, y + 0.34, oz, 1.43, 0.68, 1.36, stone);
+        k.box(ox, y + 0.7, oz, 1.48, 0.12, 1.43, purple);
+      }
+      observers[event] = model.finish(scene, "lookout-" + event, ox, y, oz);
+      block(ox + 90, oz + 90, 1.14, 1.14, 2.7);
+    } else if (p === hub) {
+      arch(k, x, y, z - 3.5, 3.7);
+      for (const s of [-1, 1]) {
+        garden(k, x + s * 5, y, z + 3);
+        block(u + s * 3.7, v - 3.5, 1.1, 1.2);
+      }
+    } else if (index % 3 === 0) garden(k, ox, y, oz);
+    else if (index % 3 === 1) tree(k, ox, y, oz, 3.9);
+    else {
+      for (const d of [-1, 1])
+        k.box(ox + d * 0.59, y + 1.4, oz, 0.68, d === 1 ? 3.6 : 2.8, 0.91, stone);
+      crystal(k, ox, y + 3.8, oz, 0.66);
+    }
+    if (p !== hub && event !== 15 && event !== 0) {
+      const h = 5 + (index % 5),
+        ax = x + dx * 11,
+        az = z + dz * 11;
+      island(k, ax, y - 1.7, az, 5, 5);
+      if (index % 4 === 0 || event === 1) {
+        cascade(k, ax - 1, y - 1.7, az + 2.5);
+        tree(k, ax, y - 1.7, az, 4);
+      } else if (index % 4 === 1) {
+        k.box(ax, y - 1.6 + h * 0.5, az, 1.6, h, 1.61, stone);
+        crystal(k, ax, y + h - 1.2, az, 1.1);
+      } else if (index % 4 === 2) arch(k, ax, y - 1.7, az, 1.82);
+      else for (let j = 0; j < 3; j++) tree(k, ax + j - 1, y - 1.7, az - j, 3 + j);
     }
   }
+  // Layer distant islets, cloud banks and suspended waterfalls beyond the playable deck.
+  for (let i = 0; i < 46; i++) {
+    const a = (i * 2 * Math.PI) / 46,
+      x = 115 * Math.sin(a),
+      z = 115 * Math.cos(a),
+      y = 4 + ((i * 13) % 22);
+    const k = zone(x + 90, z + 90);
+    island(k, x, y, z, 6, 5);
+    tree(k, x, y, z, 3.6);
+    if (i % 2) cascade(k, x - 1, y, z + 2.57);
+    k.box(x, y + 8, z, 9, 1, 3, stone);
+    k.box(x + 1, y + 9, z, 4, 1.3, 3, stone);
+  }
+  for (let i = 0; i < 100; i++) {
+    const x = (i % 10) * 20 - 90,
+      z = Math.floor(i / 10) * 20 - 90;
+    const k = zone(x + 90, z + 90);
+    k.box(x, -7 - (i % 6), z, 12 + (i % 8), 1.31, 6, stone);
+    k.box(x + 3, -6 - (i % 6), z, 7, 1.5, 5, stone);
+  }
+  const start = zone(...gate);
+  arch(start, 0, 0, 76.5, 5.3);
+  // Three nested triangles mark the southern skyline.
+  island(start, 10, 2, 50, 15, 10);
+  for (let i = 0; i < 3; i++) {
+    peak(start, 10, 2.3 + i * 0.42, 51 - i * 1.7, 5 - i * 0.45);
+    start.box(10, 2.21 + i * 0.31, 51 - i * 1.7, 10 - i * 0.9, 0.48, 2.4, stone);
+  }
+  crystal(start, 10, 4.55, 51, 1.25);
   for (const s of [-1, 1]) {
-    wall(s * 2.4, 6, 0.24, 4);
-    wall(s * 4.35, 12, 1.25, 3);
-    wall(7 * s, 0.1, 4, 0.2);
-    wall(7 * s, 3.9, 4, 0.2);
-    for (const x of [4.26, 16.3]) wall(x * s, 3.45, 1.45, 1.13);
+    const x = 10 + s * 6;
+    tree(start, x, 2, 47, 5);
+    cascade(start, x - 1, 2, 55);
+    for (const y of [2, 8.7, 9.4]) {
+      start.box(x, y, 52, 2.52, 0.56, 2.58, stone);
+      start.box(x, y + 0.32, 52, 2.52, 0.13, 2.58, gold);
+    }
+    start.box(x, 5.4, 52, 2, 6.55, 2, stone);
+    start.box(x, 5.4, 53, 1.4, 5.89, 0.22, purple);
+    crystal(start, x, 5.32, 53.38, 0.97);
+    crystal(start, x, 10.8, 52, 1.18);
+    lamp(start, s * 3.85, 74.5);
   }
-  for (const p of people) {
-    const shadow = new T.CylinderGeometry(0.87, 0.87, 0.01, 10).scale(1.37, 1, 0.59);
-    k.part(shadow, "#9c8a9f", p.root.position.x - 0.31, 0.006, p.root.position.z + 0.14);
+  const cave = zone(27, 155);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) cave.box(-63 + i * s, 8, 65 + 3 * s, 2, 4.15, 1.44, violet);
+    crystal(cave, -63 + s, 9.42, 65 + s * 1.47, 0.65);
   }
-  for (const p of people)
-    colliders.push({ kind: "circle", x: p.root.position.x, z: p.root.position.z, r: 0.6, top: 3 });
-  k.finish(scene, "Prism Skylands");
+  cave.box(-63, 10.47, 65, 7.9, 1, 7.45, shade);
+  cave.box(-66.65, 8, 65, 1.3, 4, 6, violet);
+  crystal(cave, -65, 7.65, 65, 1.32);
+  block(23.35, 155, 1.3, 6);
+  for (const s of [-1, 1]) block(27, 155 + s * 3, 8, 1.44);
+
+  for (const s of [-1, 1]) {
+    garden(start, s * 5.6, 0, 79);
+    tree(start, s * 7, 0, 80, 5);
+    block(90 + s * 5.3, 166.5, 1, 1);
+  }
+  const groups = stops.slice(1).map((p, i) => {
+    const root = new T.Group();
+    root.position.set(p[0] - 90 - (i - 1) * 13, heights.get(p)!, p[1] - 92);
+    scene.add(root);
+    return root;
+  });
+  const halls = [kit(), kit(), kit()];
+  temple(halls[0]!);
+  shrine(halls[1]!);
+  city(halls[2]!);
+  const animate = frames(groups, halls[1]!, halls[2]!);
+  const people = sites.map((s, i) => {
+    const root = groups[i]!,
+      k = halls[i]!,
+      cx = (i - 1) * 13;
+    const npc = guide(root, s.npc, cx + (i === 2 ? 2.4 : -2.5), 0.06);
+    const px = root.position.x + npc.root.position.x,
+      pz = root.position.z + 0.06;
+    colliders.push({ kind: "circle", x: px, z: pz, r: 0.61, top: 3 });
+    k.part(
+      new T.CylinderGeometry(0.96, 0.96, 0.02, 12).scale(1.24, 1, 0.6),
+      "#a498b0",
+      npc.root.position.x - 0.25,
+      0.01,
+      0.18,
+    );
+    for (const sign of [-1, 1]) {
+      lamp(k, cx + sign * 4, 4.6);
+      garden(k, cx + sign * 6.3, 0, 3.9);
+      tree(k, cx + sign * 7.25, 0, -1.9, 4.6);
+      const x = cx + sign * 5.85;
+      k.box(x, 2.05, -0.17, 0.15, 4.1, 0.16, gold);
+      k.box(x + sign * 0.6, 3.76, -0.17, 1.31, 0.16, 0.19, gold);
+      k.box(x + sign * 0.69, 2.52, -0.17, 1.16, 2.38, 0.12, purple);
+      for (const side of [-1, 1])
+        k.beam(x + sign * 0.69 + side * 0.37, 2.13, x + sign * 0.69, 2.86, -0.07, 0.07, light);
+      k.box(x + sign * 0.69, 2.13, -0.07, 0.77, 0.07, 0.09, light);
+    }
+    k.finish(root, s.name);
+    return npc;
+  });
+  block(22, 107.6, 10, 6.7, 10);
+  block(158, 109.7, 11.6, 5, 7);
+  for (const s of [-1, 1]) block(95 + s * 3.82, 6.2, 2.16, 2.1, 13);
+  const high = zone(...skala);
+  for (let i = 0; i < 18; i++) {
+    const h = (4 * (i + 1)) / 18;
+    high.box(5, 22 + h / 2, -83.185 - i * 0.37, 5, h, 0.38, stone);
+  }
+  const prism = kit();
+  crystal(prism, 0, 0, 0, 1.54);
+  const gem = prism.finish(groups[1]!, "prism", 0, 6.5, -6);
+  const balcony = kit();
+  crossing(balcony, shortcut);
+  const path = balcony.finish(scene, "prism-shortcut");
+  path.visible = false;
+  const batches = Array.from(zones, ([id, k]) => k.finish(scene, "sky-isles-" + id));
   const reduced =
     typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let elapsed = 0,
     done: readonly boolean[] = [];
   const timers = [Infinity, Infinity, Infinity],
-    levels = [0, 0, 0];
+    levels = [0, 0, 0],
+    lit = new Set<number>();
+  let safe: XY = gate,
+    lastY = 0;
   const controls: PrismControls = {
+    get shortcutOpen() {
+      return path.visible;
+    },
     project(code) {
       timers[sites.findIndex((s) => s.code === code)] = 0;
     },
@@ -424,43 +582,83 @@ export function skylands(scene: T.Scene): WorldData {
       done = value;
     },
     land(p) {
-      if (!p.grounded || zones.some(([l, r, b, f]) => p.x >= l && p.x <= r && p.z >= b && p.z <= f))
-        return;
-      Object.assign(p, { x: 0, z: 10, y: 0, vx: 0, vz: 0, vy: 0 });
+      const point: XY = [p.x + 90, p.z + 90];
+      const surface = support(point, path.visible);
+      if (Math.abs(p.x - 5) < 2.51 && p.z < -83 && p.z >= -89.8) {
+        return (lastY = 22 + Math.min(4, (Math.ceil((-p.z - 83) / 0.37) * 4) / 18));
+      }
+      if (surface) {
+        if (surface.safe && p.grounded) safe = point;
+        return (lastY = surface.y);
+      }
+      if (p.grounded) {
+        Object.assign(p, { x: safe[0] - 90, z: safe[1] - 90, vx: 0, vz: 0, vy: 0, y: 0 });
+        lastY = support(safe, path.visible)!.y;
+      }
+      return lastY;
     },
   };
   return {
     prism: controls,
     colliders,
-    spawn: { x: 0, z: 10, rotY: Math.PI },
-    bound: 22,
-    interactables: sites.map(({ name, npc }, i) => ({
-      id: String(i),
-      x: (i - 1) * 13,
-      z: 2,
-      range: 4,
-      prompt: npc + " · " + name,
-      action: { type: "guardian" },
-    })),
+    spawn: { x: 0, z: 78, rotY: Math.PI },
+    bound: Math.hypot(90, 90),
+    interactables: [
+      ...sites.map(({ name, npc }, i) => ({
+        id: String(i),
+        x: stops[i + 1]![0] - 90,
+        z: stops[i + 1]![1] - 90,
+        range: 4,
+        prompt: npc + " · " + name,
+        action: { type: "guardian" as const },
+      })),
+      ...discoveries.map(([x, z], i) => ({
+        id: "view-" + i,
+        x: x - 90,
+        z: z - 90,
+        range: 4.7,
+        prompt: events[i]![2],
+        action: { type: "message" as const, text: events[i]![3] },
+      })),
+    ],
     setQuality() {
-      scene.fog = new T.Fog("#c2e6ff", 23, 68);
+      scene.fog = new T.Fog("#c2e6ff", 32, 96);
     },
-    onInteract() {},
+    onInteract(id) {
+      if (id.startsWith("view-")) lit.add(Number(id.slice(5)));
+    },
     update(dt, x, z) {
       if (!reduced) elapsed += dt;
+      sky.position.set(x, lastY, z);
       gem.position.y = 6.5 + 0.23 * Math.sin(elapsed);
       gem.rotation.y = 0.28 * Math.sin(elapsed);
+      observers.forEach((mesh, i) => {
+        const dx = x - mesh.position.x,
+          dz = z - mesh.position.z;
+        mesh.visible = dx * dx + dz * dz < 50 * 50;
+        mesh.rotation.y = Math.atan2(dx, dz) + (lit.has(i) ? Math.PI / 3 : 0);
+        if (
+          lit.has(i) &&
+          !Array.isArray(mesh.material) &&
+          mesh.material instanceof T.MeshBasicMaterial
+        )
+          mesh.material.color.setRGB(0.44, 1.45, 1.8);
+      });
+      for (const b of batches) {
+        if (!b.geometry.boundingSphere) b.geometry.computeBoundingSphere();
+        const sphere = b.geometry.boundingSphere!;
+        b.visible = Math.hypot(x - sphere.center.x, z - sphere.center.z) < 88 + sphere.radius;
+      }
       people.forEach((p, i) => {
+        const base = groups[i]!.position;
+        groups[i]!.visible = Math.hypot(x - base.x, z - base.z) < 98;
         timers[i] = timers[i]! + dt;
         const target = done[i] || timers[i]! < 7 ? 1 : 0;
         levels[i] = T.MathUtils.lerp(levels[i]!, target, reduced ? 1 : Math.min(1, dt * 6));
-        p.update(elapsed, x, z, target === 1);
+        p.update(elapsed, x - base.x, z - base.z, target === 1);
       });
-      if (!path.visible && levels[0]! > 0.95) {
-        path.visible = true;
-        zones.push([-6.6, -5, 4, 9.7], [-9, -6.6, 3.6, 5.2]);
-      }
-      animate(levels[0]!, levels[1]!, levels[2]!, z);
+      if (levels[0]! > 0.95) path.visible = true;
+      animate(levels[0]!, levels[1]!, levels[2]!, z - groups[1]!.position.z);
     },
   };
 }

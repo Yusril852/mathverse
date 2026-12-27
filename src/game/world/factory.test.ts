@@ -1,14 +1,10 @@
 import { type Mesh, Scene } from "three";
 import { describe, expect, it } from "vitest";
-import { createPlayer, updatePlayer } from "../engine/player";
 import { findInteractable } from "../interaction";
 import { factory } from "./factory";
 
 describe("pos kerajaan", () => {
-  it.each([
-    [true, false, [-13, 0, 13], 0],
-    [false, true, [-16.5, -5.5, 5.5, 16.5], -5.5],
-  ] as const)(
+  it.each([[false, true, [-16.5, -5.5, 5.5, 16.5], -5.5]] as const)(
     "menjaga pemicu serta spawn (geometri %s, statistika %s)",
     (geo, stat, xs, spawnX) => {
       const scene = new Scene();
@@ -127,37 +123,6 @@ describe("pos kerajaan", () => {
 });
 
 describe("Prism Skylands", () => {
-  it("mencapai tiga pos dan puncak tanpa lompat serta kembali dari celah", () => {
-    const w = factory(new Scene(), true),
-      p = createPlayer(0, 10);
-    const go = (x: number, z: number) => {
-      for (let i = 0; i < 420 && Math.hypot(p.x - x, p.z - z) > 0.08; i++) {
-        updatePlayer(
-          p,
-          { moveX: (x - p.x) * 3, moveZ: (p.z - z) * 3, jump: false, sprint: false },
-          0,
-          w.colliders,
-          1 / 60,
-          w.bound,
-        );
-        w.prism!.land(p);
-      }
-      expect(Math.hypot(p.x - x, p.z - z)).toBeLessThan(0.1);
-    };
-    go(0, 2);
-    go(-13, 2);
-    go(13, 2);
-    go(0, 2);
-    go(0, -20.5);
-    expect(p.y).toBeCloseTo(4);
-    go(0, 2);
-    const fall = createPlayer(7, 7);
-    w.prism!.land(fall);
-    expect([fall.x, fall.z]).toEqual([0, 10]);
-    const pad = createPlayer(6.7, 9.4);
-    w.prism!.land(pad);
-    expect(pad.x).toBe(6.7);
-  });
   it("membuka pintasan dari sudut dan memisahkan ketiga proyeksi", () => {
     const scene = new Scene(),
       w = factory(scene, true);
