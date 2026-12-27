@@ -10,7 +10,7 @@ const tasks = (s: Station) =>
     : s.code === "unsur" || s.code === "operasi" || s.code === "model"
       ? algebraTasks(s)
       : statisticsBank.filter((q) => q.subtopic === s.topic && q.difficulty === 1).slice(0, 5);
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { doc, onSnapshot } from "firebase/firestore";
 import { useAuth } from "@/app/authContext";
@@ -21,6 +21,7 @@ import { TouchControls } from "@/components/TouchControls";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { createGame, type Game } from "@/game/createGame";
 import {
+  repair,
   stations as algebraSites,
   tasks as algebraTasks,
   type Station as AlgebraStation,
@@ -29,12 +30,15 @@ import { practiceSaver } from "@/services/submissionStore";
 import { PracticePanel } from "@/components/practice/PracticePanel";
 import "./algebra.css";
 
-function Workshop({ station }: { station: Station }) {
+function Workshop({ station, onTest }: { station: Station; onTest: () => void }) {
   const [parts, setParts] = useState<string[]>([]);
   const [n, setN] = useState(0);
   const [bars, setBars] = useState(0);
   const tokens = ["4", "x", "+", "7"];
   const right = tokens.join("") === parts.join("");
+  useEffect(() => {
+    if (right && station.code === "unsur") onTest();
+  }, [right, station.code, onTest]);
   if (station.code === "unsur")
     return (
       <>
@@ -144,21 +148,26 @@ export function AlgebraPage({
   const [mode, setMode] = useState<"map" | "3d">("map");
   const [station, setStation] = useState<Station>();
   const [quiz, setQuiz] = useState<"mission" | "free">();
-  const [ids, setIds] = useState<string[]>([]);
+  const [summary, setSummary] = useState<{ uid: string; ids: string[] }>();
+  const ids = summary?.uid === uid && !isAdmin ? summary?.ids : undefined;
+  const queued = useRef(false);
   const [error, setError] = useState("");
   const [prompt, setPrompt] = useState<string | null>(null);
   const [input] = useState(() => new TouchInput());
   const touch = matchMedia("(pointer:coarse)").matches;
   const ref = useRef<HTMLDivElement>(null);
   const game = useRef<Game | null>(null);
-  const counts = stations.map((s) => tasks(s).filter((q) => ids.includes(q.id)).length);
+  const queueTest = useCallback(() => {
+    if (game.current?.forge) queued.current = true;
+  }, []);
+  const counts = stations.map((s) => tasks(s).filter((q) => ids?.includes(q.id)).length);
   const progress = { counts, done: counts.every((n) => n === 5) };
   useEffect(() => {
     if (!uid || isAdmin) return;
     return onSnapshot(
       doc(requireFirebase().db, "progressSummaries", uid),
       (snap) => {
-        if (!snap.metadata.hasPendingWrites) setIds(snap.data()?.mastered ?? []);
+        if (!snap.metadata.hasPendingWrites) setSummary({ uid, ids: snap.data()?.mastered ?? [] });
       },
       () => setError("Progres belum bisa dimuat."),
     );
@@ -169,7 +178,7 @@ export function AlgebraPage({
       const g = createGame(ref.current, {
         geometry,
         statistics,
-        quality: "low",
+        quality: !geometry && !statistics && !touch ? "medium" : "low",
         avatar: DEFAULT_AVATAR_CONFIG,
         touch: touch ? input : undefined,
         onPrompt: setPrompt,
@@ -189,6 +198,7 @@ export function AlgebraPage({
           })
           .catch(() => undefined);
       return () => {
+        queued.current = false;
         g.dispose();
         game.current = null;
         input.releaseAll();
@@ -199,7 +209,15 @@ export function AlgebraPage({
     }
   }, [mode, input, touch, geometry, statistics, stations, uid, isAdmin]);
   useEffect(() => {
+    if (mode === "3d" && !geometry && !statistics)
+      game.current?.forge?.setProgress(ids ? repair(ids).counts : null);
+  }, [mode, ids, geometry, statistics, uid, isAdmin]);
+  useEffect(() => {
     game.current?.setPaused(!!station);
+    if (!station && queued.current) {
+      queued.current = false;
+      game.current?.forge?.testRun();
+    }
     input.releaseAll();
   }, [station, input]);
   useEffect(() => {
@@ -217,8 +235,9 @@ export function AlgebraPage({
       {mode === "3d" ? (
         <>
           <div ref={ref} className="game-canvas" />
+          {!geometry && !statistics && <div aria-hidden="true" className="forge-doors" />}
           {touch && !station && <TouchControls input={input} canInteract={!!prompt} />}
-          <div className="factory-nav">
+          <div className={geometry || statistics ? "factory-nav" : "factory-nav forge-nav"}>
             <button onClick={() => setMode("map")}>Peta 2D</button>
             <span>
               {prompt
@@ -229,7 +248,7 @@ export function AlgebraPage({
                   ? "Dekati salah satu dari empat pos Kota Data"
                   : geometry
                     ? "Kiri · Kuil | Tengah · Menara | Kanan · Kota"
-                    : "Kiri · Pabrik   |   Tengah · Lab   |   Kanan · Jembatan"}
+                    : "Bengkel Vara di kiri · Lab dan jembatan di seberang"}
             </span>
           </div>
         </>
@@ -319,7 +338,7 @@ export function AlgebraPage({
                   ) : geometry ? (
                     <GeometryLab code={station.code} />
                   ) : (
-                    <Workshop key={station.code} station={station} />
+                    <Workshop key={station.code} station={station} onTest={queueTest} />
                   )}
                 </section>
                 <button className="btn" onClick={() => setQuiz("mission")}>

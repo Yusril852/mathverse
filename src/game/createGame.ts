@@ -1,3 +1,5 @@
+import type { ForgeControls } from "./world/variableFactory";
+import { workwear } from "./world/forge/outfit";
 import { factory } from "./world/factory";
 import * as THREE from "three";
 import type { QualityLevel } from "@/config/quality";
@@ -59,6 +61,7 @@ export interface GameOptions {
 }
 
 export interface Game {
+  forge?: ForgeControls;
   setAvatar: (a: AvatarAppearance) => void;
   setQuality: (q: QualityLevel) => void;
   celebrate: () => void;
@@ -80,8 +83,9 @@ export interface Game {
 
 /** Merakit engine, dunia, avatar, kontrol keyboard dan sentuh, kamera, dan animasi menjadi satu sesi permainan. */
 export function createGame(container: HTMLElement, opts: GameOptions): Game {
-  const engine = createEngine(container, opts.quality);
-  addLighting(engine.scene);
+  const isForge = !!opts.onStation && !opts.geometry && !opts.statistics;
+  const engine = createEngine(container, opts.quality, isForge);
+  addLighting(engine.scene, isForge);
   const world = opts.onStation
     ? factory(engine.scene, opts.geometry, opts.statistics)
     : buildHubWorld(engine.scene);
@@ -93,6 +97,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   let hint: number | null = null;
   const rig = createAvatarRig(opts.avatar);
   engine.scene.add(rig.object);
+  const wear = isForge ? workwear(rig, opts.avatar) : undefined;
 
   // Bayangan bulat murah (tanpa shadow map); mengecil saat pemain melompat.
   const shadow = new THREE.Mesh(
@@ -111,6 +116,11 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const player = createPlayer(start.x, start.z, world.spawn.rotY);
   const input = new KeyboardInput(window);
   const cam = new ThirdPersonCamera(engine.camera);
+  if (isForge) {
+    cam.pitch = 0.144;
+    cam.focusHeight = 3.21;
+    cam.yaw = engine.camera.aspect < 0.85 ? 0.28 : 0.03;
+  }
   cam.snapTo(player.x, player.y, player.z);
   const anim = new AnimationController();
 
@@ -215,7 +225,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     shadow.position.set(player.x, ground + 0.03, player.z);
     shadow.scale.setScalar(1 - clamp((player.y - ground) / 6, 0, 0.5));
 
-    world.update(dt, player.x, player.z);
+    world.update(paused && isForge ? 0 : dt, player.x, player.z);
 
     for (const target of areas.update(player.x, player.z)) {
       opts.onQuestEvent({ type: "visit", target });
@@ -246,7 +256,11 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   });
 
   return {
-    setAvatar: (a) => rig.setAppearance(a),
+    forge: world.forge,
+    setAvatar: (a) => {
+      rig.setAppearance(a);
+      wear?.(a);
+    },
     setQuality: (q) => {
       engine.setQuality(q);
       world.setQuality(q);

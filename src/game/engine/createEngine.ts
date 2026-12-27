@@ -17,19 +17,26 @@ export interface Engine {
 }
 
 /** Membuat renderer di dalam container. Pemanggil wajib memanggil dispose() saat selesai. */
-export function createEngine(container: HTMLElement, quality: QualityLevel = "medium"): Engine {
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "low-power" });
+export function createEngine(
+  container: HTMLElement,
+  quality: QualityLevel = "medium",
+  forge = false,
+): Engine {
+  const renderer = new THREE.WebGLRenderer({
+    antialias: forge && quality !== "low",
+    powerPreference: "low-power",
+  });
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none";
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#7ec8f5");
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(forge ? 52 : 60, 1, 0.1, 200);
 
   const setQuality = (level: QualityLevel) => {
     const p = getQualityPreset(level);
     renderer.setPixelRatio(p.pixelRatio);
-    scene.fog = new THREE.Fog("#7ec8f5", 20, p.fogFar);
+    scene.fog = forge ? new THREE.Fog("#b8e4ff", 22, 59) : new THREE.Fog("#7ec8f5", 20, p.fogFar);
     resize();
   };
 

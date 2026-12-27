@@ -76,3 +76,67 @@
   padding: 8px;
   border-radius: 8px;
 }
+.forge-doors {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .forge-doors::before,
+  .forge-doors::after {
+    content: "";
+    position: absolute;
+    inset: 0 50% 0 0;
+    background: linear-gradient(
+      90deg,
+      #243447,
+      #526079 94%,
+      #233241 94% 96%,
+      #ffaf2a 96% 99%,
+      #253749 99%
+    );
+    animation: open-forge 0.8s ease-out forwards;
+  }
+  .forge-doors::after {
+    inset: 0 0 0 50%;
+    scale: -1 1;
+  }
+  @keyframes open-forge {
+    to {
+      transform: translateX(-102%);
+    }
+  }
+}
+.forge-nav button,
+.forge-nav span {
+  background: #12283eed;
+  color: #fff9e6;
+  box-shadow: 0 2px 0 #081a30a6;
+  border-radius: 7px;
+}
+.forge-nav button {
+  border-bottom: 3px solid #ffae2f;
+}
+.forge-nav span {
+  border-left: 4px solid #4ce8bb;
+  max-width: 235px;
+  text-wrap: balance;
+  padding: 9px 13px;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .forge-nav {
+    gap: 5px;
+    align-items: start;
+  }
+  .forge-nav span {
+    font-size: 12px;
+    max-width: 155px;
+    padding: 7px;
+  }
+  .forge-nav button {
+    font-size: 13px;
+    padding: 9px;
+  }
+}

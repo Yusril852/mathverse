@@ -4,6 +4,7 @@ import { CAMERA, cameraOffset, clampPitch } from "./cameraMath";
 
 /** Kamera orang ketiga: fokus mengikuti pemain dengan peredam eksponensial, bebas dari FPS. */
 export class ThirdPersonCamera {
+  focusHeight: number = CAMERA.lookHeight;
   yaw = 0;
   pitch = 0.5;
   sensitivity = 1;
@@ -34,7 +35,7 @@ export class ThirdPersonCamera {
 
   private apply(): void {
     const o = cameraOffset(this.yaw, this.pitch);
-    const focusY = this.fy + CAMERA.lookHeight;
+    const focusY = this.fy + this.focusHeight;
     this.camera.position.set(
       this.fx + o.x,
       Math.max(CAMERA.minHeight, focusY + o.y),

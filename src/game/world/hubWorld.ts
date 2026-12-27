@@ -1,3 +1,4 @@
+import type { ForgeControls } from "./variableFactory";
 import * as THREE from "three";
 import type { QualityLevel } from "@/config/quality";
 import type { Collider } from "@/game/engine/collision";
@@ -10,6 +11,7 @@ import { StaticBatch } from "./batch";
 import { createMarkers } from "./markers";
 
 export interface WorldData {
+  forge?: ForgeControls;
   colliders: Collider[];
   interactables: Interactable[];
   spawn: { x: number; z: number; rotY: number };

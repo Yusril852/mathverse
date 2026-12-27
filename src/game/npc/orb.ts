@@ -20,8 +20,7 @@ export interface GuardianOrb {
 const angleDelta = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 /** Math Guardian: orb low-poly melayang dengan mata, dua cincin, pendar, dan lingkaran cahaya di lantai. */
-export function buildGuardianOrb(x: number, z: number, skin?: "vara"): GuardianOrb {
-  const vara = skin === "vara";
+export function buildGuardianOrb(x: number, z: number): GuardianOrb {
   const root = new THREE.Group();
   root.position.set(x, 0, z);
   const hover = new THREE.Group();
@@ -33,46 +32,21 @@ export function buildGuardianOrb(x: number, z: number, skin?: "vara"): GuardianO
   const tint = (g: THREE.BufferGeometry, c: string) => {
     const n = g.getAttribute("position").count;
     const arr = new Float32Array(n * 3);
-    color.set(c).multiplyScalar(vara ? 2.65 : 1);
+    color.set(c);
     for (let i = 0; i < n; i++) color.toArray(arr, i * 3);
     g.setAttribute("color", new THREE.BufferAttribute(arr, 3));
     return g;
   };
-  const panel = (x: number, y: number, z: number, w: number, h: number, d: number, c: string) =>
-    tint(new THREE.BoxGeometry(w, h, d).toNonIndexed().translate(x, y, z), c);
-  const pieces = [
-    tint(new THREE.IcosahedronGeometry(0.8, vara ? 1 : 0), vara ? "#fffaf2" : "#22d3ee"),
-  ];
-  if (vara) {
-    pieces.push(
-      panel(0, 0, 0.69, 1.14, 0.78, 0.23, "#182536"),
-      panel(0, -0.19, 0.81, 0.23, 0.06, 0.04, "#46ffef"),
-    );
-    for (const side of [-1, 1]) {
-      pieces.push(
-        panel(0.25 * side, 0.09, 0.81, 0.125, 0.2, 0.04, "#46ffef"),
-        panel(0.15 * side, -0.13, 0.81, 0.07, 0.09, 0.04, "#46ffef"),
-        tint(
-          new THREE.CylinderGeometry(0.27, 0.27, 0.24, 10)
-            .rotateZ(Math.PI / 2)
-            .translate(0.79 * side, 0, 0)
-            .toNonIndexed(),
-          "#ff981b",
-        ),
-      );
-    }
-  } else {
-    for (const side of [-1, 1])
-      pieces.push(panel(0.28 * side, 0.08, 0.78, 0.17, 0.26, 0.08, "#0a1230"));
-  }
-  const bodyGeo = mergeGeometries(pieces);
+  const eye = (ex: number) =>
+    tint(new THREE.BoxGeometry(0.17, 0.26, 0.08).translate(ex, 0.08, 0.78), "#0a1230");
+  const bodyGeo = mergeGeometries([
+    tint(new THREE.IcosahedronGeometry(0.8, 0).toNonIndexed(), "#22d3ee"),
+    eye(-0.28).toNonIndexed(),
+    eye(0.28).toNonIndexed(),
+  ]) as THREE.BufferGeometry;
   const body = new THREE.Mesh(
     bodyGeo,
-    new THREE.MeshLambertMaterial({
-      vertexColors: true,
-      emissive: vara ? "#101422" : "#0b4a5a",
-      flatShading: true,
-    }),
+    new THREE.MeshLambertMaterial({ vertexColors: true, emissive: "#0b4a5a", flatShading: true }),
   );
   hover.add(body);
 
@@ -82,10 +56,6 @@ export function buildGuardianOrb(x: number, z: number, skin?: "vara"): GuardianO
     new THREE.TorusGeometry(1.6, 0.03, 6, 36).rotateZ(Math.PI / 2.2).rotateX(0.5),
   ]) as THREE.BufferGeometry;
   const rings = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: "#fef3c7" }));
-  if (vara) {
-    rings.scale.set(0.85, 0.15, 0.85);
-    rings.position.y = -0.69;
-  }
   hover.add(rings);
 
   // Pendar palsu (sprite additive), tanpa post-processing.
@@ -96,7 +66,7 @@ export function buildGuardianOrb(x: number, z: number, skin?: "vara"): GuardianO
       blending: THREE.AdditiveBlending,
       transparent: true,
       depthWrite: false,
-      opacity: vara ? 0.25 : 0.9,
+      opacity: 0.9,
     }),
   );
   glow.scale.setScalar(4.4);

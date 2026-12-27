@@ -1,144 +1,152 @@
-import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { StaticBatch } from "./batch";
+import * as T from "three";
+import type { Collider } from "../engine/collision";
+import { district } from "./forge/district";
+import { quay } from "./forge/ground";
+import { kit, iron, steel, ink, mint } from "./forge/kit";
+import { technician } from "./forge/vara";
+import { cargo, workshop } from "./forge/workshop";
 
-const iron = "#485367",
-  ink = "#202738",
-  orange = "#ff891f",
-  brass = "#ffb340";
-export const beamColor = "!#ff922d";
-
-// Gabungkan semua warna matte dalam satu mesh. Koordinat relatif ke sumbu mesin.
-function parts() {
-  const shapes: THREE.BufferGeometry[] = [];
-  function add(g: THREE.BufferGeometry, tint: string, x: number, y: number, z: number) {
-    const color = new THREE.Color(tint).multiplyScalar(2.15);
-    const rgb = new Float32Array(g.getAttribute("position").count * 3);
-    for (let i = 0; i < rgb.length; i += 3) color.toArray(rgb, i);
-    g.setAttribute("color", new THREE.BufferAttribute(rgb, 3));
-    shapes.push(g.translate(x, y, z));
-  }
-  function box(x: number, y: number, z: number, w: number, h: number, d: number, c: string) {
-    add(new THREE.BoxGeometry(w, h, d), c, x, y, z);
-  }
-  function finish() {
-    const geometry = mergeGeometries(shapes);
-    shapes.forEach((g) => g.dispose());
-    return new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
-  }
-  return { add, box, finish };
+export interface ForgeControls {
+  setProgress: (counts: readonly number[] | null) => void;
+  testRun: () => void;
 }
+export function variableFactory(scene: T.Scene, walls: Collider[]) {
+  const k = kit();
 
-function variable(letter: "x" | "y") {
-  const { box, add, finish } = parts();
-  box(0, 0.34, 0, 0.68, 0.68, 0.68, letter === "x" ? "#ff493f" : "#267eff");
-  // Huruf pada muka dan tutup tetap terbaca dari kamera yang menunduk.
-  for (const top of [false, true]) {
-    const stroke = (x: number, y: number, length: number, angle: number) => {
-      const g = new THREE.BoxGeometry(0.085, length, 0.012).rotateZ(angle);
-      if (top) g.rotateX(-Math.PI / 2);
-      add(g, "#ffffff", x, top ? 0.684 : 0.34 + y, top ? -y : 0.344);
-    };
-    if (letter === "x") {
-      stroke(0, 0, 0.49, 0.72);
-      stroke(0, 0, 0.49, -0.72);
-    } else {
-      stroke(-0.08, 0.09, 0.25, 0.64);
-      stroke(0.04, 0, 0.51, -0.49);
-      stroke(-0.12, -0.2, 0.13, Math.PI / 2);
-    }
+  const reactor = district(scene, k);
+  workshop(k);
+  const water = quay(scene, k, walls);
+  function block(x: number, z: number, w: number, d: number, top: number) {
+    walls.push({
+      kind: "box",
+      minX: x - w / 2,
+      maxX: x + w / 2,
+      minZ: z - d / 2,
+      maxZ: z + d / 2,
+      top,
+    });
   }
-  const mesh = finish();
-  mesh.name = "variable-" + letter;
-  return mesh;
-}
-
-export function dressFactory(scene: THREE.Scene, b: StaticBatch, x: number, light: string) {
-  const { add, box, finish } = parts();
-  // Ubin berada di bawah marka, garis sian dan proyeksi orb.
-  for (let i = -3; i <= 3; i++)
-    for (let j = -4; j <= 4; j++) {
-      box(
-        i * 1.56,
-        0.048,
-        -4 + j * 1.66,
-        1.54,
-        0.016,
-        1.64,
-        ["#e0d3c8", "#d9c9c0", "#e4d7ce"][(i * i + j * j) % 3]!,
-      );
-    }
+  block(-13, -6, 5, 2, 3);
+  block(-14, -7.54, 10.3, 1.66, 10);
+  block(-19, -3.52, 0.4, 7, 7);
+  block(-17, -4.6, 2.5, 1.1, 5);
+  block(-15.75, -1.87, 4.85, 1.92, 5);
+  block(-10.67, -1.53, 2, 1.16, 2);
+  for (const x of [-18.9, -9.23]) block(x, -0.36, 0.62, 0.76, 7);
+  for (const z of [5, 10]) block(-18, z, 2.65, 2.6, 5);
+  block(-7, -6, 2.65, 2.6, 5);
+  block(0, -17, 42, 5, 15);
+  block(-5.46, -13.1, 11.4, 2.84, 14);
+  walls.push({ kind: "circle", x: -13, z: 1, r: 0.63, top: 3 });
+  const robot = technician(scene);
+  const crate = cargo(scene, "x");
+  cargo(scene, "y");
+  const arm = kit();
+  arm.box(0, 0.49, 0, 0.16, 1.24, 0.16, steel);
+  arm.box(0, 0, 0, 0.64, 0.24, 0.34, ink);
   for (const s of [-1, 1]) {
-    const side = 4 * s;
-    box(side - 0.18, 0.06, -7.14, 2.05, 0.006, 1.98, "#998f91");
-    box(side, 0.29, -7, 1.6, 0.55, 1.6, iron);
-    box(side, 6, -7, 1.55, 1.32, 1.6, iron);
-    box(side, 5.43, -7, 1.58, 0.13, 1.62, ink);
-    box(side, 3, -6.33, 0.84, 4.9, 0.06, iron);
-    box(3 * s, 0.065, -2, 0.32, 0.014, 11, iron);
-    // Bordur keselamatan di kedua sisi jalur.
-    for (let i = 0; i < 9; i++) box(s * 3.32, 0.065, 2.8 - i * 0.93, 0.29, 0.016, 0.5, brass);
-    box(s * 2.27, 1.49, -4.98, 0.43, 2.94, 0.14, iron);
-    box(s * 2.27, 1.64, -4.88, 0.43, 0.29, 0.09, orange);
-    box(s * 1.14, 3.17, -6, 0.34, 0.34, 0.5, iron);
-    box(s * 1.14, 3.53, -6, 0.22, 0.47, 0.22, orange);
-    box(s * 1.14, 3.81, -6, 0.29, 0.29, 0.29, iron);
+    arm.beam(s * 0.24, 0, s * 0.58, -0.32, 0, 0.16, steel);
+    arm.box(s * 0.58, -0.42, 0, 0.15, 0.26, 0.2, iron);
   }
-  box(0, 3.81, -6, 2.25, 0.22, 0.22, orange);
-  box(0, 5.53, -7, 6.4, 0.15, 1.56, ink);
-  box(0, 6, -6.21, 0.83, 0.83, 0.13, brass);
-  box(0, 3, -6, 5.08, 0.16, 2.06, iron);
-  box(0, 2.22, -4.98, 4.12, 1.33, 0.14, iron);
-  for (const j of [-1, 0, 1]) {
-    box(j * 1.32, 2.24, -4.87, 1.04, 1.04, 0.12, ink);
-    b.box(0.78, 0.78, 0.08, light, x + j * 1.32, 2.24, -4.78);
-    b.box(0.6, 0.6, 0.05, "!#78ffcf", x + j * 1.32, 2.24, -4.72);
-  }
-  // Bukaan konveyor, ventilasi kiri dan terminal rata di kanan.
-  box(0, 0.8, -4.94, 2.83, 1.5, 0.14, orange);
-  box(0, 0.73, -4.85, 2.54, 1.34, 0.07, "#101622");
-  b.box(1.58, 0.09, 0.04, "!#fff4bb", x, 1.25, -4.79);
-  for (let j = 0; j < 5; j++) box(-1.85, 0.39 + j * 0.16, -4.87, 0.66, 0.075, 0.08, iron);
-  box(1.86, 0.78, -4.86, 0.84, 0.64, 0.12, "#8191a6");
-  box(1.86, 0.78, -4.78, 0.71, 0.51, 0.07, ink);
-  for (let j = 0; j < 3; j++)
-    b.box(0.1, 0.12 + 0.09 * j, 0.04, light, x + 1.68 + j * 0.18, 0.7 + 0.045 * j, -4.73);
-
-  box(0, 0.077, -3.06, 3.58, 0.036, 3.99, "#998f91");
-  box(0, 0.126, -3.06, 3.14, 0.09, 3.82, ink);
-  for (let i = 0; i < 6; i++) {
-    const z = -4 + i * 0.55;
-    box(0, 0.163, z, 3, 0.094, 0.46, i % 2 ? "#adb7c7" : "#919fb4");
-    for (const s of [-1, 1]) {
-      add(
-        new THREE.CylinderGeometry(0.15, 0.15, 0.23, 8).rotateZ(Math.PI / 2),
-        orange,
-        s * 1.52,
-        0.22,
-        z,
+  const claw = arm.finish(scene, "forge-claw", -16.44, 2.46, -1.8);
+  const indicator = kit();
+  for (let i = 0; i < 5; i++) indicator.box(0.3 * i, 0, 0, 0.19, 0.13, 0.05, mint);
+  const lamps = indicator.finish(scene, "mastery-lights", -11.27, 0.8, -0.902);
+  const signal = kit();
+  for (let i = 0; i < 3; i++) signal.box(-11 - i * 3, 4.61, -2, 1.21, 0.24, 0.575, "#fff9cf");
+  const lanterns = signal.finish(scene, "warning-lights");
+  const sensor = kit();
+  sensor.box(0, 0, 0, 0.29, 0.35, 0.29, "#ffffff");
+  const beacon = sensor.finish(scene, "forge-beacon", -17.8, 2.37, -1.76);
+  const check = kit();
+  check.beam(-0.24, 0, -0.07, -0.16, 0, 0.1, mint);
+  check.beam(-0.07, -0.16, 0.25, 0.23, 0, 0.1, mint);
+  const ok = check.finish(scene, "forge-check", -10.67, 2.27, -1.52);
+  // Setelah lolos uji, keempat slot memperlihatkan ekspresi yang baru dirakit.
+  const formula = kit();
+  const pixelRows = [
+    "101000000111",
+    "101101010001",
+    "111010111010",
+    "001101010010",
+    "001000000010",
+  ];
+  pixelRows.forEach((row, r) => {
+    for (let j = 0; j < 12; j++)
+      if (row[j] === "1")
+        formula.box(
+          -11.18 + 0.34 * Math.floor(j / 3) + ((j % 3) - 1) * 0.066,
+          1.55 + (2 - r) * 0.055,
+          -1.39,
+          0.067,
+          0.056,
+          0.04,
+          ink,
+        );
+  });
+  const tokens = formula.finish(scene, "test-tokens");
+  const bot = kit();
+  bot.box(0, 0.1, 0, 0.51, 0.2, 0.44, ink);
+  bot.box(0, 0.32, 0, 0.58, 0.35, 0.47, steel);
+  bot.box(0, 0.33, 0.24, 0.42, 0.18, 0.06, ink);
+  for (const side of [-1, 1]) bot.box(side * 0.1, 0.33, 0.28, 0.062, 0.084, 0.04, mint);
+  bot.box(0, 0.52, 0, 0.17, 0.12, 0.19, "#ffab15");
+  const helper = bot.finish(scene, "parts-runner", -11, 0.02, -3.47);
+  const reduced =
+    typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let counts: readonly number[] | null = null;
+  let elapsed = 0,
+    cycle = Infinity,
+    acknowledgement = 0;
+  const controls: ForgeControls = {
+    setProgress(value) {
+      counts = value;
+      lamps.geometry.setDrawRange(0, (counts?.[0] ?? 0) * 36);
+      lamps.visible = !!counts?.[0];
+    },
+    testRun() {
+      cycle = 0;
+      acknowledgement = 3.6;
+    },
+  };
+  controls.setProgress(null);
+  return {
+    controls,
+    update(dt: number, px: number, pz: number) {
+      elapsed += dt;
+      cycle += dt;
+      acknowledgement = Math.max(0, acknowledgement - dt);
+      const t = reduced ? 0 : elapsed;
+      lanterns.geometry.setDrawRange(
+        0,
+        36 * (reduced ? 3 : Math.min(3, 1 + Math.floor(elapsed * 2))),
       );
-      add(
-        new THREE.CylinderGeometry(0.072, 0.072, 0.25, 8).rotateZ(Math.PI / 2),
-        ink,
-        s * 1.52,
-        0.22,
-        z,
+      helper.position.x = -11.61 + 0.94 * Math.cos(t * 0.8);
+      const repaired = counts?.[0] === 5;
+      let stage = 0;
+      if (cycle < 2.4) stage = cycle;
+      else if (repaired) stage = (Number.isFinite(cycle) ? cycle - 2.4 : elapsed) % 2.4;
+      const lifted =
+        T.MathUtils.smoothstep(stage, 0, 0.4) - T.MathUtils.smoothstep(stage, 1.9, 2.4);
+      const slide = T.MathUtils.smoothstep(stage, 0.4, 1.6);
+      const refill = T.MathUtils.smoothstep(stage, 1.6, 1.95);
+      // Masuk ke sensor, lalu suku cadang berikutnya naik dari baki.
+      claw.position.y = 2.46 + (reduced ? 0 : lifted * 0.7);
+      crate.position.x = -16.44 + (reduced ? 0 : -slide * 1.31 * (1 - refill));
+      crate.scale.setScalar(
+        reduced
+          ? 1
+          : 1 -
+              T.MathUtils.smoothstep(stage, 1.28, 1.6) +
+              T.MathUtils.smoothstep(stage, 1.95, 2.28),
       );
-    }
-  }
-  for (const s of [-1, 1]) box(s * 1.39, 0.2, -2.97, 0.15, 0.29, 3.93, iron);
-  const shell = finish();
-  shell.position.x = x;
-  scene.add(shell);
-  const cubes = [variable("x"), variable("y")] as const;
-  cubes[0].position.set(x - 0.65, 0.21, -3.45);
-  cubes[1].position.set(x + 0.65, 0.21, -2.35);
-  scene.add(...cubes);
-  // Bilah lama dapat dilintasi. Turunkan blok menjadi relief saat diinjak.
-  return (px: number, pz: number) => {
-    for (const cube of cubes) {
-      const distance = Math.hypot(px - cube.position.x, pz - cube.position.z);
-      cube.scale.y = THREE.MathUtils.smoothstep(distance, 0.94, 1.44) * 0.96 + 0.04;
-    }
+      ok.visible = repaired || acknowledgement > 0;
+      tokens.visible = ok.visible;
+      beacon.material.color.set(ok.visible ? 0x34ff98 : counts ? 0xffca39 : 0xdddddd);
+      beacon.material.color.multiplyScalar(ok.visible ? 2 : 1 + 0.25 * Math.sin(t * 4));
+      water(t);
+      reactor(t, counts);
+      robot(reduced ? 1 : dt, t, px, pz, ok.visible);
+    },
   };
 }
