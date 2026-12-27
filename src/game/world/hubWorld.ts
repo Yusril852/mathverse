@@ -5,12 +5,17 @@ import * as THREE from "three";
 import type { QualityLevel } from "@/config/quality";
 import type { Collider } from "@/game/engine/collision";
 import type { Interactable } from "@/game/interaction";
-import { COLLECTIBLES } from "@/content/quests";
 import { buildGuardianOrb } from "@/game/npc/orb";
 import { TEACHER_NAME, TEACHER_TOPICS, type TeacherPlaceId } from "@/game/npc/teacherData";
 import { buildTeacher } from "@/game/npc/teacherModel";
 import { StaticBatch } from "./batch";
 import { createMarkers } from "./markers";
+import { kit } from "./forge/kit";
+import { person } from "./coast/models";
+import { districts } from "./nexus/districts";
+import { plaza } from "./nexus/plaza";
+import { gates, NEXUS_BOUND, NEXUS_SPAWN } from "./nexus/plan";
+import { block, gold, night, sign, stone, stoneDark } from "./nexus/props";
 
 export interface WorldData {
   coast?: { land: (p: PlayerState) => number };
@@ -27,19 +32,15 @@ export interface WorldData {
   onInteract: (id: string) => void;
 }
 
-const WORLD_BOUND = 34;
-
-/**
- * Central Hub (Fase 6). Benda statis digabung per warna (sedikit draw call). Hanya ada satu Pak Yusril,
- * dekat titik awal. Tanya-jawab lain melekat pada benda: kios portal, papan misi, papan aturan plaza,
- * podium, etalase, dan pilar di sisi gerbang. Math Guardian berupa orb melayang di dekat Papan Misi.
- */
+/** Central Hub. Tata letak dan aset Nexus tetap terpisah dari ID dan dialog quest. */
 export function buildHubWorld(scene: THREE.Scene): WorldData {
   const colliders: Collider[] = [];
   const interactables: Interactable[] = [];
   const batch = new StaticBatch();
+  const decor = kit();
+  const animateDistricts = districts(scene, colliders);
+  const animatePlaza = plaza(scene, colliders);
   const markerPoints: { x: number; y: number; z: number }[] = [];
-  const clearSpots: { x: number; z: number }[] = [];
 
   /** Kotak yang tampak sekaligus menjadi collider, alasnya di tanah. */
   const solid = (cx: number, cz: number, w: number, d: number, h: number, color: string) => {
@@ -62,7 +63,6 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     markerY: number,
   ) => {
     markerPoints.push({ x: at.x, y: markerY, z: at.z });
-    clearSpots.push(at);
     interactables.push({
       id: place,
       x: from.x,
@@ -73,107 +73,16 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     });
   };
 
-  // Tanah dan plaza
-  batch.box(76, 1, 76, "#5fbf5f", 0, -0.5, 0);
-  batch.box(16, 0.12, 16, "#2a4aa0", 0, 0.02, 0);
-  batch.box(10, 0.14, 10, "#22d3ee", 0, 0.04, 0);
-
-  // Tiga gerbang kerajaan (sejajar sumbu agar tabrakannya akurat), terkunci
-  const gates = [
-    { name: "Kerajaan Aljabar", x: 0, z: -22, rot: 0, color: "#10b981" },
-    { name: "Kerajaan Geometri", x: -22, z: 0, rot: Math.PI / 2, color: "#8b5cf6" },
-    { name: "Kerajaan Statistika", x: 22, z: 0, rot: -Math.PI / 2, color: "#fbbf24" },
-  ] as const;
-  for (const g of gates) {
-    const local = (w: number, h: number, d: number, lx: number, ly: number) =>
-      batch.box(
-        w,
-        h,
-        d,
-        "#3a4570",
-        g.x + lx * Math.cos(g.rot),
-        ly,
-        g.z - lx * Math.sin(g.rot),
-        g.rot,
-      );
-    local(0.8, 6, 0.8, -2.4, 3);
-    local(0.8, 6, 0.8, 2.4, 3);
-    local(5.6, 0.8, 0.8, 0, 6.2);
-    const gate = new THREE.Mesh(
-      new THREE.PlaneGeometry(4, 5.8),
-      new THREE.MeshBasicMaterial({
-        color: g.color,
-        transparent: true,
-        opacity: 0.55,
-        side: THREE.DoubleSide,
-      }),
-    );
-    gate.position.set(g.x, 3, g.z);
-    gate.rotation.y = g.rot;
-    scene.add(gate);
-    for (const o of [-2.4, 2.4]) {
-      const px = g.x + o * Math.cos(g.rot);
-      const pz = g.z - o * Math.sin(g.rot);
-      colliders.push({
-        kind: "box",
-        minX: px - 0.4,
-        maxX: px + 0.4,
-        minZ: pz - 0.4,
-        maxZ: pz + 0.4,
-        top: 6,
-      });
-    }
-    clearSpots.push({ x: g.x, z: g.z });
+  for (const gate of gates) {
+    const point = { x: gate.action[0], z: gate.action[1] };
+    info(gate.id, `Masuk Kerajaan ${gate.name}`, point, point, 3.3);
   }
 
-  // Pilar info di sisi tiap gerbang: kubus (Aljabar), prisma (Geometri), batang (Statistika)
-  const pillars = [
-    {
-      place: "gate-aljabar",
-      name: "Kerajaan Aljabar",
-      x: 4.6,
-      z: -21.2,
-      fx: 4.6,
-      fz: -19.4,
-      color: "#10b981",
-    },
-    {
-      place: "gate-geometri",
-      name: "Kerajaan Geometri",
-      x: -20.6,
-      z: -4.6,
-      fx: -19,
-      fz: -4.6,
-      color: "#8b5cf6",
-    },
-    {
-      place: "gate-statistika",
-      name: "Kerajaan Statistika",
-      x: 20.6,
-      z: -4.6,
-      fx: 19,
-      fz: -4.6,
-      color: "#fbbf24",
-    },
-  ] as const;
-  for (const p of pillars) {
-    solid(p.x, p.z, 0.9, 0.9, 2.4, "#3a4570");
-    if (p.place === "gate-aljabar") batch.box(0.7, 0.7, 0.7, p.color, p.x, 2.8, p.z, 0.6);
-    else if (p.place === "gate-geometri")
-      batch.mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.7, 3), p.color, p.x, 2.8, p.z);
-    else
-      [0.4, 0.7, 1.0].forEach((h, i) =>
-        batch.box(0.22, h, 0.22, p.color, p.x - 0.3 + i * 0.3, 2.4 + h / 2, p.z),
-      );
-    info(p.place, `Masuk ${p.name}`, p, { x: p.fx, z: p.fz }, 4.1);
+  // Tangga latihan opsional di taman selatan, jauh dari tiga jalur gerbang.
+  for (const [i, h] of [0.8, 1.6, 2.4].entries()) {
+    solid(-13.5, 21 + i * 2.6, 2.4, 2.4, h, stoneDark);
+    decor.box(-13.5, h + 0.025, 22.14 + i * 2.6, 2.28, 0.05, 0.17, gold);
   }
-
-  // Tangga kotak (0,8 / 1,6 / 2,4) untuk menguji lompat dan pendaratan
-  solid(-8, -2, 2.4, 2.4, 0.8, "#c98b4a");
-  solid(-8, -4.6, 2.4, 2.4, 1.6, "#b87a3a");
-  solid(-8, -7.2, 2.4, 2.4, 2.4, "#a76a2b");
-  // Rintangan rendah yang bisa dilompati
-  solid(8, -8, 5, 0.9, 1.0, "#d6584f");
 
   // Kristal di atas alas
   solid(6, 4, 1.4, 1.4, 0.8, "#9aa4c8");
@@ -191,16 +100,11 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     action: { type: "celebrate", text: "Kristal berpendar! Animasi kemenangan diputar." },
   });
 
-  // Main Portal: cincin bercahaya di atas alas di tengah plaza, kios info di sampingnya
-  solid(0, 0, 2.6, 2.6, 0.6, "#3a4570");
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(1.6, 0.22, 8, 28),
-    new THREE.MeshLambertMaterial({ color: "#22d3ee", emissive: "#0b6b7a" }),
-  );
-  ring.position.set(0, 2.5, 0);
-  scene.add(ring);
-  solid(3.8, -0.8, 0.9, 0.9, 1.1, "#3a4570");
-  batch.box(0.55, 0.35, 0.55, "!#22d3ee", 3.8, 1.3, -0.8);
+  // Kios lama tetap berada di sisi monumen, dengan model meja informasi baru.
+  solid(3.8, -0.8, 0.9, 0.9, 1.1, night);
+  decor.box(3.8, 1.13, -0.8, 1.3, 0.24, 1.18, stone);
+  decor.box(3.8, 1.54, -0.8, 1.3, 0.65, 0.45, night);
+  sign(scene, "PORTAL UTAMA", 3.8, 1.54, -0.564, 1.29, "#66e6dd");
   info("main-portal", "Baca kios Portal Utama", { x: 3.8, z: -0.8 }, { x: 3.8, z: 1.0 }, 2.4);
 
   // Quest Board di tepi barat plaza: dua tiang, papan, dan info langsung di papannya
@@ -215,7 +119,6 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   const teacher = buildTeacher(yusril.x, yusril.z, Math.atan2(-yusril.x, 8 - yusril.z));
   scene.add(teacher.object);
   colliders.push({ kind: "circle", x: yusril.x, z: yusril.z, r: 0.8, top: 4.2 });
-  clearSpots.push(yusril);
   interactables.push({
     id: "pak-yusril",
     x: yusril.fx,
@@ -228,7 +131,6 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   // Math Guardian: orb melayang di dekat Papan Misi
   const orb = buildGuardianOrb(-2.9, 4.4);
   scene.add(orb.object);
-  clearSpots.push({ x: -2.9, z: 4.4 });
   interactables.push({
     id: "math-guardian",
     x: -2.9,
@@ -251,14 +153,23 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
 
   // Achievement Hall dan Item Shop: bangunan dengan podium dan etalase di depannya
   const halls = [
-    { x: -18, color: "#8b5cf6" },
-    { x: 18, color: "#10b981" },
+    { x: -18, color: "#8059ad", name: "AULA PRESTASI" },
+    { x: 18, color: "#377e6a", name: "CREATOR SHOP" },
   ];
   for (const b of halls) {
-    solid(b.x, 14, 8, 6, 5, b.color);
-    batch.box(8.6, 0.6, 6.6, "#3a4570", b.x, 5.3, 14);
-    batch.box(1.8, 3, 0.2, "#1b2554", b.x, 1.5, 10.9);
-    batch.box(0.5, 0.5, 0.25, "#fbbf24", b.x, 1.6, 10.8);
+    block(colliders, b.x, 14, 8, 5, 5.8);
+    decor.box(b.x, 2.5, 14, 8, 5, 5, stone);
+    decor.box(b.x, 4.85, 14, 8.8, 0.55, 5.7, b.color);
+    decor.box(b.x, 5.22, 14, 8.4, 0.28, 5.4, stoneDark);
+    decor.box(b.x, 1.39, 11.46, 2.3, 2.78, 0.15, night);
+    decor.box(b.x, 3.66, 11.48, 4.3, 1.1, 0.19, b.color);
+    sign(scene, b.name, b.x, 3.66, 11.586, 3.98, gold);
+    for (const side of [-1, 1]) {
+      decor.box(b.x + side * 3.65, 2.25, 11.36, 0.47, 4.5, 0.38, stoneDark);
+      decor.box(b.x + side * 2.42, 2.37, 11.45, 1.35, 2.25, 0.14, night);
+      decor.box(b.x + side * 2.42, 2.37, 11.365, 1.07, 1.96, 0.07, "#65b7ce");
+      decor.box(b.x + side * 2.42, 2.38, 11.314, 1.1, 0.12, 0.044, gold);
+    }
   }
   solid(-18, 8.6, 1.4, 1.4, 1.0, "#8b5cf6");
   batch.box(0.2, 0.3, 0.2, "#fbbf24", -18, 1.15, 8.6);
@@ -273,48 +184,42 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   ].forEach(([c, dx]) => batch.box(0.4, 0.4, 0.4, String(c), 18 + Number(dx), 1.5, 8.4));
   info("item-shop", "Buka Creator Shop", { x: 18, z: 8.4 }, { x: 18, z: 6.6 }, 2.5);
 
-  // Pohon (batang menjadi penghalang)
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const keepClear = [
-    ...clearSpots,
-    ...COLLECTIBLES,
-    { x: -8, z: -5 },
-    { x: 8, z: -8 },
-    { x: 0, z: 8 },
-    { x: 0, z: 20 },
-    { x: -18, z: 14 },
-    { x: 18, z: 14 },
-  ];
-  for (let i = 0; i < 40; i++) {
-    const a = rnd() * Math.PI * 2;
-    const r = 14 + rnd() * 16;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    if (!keepClear.every((p) => Math.hypot(p.x - x, p.z - z) > 6)) continue;
-    batch.box(0.8, 2.4, 0.8, "#7a4a1e", x, 1.2, z);
-    batch.box(2.8, 2.4, 2.8, "#2e9e4a", x, 3.4, z);
-    batch.box(1.7, 1.2, 1.7, "#3fbf5e", x, 4.9, z);
-    colliders.push({ kind: "circle", x, z, r: 0.6, top: 5.5 });
-  }
-
+  const citizens = [
+    { name: "Teknisi Nexus", look: 1, x: 7.8, z: -18 },
+    { name: "Penjaga prisma", look: 2, x: -18.2, z: -16.3 },
+    { name: "Petugas observasi", look: 4, x: 18.2, z: -16.3 },
+  ].map(({ name, look, x, z }) => {
+    block(colliders, x, z, 1, 1, 3);
+    // Model warga pesisir berpatokan pada koordinat peta 0–180.
+    return person(scene, name, look, x + 90, 0, z + 90);
+  });
+  decor.finish(scene, "Bangunan dan perabot Plaza Komunitas");
   batch.flush(scene);
   const markers = createMarkers(markerPoints);
   scene.add(markers.object);
 
   let time = 0;
+  const reduced =
+    typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   return {
     colliders,
     interactables,
-    spawn: { x: 0, z: 8, rotY: Math.PI },
-    bound: WORLD_BOUND,
+    spawn: NEXUS_SPAWN,
+    bound: NEXUS_BOUND,
     update: (dt, px, pz) => {
       time += dt;
       teacher.update(dt, time, px, pz);
       orb.update(dt, time, px, pz);
       markers.update(time);
+      const ambience = reduced ? 0 : time;
+      animateDistricts(ambience);
+      animatePlaza(ambience);
+      citizens.forEach((update) => update(ambience, px, pz));
     },
-    setQuality: (q) => orb.setQuality(q),
+    setQuality: (q) => {
+      scene.fog = new THREE.Fog("#b8e2f8", 25, q === "low" ? 54 : 85);
+      orb.setQuality(q);
+    },
     onInteract: (id) => {
       if (id === "math-guardian") orb.greet();
     },

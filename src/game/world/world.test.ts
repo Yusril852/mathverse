@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { pushOut } from "@/game/engine/collision";
 import { findInteractable } from "@/game/interaction";
 import { buildHubWorld } from "./hubWorld";
+import { gates } from "./nexus/plan";
+import { createPlayer, updatePlayer } from "@/game/engine/player";
 
 describe("buildHubWorld", () => {
   const world = buildHubWorld(new THREE.Scene());
@@ -38,6 +40,30 @@ describe("buildHubWorld", () => {
     ])
       expect(ids).toContain(id);
   });
+  it.each(gates)("jalur dari spawn ke $name dapat dilalui tanpa lompat", (gate) => {
+    const p = createPlayer(world.spawn.x, world.spawn.z);
+    for (const [x, z] of gate.path.slice(1, -1)) {
+      for (let step = 0; step < 260; step++) {
+        const dx = x - p.x,
+          dz = z - p.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance < 0.19) break;
+        updatePlayer(
+          p,
+          { moveX: dx / distance, moveZ: -dz / distance, sprint: false, jump: false },
+          0,
+          world.colliders,
+          1 / 60,
+          world.bound,
+        );
+      }
+      expect(Math.hypot(x - p.x, z - p.z)).toBeLessThan(0.19);
+    }
+    expect(findInteractable(p.x, p.z, world.interactables)).toMatchObject({
+      id: gate.id,
+      action: { type: "info", place: gate.id },
+    });
+  });
   it("Toko Item aktif", () => {
     expect(world.interactables.find((i) => i.id === "item-shop")?.prompt).toBe("Buka Creator Shop");
     expect(
@@ -70,7 +96,10 @@ describe("buildHubWorld", () => {
   });
   it("tangga kotak dapat didaki: selisih tinggi antar anak tangga di bawah tinggi lompat", () => {
     const tops = world.colliders
-      .filter((c) => c.kind === "box" && c.minX < -6.5 && c.maxX > -9.5 && c.maxZ < 0)
+      .filter(
+        (c) =>
+          c.kind === "box" && c.minX < -13.5 && c.maxX > -13.5 && c.minZ >= 19.7 && c.maxZ <= 28,
+      )
       .map((c) => c.top)
       .sort((a, b) => a - b);
     expect(tops).toEqual([0.8, 1.6, 2.4]);

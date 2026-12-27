@@ -126,6 +126,10 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const player = createPlayer(start.x, start.z, world.spawn.rotY);
   const input = new KeyboardInput(window);
   const cam = new ThirdPersonCamera(engine.camera);
+  if (!opts.onStation) {
+    cam.pitch = 0.19;
+    cam.focusHeight = 3.05;
+  }
   if (world.prism || world.coast) {
     cam.pitch = 0.148;
     cam.focusHeight = 3.64;
