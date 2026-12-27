@@ -1,3 +1,4 @@
+import type { PrismControls } from "@/game/world/prism/skylands";
 import type { ForgeControls } from "./variableFactory";
 import * as THREE from "three";
 import type { QualityLevel } from "@/config/quality";
@@ -11,6 +12,7 @@ import { StaticBatch } from "./batch";
 import { createMarkers } from "./markers";
 
 export interface WorldData {
+  prism?: PrismControls;
   forge?: ForgeControls;
   colliders: Collider[];
   interactables: Interactable[];

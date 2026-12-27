@@ -1,3 +1,4 @@
+import type { Shape } from "@/game/world/prism/skylands";
 import { wardrobe } from "@/marketplace/store";
 import { dataSites, statisticsBank } from "@/learning/statistics/bank";
 import { StatisticsLab } from "@/components/StatisticsLab";
@@ -159,6 +160,7 @@ export function AlgebraPage({
   const [quiz, setQuiz] = useState<"mission" | "free">();
   const [summary, setSummary] = useState<{ uid: string; ids: string[] }>();
   const ids = summary?.uid === uid && !isAdmin ? summary?.ids : undefined;
+  const projection = useRef<Shape | null>(null);
   const queued = useRef<Experiment>(null);
   const [error, setError] = useState("");
   const [prompt, setPrompt] = useState<string | null>(null);
@@ -187,7 +189,7 @@ export function AlgebraPage({
       const g = createGame(ref.current, {
         geometry,
         statistics,
-        quality: !geometry && !statistics && !touch ? "medium" : "low",
+        quality: !statistics && !touch ? "medium" : "low",
         avatar: DEFAULT_AVATAR_CONFIG,
         touch: touch ? input : undefined,
         onPrompt: setPrompt,
@@ -207,6 +209,7 @@ export function AlgebraPage({
           })
           .catch(() => undefined);
       return () => {
+        projection.current = null;
         queued.current = null;
         g.dispose();
         game.current = null;
@@ -218,11 +221,17 @@ export function AlgebraPage({
     }
   }, [mode, input, touch, geometry, statistics, stations, uid, isAdmin]);
   useEffect(() => {
+    if (geometry)
+      game.current?.prism?.setMastery(sites.map((s) => tasks(s).every((q) => ids?.includes(q.id))));
     if (mode === "3d" && !geometry && !statistics)
       game.current?.forge?.setProgress(ids ? repair(ids).counts : null);
   }, [mode, ids, geometry, statistics, uid, isAdmin]);
   useEffect(() => {
     game.current?.setPaused(!!station);
+    if (!station && projection.current) {
+      game.current?.prism?.project(projection.current);
+      projection.current = null;
+    }
     if (!station && queued.current) {
       game.current?.forge?.testRun(queued.current);
       queued.current = null;
@@ -244,6 +253,13 @@ export function AlgebraPage({
       {mode === "3d" ? (
         <>
           <div ref={ref} className="game-canvas" />
+          {geometry && (
+            <div className="prism-entry" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+          )}
           {!geometry && !statistics && <div aria-hidden="true" className="forge-doors" />}
           {touch && !station && <TouchControls input={input} canInteract={!!prompt} />}
           <div className={geometry || statistics ? "factory-nav" : "factory-nav forge-nav"}>
@@ -345,7 +361,14 @@ export function AlgebraPage({
                   {statistics ? (
                     <StatisticsLab code={station.code} />
                   ) : geometry ? (
-                    <GeometryLab code={station.code} />
+                    <GeometryLab
+                      code={station.code}
+                      onResult={(ok) => {
+                        const c = station.code;
+                        projection.current =
+                          ok && (c === "angle" || c === "scale" || c === "triangle") ? c : null;
+                      }}
+                    />
                   ) : (
                     <Workshop key={station.code} station={station} onTest={queueTest} />
                   )}

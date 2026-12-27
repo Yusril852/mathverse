@@ -21,9 +21,10 @@ export function createEngine(
   container: HTMLElement,
   quality: QualityLevel = "medium",
   forge = false,
+  prism = false,
 ): Engine {
   const renderer = new THREE.WebGLRenderer({
-    antialias: forge && quality !== "low",
+    antialias: (forge || prism) && quality !== "low",
     powerPreference: "low-power",
   });
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none";
@@ -46,7 +47,8 @@ export function createEngine(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Pertahankan peti dan tangan Vara dalam bingkai ponsel potret.
-    if (forge) camera.fov = 52 + 16 * THREE.MathUtils.smoothstep(h / w, 1.1, 2);
+    if (forge || prism)
+      camera.fov = (prism ? 58 : 52) + 16 * THREE.MathUtils.smoothstep(h / w, 1.1, 2);
     camera.updateProjectionMatrix();
   };
   const observer = new ResizeObserver(resize);

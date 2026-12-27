@@ -16,7 +16,10 @@ describe("pos kerajaan", () => {
       const world = factory(scene, geo, stat);
       expect(world.spawn).toEqual({ x: spawnX, z: 10, rotY: Math.PI });
       expect(world.bound).toBe(22);
-      if (geo || stat) expect(world.colliders).toHaveLength(stat ? 35 : 17);
+      if (stat) expect(world.colliders).toHaveLength(35);
+      if (geo)
+        for (const npc of ["Arka", "Skala", "Tria"])
+          expect(scene.getObjectByName(npc)).toBeDefined();
       expect(world.interactables).toHaveLength(xs.length);
       xs.forEach((x, i) => {
         expect(findInteractable(x, 6, world.interactables)).toMatchObject({
@@ -178,5 +181,55 @@ describe("pos kerajaan", () => {
     world.update(10, 13, 2);
     expect(panels.geometry.drawRange.count).toBe(180);
     expect(scale.rotation.z).toBe(0);
+  });
+});
+
+describe("Prism Skylands", () => {
+  it("mencapai tiga pos dan puncak tanpa lompat serta kembali dari celah", () => {
+    const w = factory(new Scene(), true),
+      p = createPlayer(0, 10);
+    const go = (x: number, z: number) => {
+      for (let i = 0; i < 420 && Math.hypot(p.x - x, p.z - z) > 0.08; i++) {
+        updatePlayer(
+          p,
+          { moveX: (x - p.x) * 3, moveZ: (p.z - z) * 3, jump: false, sprint: false },
+          0,
+          w.colliders,
+          1 / 60,
+          w.bound,
+        );
+        w.prism!.land(p);
+      }
+      expect(Math.hypot(p.x - x, p.z - z)).toBeLessThan(0.1);
+    };
+    go(0, 2);
+    go(-13, 2);
+    go(13, 2);
+    go(0, 2);
+    go(0, -20.5);
+    expect(p.y).toBeCloseTo(4);
+    go(0, 2);
+    const fall = createPlayer(7, 7);
+    w.prism!.land(fall);
+    expect([fall.x, fall.z]).toEqual([0, 10]);
+    const pad = createPlayer(6.7, 9.4);
+    w.prism!.land(pad);
+    expect(pad.x).toBe(6.7);
+  });
+  it("membuka pintasan dari sudut dan memisahkan ketiga proyeksi", () => {
+    const scene = new Scene(),
+      w = factory(scene, true);
+    w.update(1, 0, 10);
+    const path = scene.getObjectByName("prism-shortcut")!;
+    expect(path.visible).toBe(false);
+    w.prism!.project("angle");
+    w.update(1, 0, 10);
+    expect(scene.getObjectByName("angle-ray")!.rotation.z).toBeCloseTo(Math.PI / 3);
+    expect(path.visible).toBe(true);
+    expect(scene.getObjectByName("triangle-frame")!.scale.x).toBeCloseTo(2 / 3);
+    w.prism!.setMastery([false, true, true]);
+    w.update(10, 0, 10);
+    expect(scene.getObjectByName("scale-frame")!.scale.x).toBe(1);
+    expect(scene.getObjectByName("triangle-frame")!.scale.x).toBe(1);
   });
 });

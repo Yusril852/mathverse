@@ -1,5 +1,11 @@
 import { useState } from "react";
-export function GeometryLab({ code }: { code: string }) {
+export function GeometryLab({
+  code,
+  onResult,
+}: {
+  code: string;
+  onResult?: (ok: boolean) => void;
+}) {
   const [value, set] = useState(2);
   const angle = code === "angle",
     triangle = code === "triangle",
@@ -57,7 +63,11 @@ export function GeometryLab({ code }: { code: string }) {
           min="1"
           max={angle ? 17 : 5}
           value={value}
-          onChange={(e) => set(Number(e.target.value))}
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            set(n);
+            onResult?.(n === (angle ? 6 : 3));
+          }}
         />
       </label>
       <p role="status">

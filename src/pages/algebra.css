@@ -140,3 +140,38 @@
     padding: 9px;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .prism-entry {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .prism-entry i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(133deg, #72e2f5, #b791ffcc, #fff);
+    clip-path: polygon(0 0, 50% 55%, 0 100%);
+    animation: prism-out 1s ease-out forwards;
+  }
+  .prism-entry i:nth-child(2) {
+    transform: rotate(180deg);
+  }
+  .prism-entry i:last-child {
+    clip-path: polygon(0 0, 100% 0, 50% 55%);
+    animation-name: prism-up;
+  }
+  @keyframes prism-out {
+    to {
+      translate: -65% 0;
+      opacity: 0;
+    }
+  }
+  @keyframes prism-up {
+    to {
+      translate: 0 -70%;
+      opacity: 0;
+    }
+  }
+}

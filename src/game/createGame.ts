@@ -1,3 +1,4 @@
+import type { PrismControls } from "@/game/world/prism/skylands";
 import type { ForgeControls } from "./world/variableFactory";
 import { workwear } from "./world/forge/outfit";
 import { factory } from "./world/factory";
@@ -61,6 +62,7 @@ export interface GameOptions {
 }
 
 export interface Game {
+  prism?: PrismControls;
   forge?: ForgeControls;
   setAvatar: (a: AvatarAppearance) => void;
   setQuality: (q: QualityLevel) => void;
@@ -84,7 +86,7 @@ export interface Game {
 /** Merakit engine, dunia, avatar, kontrol keyboard dan sentuh, kamera, dan animasi menjadi satu sesi permainan. */
 export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const isForge = !!opts.onStation && !opts.geometry && !opts.statistics;
-  const engine = createEngine(container, opts.quality, isForge);
+  const engine = createEngine(container, opts.quality, isForge, opts.geometry);
   addLighting(engine.scene, isForge);
   const world = opts.onStation
     ? factory(engine.scene, opts.geometry, opts.statistics)
@@ -97,7 +99,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   let hint: number | null = null;
   const rig = createAvatarRig(opts.avatar);
   engine.scene.add(rig.object);
-  const wear = isForge ? workwear(rig, opts.avatar) : undefined;
+  const wear = isForge || world.prism ? workwear(rig, opts.avatar) : undefined;
 
   // Bayangan bulat murah (tanpa shadow map); mengecil saat pemain melompat.
   const shadow = new THREE.Mesh(
@@ -116,6 +118,10 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const player = createPlayer(start.x, start.z, world.spawn.rotY);
   const input = new KeyboardInput(window);
   const cam = new ThirdPersonCamera(engine.camera);
+  if (world.prism) {
+    cam.pitch = 0.148;
+    cam.focusHeight = 3.64;
+  }
   if (isForge) {
     cam.pitch = 0.144;
     cam.focusHeight = 3.21;
@@ -195,6 +201,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       world.bound,
     );
 
+    world.prism?.land(player);
     rig.object.position.set(player.x, player.y, player.z);
     rig.object.rotation.y = player.rotY;
     const sink = opts.getPresence?.();
@@ -225,7 +232,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     shadow.position.set(player.x, ground + 0.03, player.z);
     shadow.scale.setScalar(1 - clamp((player.y - ground) / 6, 0, 0.5));
 
-    world.update(paused && isForge ? 0 : dt, player.x, player.z);
+    world.update(paused && (isForge || world.prism) ? 0 : dt, player.x, player.z);
 
     for (const target of areas.update(player.x, player.z)) {
       opts.onQuestEvent({ type: "visit", target });
@@ -256,6 +263,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   });
 
   return {
+    prism: world.prism,
     forge: world.forge,
     setAvatar: (a) => {
       rig.setAppearance(a);
