@@ -45,6 +45,8 @@ export function createEngine(
     const h = Math.max(container.clientHeight, 1);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // Pertahankan peti dan tangan Vara dalam bingkai ponsel potret.
+    if (forge) camera.fov = 52 + 16 * THREE.MathUtils.smoothstep(h / w, 1.1, 2);
     camera.updateProjectionMatrix();
   };
   const observer = new ResizeObserver(resize);
