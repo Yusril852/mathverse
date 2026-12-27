@@ -1,3 +1,4 @@
+import { ForgeMap } from "@/components/ForgeMap";
 import type { Shape } from "@/game/world/prism/skylands";
 import { wardrobe } from "@/marketplace/store";
 import { dataSites, statisticsBank } from "@/learning/statistics/bank";
@@ -163,6 +164,15 @@ export function AlgebraPage({
   const projection = useRef<Shape | null>(null);
   const queued = useRef<Experiment>(null);
   const [error, setError] = useState("");
+  const [atlas, setAtlas] = useState(false);
+  const [notice, setNotice] = useState("");
+  const known = useRef(new Set([0]));
+  const found = useRef(new Set<string>());
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(""), 4800);
+    return () => clearTimeout(id);
+  }, [notice]);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [input] = useState(() => new TouchInput());
   const touch = matchMedia("(pointer:coarse)").matches;
@@ -194,7 +204,8 @@ export function AlgebraPage({
         touch: touch ? input : undefined,
         onPrompt: setPrompt,
         onStation: (i) => setStation(stations[i]),
-        onMessage: () => {},
+        onMessage: setNotice,
+        onInspection: (id) => found.current.add(id),
         onHint: () => {},
         onGuardian: () => {},
         onTalk: () => {},
@@ -227,7 +238,7 @@ export function AlgebraPage({
       game.current?.forge?.setProgress(ids ? repair(ids).counts : null);
   }, [mode, ids, geometry, statistics, uid, isAdmin]);
   useEffect(() => {
-    game.current?.setPaused(!!station);
+    game.current?.setPaused(!!station || atlas);
     if (!station && projection.current) {
       game.current?.prism?.project(projection.current);
       projection.current = null;
@@ -237,10 +248,11 @@ export function AlgebraPage({
       queued.current = null;
     }
     input.releaseAll();
-  }, [station, input]);
+  }, [station, input, atlas]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        setAtlas(false);
         if (quiz) setQuiz(undefined);
         else setStation(undefined);
       }
@@ -261,7 +273,21 @@ export function AlgebraPage({
             </div>
           )}
           {!geometry && !statistics && <div aria-hidden="true" className="forge-doors" />}
-          {touch && !station && <TouchControls input={input} canInteract={!!prompt} />}
+          {!geometry && !statistics && !station && (
+            <ForgeMap
+              game={game}
+              known={known.current}
+              found={found.current}
+              open={atlas}
+              setOpen={setAtlas}
+            />
+          )}
+          {notice && !station && (
+            <div role="status" className="forge-note">
+              {notice}
+            </div>
+          )}
+          {touch && !station && !atlas && <TouchControls input={input} canInteract={!!prompt} />}
           <div className={geometry || statistics ? "factory-nav" : "factory-nav forge-nav"}>
             <button onClick={() => setMode("map")}>Peta 2D</button>
             <span>
@@ -273,7 +299,7 @@ export function AlgebraPage({
                   ? "Dekati salah satu dari empat pos Kota Data"
                   : geometry
                     ? "Kiri · Kuil | Tengah · Menara | Kanan · Kota"
-                    : "Vara di kiri · Seberangi kanal ke Sigma dan Delta"}
+                    : "Ikuti panah atau pilih tujuan di peta"}
             </span>
           </div>
         </>

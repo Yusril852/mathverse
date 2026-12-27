@@ -18,9 +18,9 @@ describe("Kerajaan Aljabar", () => {
   it("ketiga robot terhubung ke ruang belajar", () => {
     const world = factory(new Scene());
     world.update(0.016, 0, 0);
-    expect(world.interactables.map((i) => i.prompt)).toEqual(
-      stations.map((s) => s.npc + " · " + s.name),
-    );
+    expect(
+      world.interactables.filter((i) => i.action.type === "guardian").map((i) => i.prompt),
+    ).toEqual(stations.map((s) => s.npc + " · " + s.name));
   });
   it("mesin latihan menilai 180 soal tambahan dalam sesi lengkap", () => {
     const ids = new Set<string>();

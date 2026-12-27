@@ -1,3 +1,5 @@
+import { heightAt, stops } from "./world/forge/plan";
+import { onRoad } from "./world/forge/city";
 import type { PrismControls } from "@/game/world/prism/skylands";
 import type { ForgeControls } from "./world/variableFactory";
 import { workwear } from "./world/forge/outfit";
@@ -36,6 +38,7 @@ export interface GameStats {
 export interface GameOptions {
   statistics?: boolean;
   geometry?: boolean;
+  onInspection?: (id: string) => void;
   onStation?: (index: number) => void;
   quality: QualityLevel;
   avatar: AvatarAppearance;
@@ -68,6 +71,8 @@ export interface Game {
   setQuality: (q: QualityLevel) => void;
   celebrate: () => void;
   getPosition: () => Point;
+  heading?: () => number;
+  travel?: (index: number) => void;
   setCrystals: (state: CrystalState) => void;
   /** Kirim ulang `visit` untuk area yang sedang diinjak (dipanggil setelah misi diambil). */
   resendAreas: () => void;
@@ -125,9 +130,18 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   if (isForge) {
     cam.pitch = 0.144;
     cam.focusHeight = 3.21;
-    cam.yaw = engine.camera.aspect < 0.85 ? 0.28 : 0.03;
+    cam.yaw = 0;
   }
   cam.snapTo(player.x, player.y, player.z);
+  function travel(index: number) {
+    const dest = stops[index];
+    if (!world.forge || !dest) return;
+    Object.assign(player, createPlayer(dest[0] - 90, dest[1] - 90 + (index ? 2 : 0)));
+    cam.yaw = 0;
+    cam.pitch = 0.144;
+    cam.snapTo(player.x, heightAt(player.x + 90, player.z + 90), player.z);
+    opts.touch?.releaseAll();
+  }
   const anim = new AnimationController();
 
   // Putar kamera dengan menyeret mouse (sentuhan ditangani TouchInput).
@@ -179,6 +193,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       return;
     }
     world.onInteract(it.id);
+    if (world.forge) opts.onInspection?.(it.id);
     opts.onMessage(it.action.text);
     anim.play(it.action.type === "celebrate" ? "victory" : "interact");
   };
@@ -202,7 +217,9 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     );
 
     world.prism?.land(player);
-    rig.object.position.set(player.x, player.y, player.z);
+    if (world.forge && !onRoad(player.x + 90, player.z + 90)) travel(0);
+    const groundY = world.forge ? heightAt(player.x + 90, player.z + 90) : 0;
+    rig.object.position.set(player.x, player.y + groundY, player.z);
     rig.object.rotation.y = player.rotY;
     const sink = opts.getPresence?.();
     if (sink) {
@@ -229,7 +246,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       { x: player.x, y: player.y, z: player.z, r: 0.5 },
       world.colliders,
     );
-    shadow.position.set(player.x, ground + 0.03, player.z);
+    shadow.position.set(player.x, groundY + ground + 0.03, player.z);
     shadow.scale.setScalar(1 - clamp((player.y - ground) / 6, 0, 0.5));
 
     world.update(paused && (isForge || world.prism) ? 0 : dt, player.x, player.z);
@@ -249,7 +266,35 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     elapsed += dt;
     crystals.update(elapsed, engine.camera.position);
     crowd.update(dt, performance.now(), player.x, player.z);
-    cam.update(dt, player.x, player.y, player.z);
+    cam.update(dt, player.x, player.y + groundY, player.z);
+    if (world.forge) {
+      const eye = engine.camera.position;
+      const dx = eye.x - player.x,
+        dz = eye.z - player.z;
+      for (const c of world.colliders) {
+        if (c.kind !== "box" || c.top < 3 || c.maxX - c.minX < 0.3 || c.maxZ - c.minZ < 0.3)
+          continue;
+        if (
+          c.maxX < player.x - 10 ||
+          c.minX > player.x + 10 ||
+          c.maxZ < player.z - 10 ||
+          c.minZ > player.z + 10
+        )
+          continue;
+        for (let f = 0.25; f <= 1; f += 0.05) {
+          const x = player.x + dx * f,
+            z = player.z + dz * f;
+          if (x < c.minX - 0.22 || x > c.maxX + 0.22 || z < c.minZ - 0.22 || z > c.maxZ + 0.22)
+            continue;
+          if (Math.hypot(eye.x - player.x, eye.z - player.z) > Math.hypot(dx, dz) * f) {
+            eye.x = player.x + dx * (f - 0.05);
+            eye.z = player.z + dz * (f - 0.05);
+            engine.camera.lookAt(player.x, player.y + groundY + 2, player.z);
+          }
+          break;
+        }
+      }
+    }
 
     if (opts.onStats) {
       frames++;
@@ -275,6 +320,8 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       crowd.setQuality(q);
     },
     celebrate: () => anim.play("victory"),
+    travel: world.forge ? travel : undefined,
+    heading: () => cam.yaw,
     getPosition: () => ({ x: player.x, z: player.z }),
     setCrystals: (state) => crystals.setState(state),
     resendAreas: () => areas.reset(),

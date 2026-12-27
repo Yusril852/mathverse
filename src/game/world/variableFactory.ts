@@ -3,7 +3,7 @@ import { laboratory } from "./forge/laboratory";
 import * as T from "three";
 import type { Collider } from "../engine/collision";
 import { district } from "./forge/district";
-import { quay } from "./forge/ground";
+import { sites, heightAt } from "./forge/plan";
 import { kit, iron, steel, ink, mint } from "./forge/kit";
 import { technician } from "./forge/vara";
 import { cargo, workshop } from "./forge/workshop";
@@ -12,14 +12,44 @@ export interface ForgeControls {
   setProgress: (counts: readonly number[] | null) => void;
   testRun: (station?: "unsur" | "operasi" | "model") => void;
 }
-export function variableFactory(scene: T.Scene, walls: Collider[]) {
+export function variableFactory(world: T.Scene, collision: Collider[]) {
+  // Preserve each prefab's original coordinates, including arm pivots and NPC look targets.
+  function place(x: number, z: number, origin: number) {
+    const local = new T.Scene();
+    local.position.set(x - 90 - origin, heightAt(x, z), z - 90 - 2);
+    world.add(local);
+    return local;
+  }
+  const scene = place(...sites[0]!, -13),
+    labScene = place(...sites[1]!, 0),
+    bridgeScene = place(...sites[2]!, 13);
+  const core = new T.Scene();
+  core.rotation.y = Math.PI;
+  core.position.set(-5.46, heightAt(90, 102), -2);
+  world.add(core);
+  const walls: Collider[] = [],
+    glass: Collider[] = [],
+    canal: Collider[] = [];
+  function translate(parent: T.Scene, list: Collider[]) {
+    const { x, z } = parent.position;
+    for (const c of list)
+      collision.push(
+        c.kind === "box"
+          ? { ...c, minX: c.minX + x, maxX: c.maxX + x, minZ: c.minZ + z, maxZ: c.maxZ + z }
+          : { ...c, x: c.x + x, z: c.z + z },
+      );
+  }
   const k = kit();
 
-  const reactor = district(scene, k);
+  const reactor = district(core, k);
+  k.finish(core, "central-reactor");
   workshop(k);
-  const lab = laboratory(scene, k, walls);
-  const delta = bridge(scene, k, walls);
-  const water = quay(scene, k, walls);
+  k.finish(scene, "factory-hall");
+  const lab = laboratory(labScene, k, glass);
+  k.finish(labScene, "lab-hall");
+  const delta = bridge(bridgeScene, k, canal);
+  k.finish(bridgeScene, "bridge-hall");
+
   function block(x: number, z: number, w: number, d: number, top: number) {
     walls.push({
       kind: "box",
@@ -39,9 +69,11 @@ export function variableFactory(scene: T.Scene, walls: Collider[]) {
   for (const x of [-18.9, -9.23]) block(x, -0.36, 0.62, 0.76, 7);
   for (const z of [5, 10]) block(-18, z, 2.65, 2.6, 5);
   block(-7, -6, 2.65, 2.6, 5);
-  block(0, -17, 42, 5, 15);
-  block(-5.46, -13.1, 11.4, 2.84, 14);
+
   walls.push({ kind: "circle", x: -13, z: 1, r: 0.63, top: 3 });
+  translate(scene, walls);
+  translate(labScene, glass);
+  translate(bridgeScene, canal);
   const robot = technician(scene);
   const crate = cargo(scene, "x");
   cargo(scene, "y");
@@ -150,11 +182,26 @@ export function variableFactory(scene: T.Scene, walls: Collider[]) {
       tokens.visible = ok.visible;
       beacon.material.color.set(ok.visible ? 0x34ff98 : counts ? 0xffca39 : 0xdddddd);
       beacon.material.color.multiplyScalar(ok.visible ? 2 : 1 + 0.25 * Math.sin(t * 4));
-      water(t);
+      for (const group of [scene, labScene, bridgeScene])
+        group.visible = Math.hypot(px - group.position.x, pz - group.position.z) < 66;
       reactor(t, counts);
-      delta.update(dt, t, px, pz, counts?.[2] ?? 0, reduced);
-      lab.update(dt, t, px, pz, counts?.[1] ?? 0, reduced);
-      robot(reduced ? 1 : dt, t, px, pz, ok.visible);
+      delta.update(
+        dt,
+        t,
+        px - bridgeScene.position.x,
+        pz - bridgeScene.position.z,
+        counts?.[2] ?? 0,
+        reduced,
+      );
+      lab.update(
+        dt,
+        t,
+        px - labScene.position.x,
+        pz - labScene.position.z,
+        counts?.[1] ?? 0,
+        reduced,
+      );
+      robot(reduced ? 1 : dt, t, px - scene.position.x, pz - scene.position.z, ok.visible);
     },
   };
 }

@@ -175,3 +175,122 @@
     }
   }
 }
+.forge-mini {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 7;
+  width: 152px;
+}
+.forge-mini button,
+.forge-atlas button {
+  background: #102539f5;
+  padding: 7px;
+  border: 1px solid #7096a6;
+  border-radius: 12px;
+  color: #fff;
+  font: 600 14px system-ui;
+  cursor: pointer;
+}
+.forge-mini button:first-child {
+  width: 100%;
+}
+.forge-mini svg {
+  width: 100%;
+  display: block;
+}
+.forge-mini button + button {
+  position: absolute;
+  left: -31px;
+  top: 0;
+  width: 30px;
+}
+.forge-atlas {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  overflow: auto;
+  background: #001324c9;
+  display: grid;
+  place-items: center;
+}
+.atlas-card {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  width: min(960px, 100%);
+  background: #0c2030;
+  color: #fffaeb;
+  border: 1px solid #436379;
+  border-radius: 20px;
+}
+.atlas-card svg {
+  width: 100%;
+}
+.atlas-card h2 {
+  font-size: clamp(24px, 3.5vw, 38px);
+  margin: 4px 0;
+}
+.atlas-card small {
+  display: block;
+  color: #92e7d4;
+}
+.atlas-card p {
+  font-size: 14px;
+  color: #cde0ec;
+}
+.atlas-row {
+  display: grid;
+  grid-template-columns: 1fr 40%;
+  gap: 6px;
+  margin: 7px 0;
+}
+.atlas-row button:first-child {
+  text-align: left;
+  font-size: 16px;
+}
+.atlas-row button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.forge-note {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0d273ef5;
+  padding: 13px;
+  color: white;
+  max-width: 400px;
+  border-left: 4px solid #59efce;
+  z-index: 6;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  .forge-mini {
+    right: 94px;
+    width: 108px;
+  }
+  .forge-mini button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 700px) {
+  .atlas-card {
+    grid-template-columns: 1fr;
+  }
+  .forge-mini {
+    right: 8px;
+    top: 100px;
+    width: 95px;
+  }
+  .forge-mini button {
+    font-size: 11px;
+  }
+  .forge-note {
+    width: 60%;
+    bottom: 30%;
+  }
+}
