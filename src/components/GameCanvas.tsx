@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { QAControls } from "@/components/QAControls";
+import { closestArea, qaBuild, useQaTester } from "@/game/qa/report";
+import { AREAS } from "@/content/quests/areas";
+import { gates as hubGates } from "@/game/world/nexus/plan";
 import { useAuth } from "@/app/authContext";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { Hub2D } from "@/components/Hub2D";
@@ -47,6 +51,9 @@ const initialQuality = () =>
 
 export function GameCanvas() {
   const { profile } = useAuth();
+  const qaTester = useQaTester();
+  const [qaOpen, setQaOpen] = useState(false);
+  const qaFps = useRef<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Game | null>(null);
   const presenceRef = useRef<PresenceSink | null>(null);
@@ -109,7 +116,13 @@ export function GameCanvas() {
           onRemoteNeedsProfile: (uid) => {
             void loadRemoteProfile(uid).then((p) => gameRef.current?.setRemoteProfile(uid, p));
           },
-          onStats: DEBUG ? setStats : undefined,
+          onStats:
+            DEBUG || qaTester
+              ? (value) => {
+                  qaFps.current = value.fps;
+                  if (DEBUG) setStats(value);
+                }
+              : undefined,
         });
         gameRef.current = game;
         session.setLocator(() => gameRef.current?.getPosition() ?? null);
@@ -130,7 +143,7 @@ export function GameCanvas() {
       game?.dispose();
       gameRef.current = null;
     };
-  }, [mode, touch, touchInput, session, loaded]);
+  }, [mode, touch, touchInput, session, loaded, qaTester]);
 
   // Progres dipakai bersama oleh Hub 3D dan Mode 2D.
   useEffect(() => {
@@ -239,22 +252,22 @@ export function GameCanvas() {
   }, [presence, tabVisible, status]);
 
   useEffect(() => {
-    const open = talk !== null || guardian || journalOpen || practiceOpen;
+    const open = talk !== null || guardian || journalOpen || practiceOpen || qaOpen;
     gameRef.current?.setPaused(open);
     if (open) touchInput.releaseAll();
-  }, [talk, guardian, journalOpen, practiceOpen, touchInput]);
+  }, [talk, guardian, journalOpen, practiceOpen, touchInput, qaOpen]);
 
   const dialogOpen = talk !== null || guardian;
 
   // J membuka dan menutup Jurnal Misi (desktop).
   useEffect(() => {
-    if (mode === "2d" || status !== "ready" || dialogOpen || practiceOpen) return;
+    if (mode === "2d" || status !== "ready" || dialogOpen || practiceOpen || qaOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "KeyJ" && !e.repeat) setJournalOpen((v) => !v);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, status, dialogOpen, practiceOpen]);
+  }, [mode, status, dialogOpen, practiceOpen, qaOpen]);
 
   const acceptQuest = (id: string) => {
     const result = session.accept(id);
@@ -277,18 +290,52 @@ export function GameCanvas() {
     saveMode(() => window.localStorage, m);
   };
 
+  const qaControls = qaTester && (
+    <QAControls
+      onDialog={setQaOpen}
+      captureScreenshot={() =>
+        mode === "3d" ? (gameRef.current?.captureQaScreenshot() ?? null) : null
+      }
+      readSnapshot={() => {
+        const coordinates = mode === "3d" ? (gameRef.current?.getWorldPosition() ?? null) : null;
+        const areas = [
+          ...AREAS,
+          ...hubGates.map((gate) => ({
+            x: gate.action[0],
+            z: gate.action[1],
+            r: 5,
+            name: "Gerbang " + gate.name,
+          })),
+        ];
+        return {
+          world: "Central Hub",
+          area: coordinates ? closestArea(coordinates, areas, "Jalur Central Hub") : "Peta Hub",
+          mode: mode === "3d" ? "3D" : "2D",
+          coordinates,
+          quality: coordinates ? quality : null,
+          fps: coordinates ? qaFps.current : null,
+          build: qaBuild,
+          quest: tracker(progress)?.name ?? null,
+        };
+      }}
+    />
+  );
+
   if (mode === "2d") {
     const reason = !supported ? "unsupported" : failed ? "error" : "chosen";
     return (
-      <Hub2D
-        reason={reason}
-        onUse3D={supported ? () => choose("3d") : undefined}
-        session={session}
-        progress={progress}
-        sync={sync}
-        loaded={loaded}
-        onSavePractice={savePractice}
-      />
+      <>
+        <Hub2D
+          reason={reason}
+          onUse3D={supported ? () => choose("3d") : undefined}
+          session={session}
+          progress={progress}
+          sync={sync}
+          loaded={loaded}
+          onSavePractice={savePractice}
+        />
+        {qaControls}
+      </>
     );
   }
 
@@ -349,6 +396,7 @@ export function GameCanvas() {
           onClose={() => setGuardian(false)}
         />
       )}
+      {qaControls}
       <div className={`hud${touch ? " touch" : ""}${stats ? " debug" : ""}`} aria-live="polite">
         {toast && <p className="hud-toast">{toast.text}</p>}
         {prompt && <p className="hud-prompt">{touch ? prompt : `Tekan E · ${prompt}`}</p>}

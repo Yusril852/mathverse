@@ -1,0 +1,148 @@
+.qa-tools {
+  position: absolute;
+  z-index: 17;
+  left: 50%;
+  bottom: max(3rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 1.25rem);
+  color: #eef9ff;
+  font-size: 0.8rem;
+}
+
+.qa-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.qa-tools button,
+.qa-dialog button,
+.qa-dialog select {
+  min-height: 44px;
+  padding: 0.4rem 0.58rem;
+  font: inherit;
+  color: #eef9ff;
+  background: #142c49;
+  border: 1px solid #7695b0;
+  border-radius: 0.55rem;
+}
+.qa-tools button[aria-pressed="true"],
+.qa-dialog .qa-primary {
+  color: #071f26;
+  background: #75e3d5;
+  font-weight: 700;
+}
+
+.qa-context {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.7rem;
+  margin: 0.35rem 0;
+  padding: 0.45rem 0.65rem;
+  color: #eef9ff;
+  background: #101e33f7;
+  border: 1px solid #496887;
+  border-radius: 0.58rem;
+  font-variant-numeric: tabular-nums;
+}
+.qa-tools .qa-context {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  min-width: min(17rem, 85vw);
+}
+.qa-context dt {
+  color: #b5cfe2;
+}
+.qa-context dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.qa-dialog {
+  color: #edf8ff;
+  background: #0e1b2b;
+  border: 1px solid #62809c;
+  border-radius: 0.85rem;
+  padding: clamp(0.75rem, 3vw, 1.25rem);
+  width: min(35rem, calc(100% - 1.5rem));
+  max-height: min(84dvh, calc(100dvh - 2rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.qa-dialog::backdrop {
+  background: #030b15b8;
+}
+.qa-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.qa-dialog h2 {
+  margin: 0;
+  color: #c6fcf2;
+}
+.qa-dialog label {
+  display: grid;
+  gap: 0.2rem;
+  margin-block: 0.65rem;
+}
+.qa-dialog textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.45rem;
+  font: inherit;
+  color: inherit;
+  background: #14283e;
+  border: 1px solid #7895a9;
+  border-radius: 0.4rem;
+  resize: vertical;
+}
+.qa-dialog .qa-attach {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+}
+.qa-image {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 0.6rem;
+  border-radius: 0.4rem;
+}
+.qa-note,
+.qa-report small {
+  display: block;
+  color: #b8cddd;
+  overflow-wrap: anywhere;
+}
+.qa-message {
+  color: #fff0ab;
+}
+.qa-report {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #4a637a;
+}
+.qa-report p {
+  overflow-wrap: anywhere;
+}
+.qa-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.45rem;
+}
+.qa-report-actions label {
+  margin: 0;
+}
+
+@media (pointer: coarse) {
+  .qa-tools {
+    bottom: max(6.5rem, calc(5.75rem + env(safe-area-inset-bottom)));
+  }
+}

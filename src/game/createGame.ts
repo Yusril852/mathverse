@@ -74,6 +74,8 @@ export interface Game {
   setQuality: (q: QualityLevel) => void;
   celebrate: () => void;
   getPosition: () => Point;
+  getWorldPosition: () => { x: number; y: number; z: number };
+  captureQaScreenshot: () => string | null;
   heading?: () => number;
   travel?: (index: number) => void;
   setCrystals: (state: CrystalState) => void;
@@ -182,7 +184,6 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
 
   let nearId: string | null = null;
   let frames = 0;
-  let acc = 0;
 
   let paused = false;
   let elapsed = 0;
@@ -213,6 +214,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     anim.play(it.action.type === "celebrate" ? "victory" : "interact");
   };
 
+  let statsStarted = performance.now();
   const off = engine.onFrame((dt) => {
     const touch = opts.touch;
     const rawMove = touch ? combineMove(input.read(), touch.read()) : input.read();
@@ -252,7 +254,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     const keyAct = input.consumeInteract();
     const touchAct = touch?.consumeInteract() ?? false;
     if (!paused && (keyAct || touchAct) && near) act(near);
-    if (input.consumeVictory()) anim.play("victory");
+    if (input.consumeVictory() && !paused) anim.play("victory");
 
     anim.update(dt, { grounded: player.grounded, speed });
     rig.applyPose(anim.pose);
@@ -313,11 +315,12 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
 
     if (opts.onStats) {
       frames++;
-      acc += dt;
+      const now = performance.now();
+      const acc = (now - statsStarted) / 1000;
       if (acc >= 0.5) {
         opts.onStats({ fps: Math.round(frames / acc), ...engine.renderStats() });
         frames = 0;
-        acc = 0;
+        statsStarted = now;
       }
     }
   });
@@ -339,6 +342,20 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     travel: world.forge || world.prism || world.coast ? travel : undefined,
     heading: () => cam.yaw,
     getPosition: () => ({ x: player.x, z: player.z }),
+    getWorldPosition: () => {
+      const { x, y, z } = rig.object.position;
+      return { x, y, z };
+    },
+    captureQaScreenshot: () => {
+      // Nama dan avatar pemain lain hanya berada di grup multiplayer ini.
+      const visible = crowd.object.visible;
+      crowd.object.visible = false;
+      try {
+        return engine.captureWorld();
+      } finally {
+        crowd.object.visible = visible;
+      }
+    },
     setCrystals: (state) => crystals.setState(state),
     resendAreas: () => areas.reset(),
     resetPresence: () => publisher.reset(),

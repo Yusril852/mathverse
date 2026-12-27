@@ -1,3 +1,10 @@
+import { QAControls } from "@/components/QAControls";
+import { closestArea, qaBuild, useQaTester } from "@/game/qa/report";
+import { stops as forgeStops } from "@/game/world/forge/plan";
+import { stops as prismStops } from "@/game/world/prism/plan";
+import { stops as coastStops } from "@/game/world/coast/plan";
+import { tracker } from "@/game/quests/view";
+import { sanitizeProgress } from "@/game/quests/sanitize";
 import { ForgeMap } from "@/components/ForgeMap";
 import type { Shape } from "@/game/world/prism/skylands";
 import { wardrobe } from "@/marketplace/store";
@@ -156,10 +163,13 @@ export function AlgebraPage({
   const stations: readonly Station[] = statistics ? dataSites : geometry ? sites : algebraSites;
   const { user, isAdmin } = useAuth();
   const uid = user?.uid;
+  const qaTester = useQaTester();
+  const [qaOpen, setQaOpen] = useState(false);
+  const qaFps = useRef<number | null>(null);
   const [mode, setMode] = useState<"map" | "3d">("map");
   const [station, setStation] = useState<Station>();
   const [quiz, setQuiz] = useState<"mission" | "free">();
-  const [summary, setSummary] = useState<{ uid: string; ids: string[] }>();
+  const [summary, setSummary] = useState<{ uid: string; ids: string[]; quest: string | null }>();
   const ids = summary?.uid === uid && !isAdmin ? summary?.ids : undefined;
   const projection = useRef<Shape | null>(null);
   const queued = useRef<Experiment>(null);
@@ -188,14 +198,20 @@ export function AlgebraPage({
     return onSnapshot(
       doc(requireFirebase().db, "progressSummaries", uid),
       (snap) => {
-        if (!snap.metadata.hasPendingWrites) setSummary({ uid, ids: snap.data()?.mastered ?? [] });
+        if (!snap.metadata.hasPendingWrites)
+          setSummary({
+            uid,
+            ids: snap.data()?.mastered ?? [],
+            quest: qaTester ? (tracker(sanitizeProgress(snap.get("quests")))?.name ?? null) : null,
+          });
       },
       () => setError("Progres belum bisa dimuat."),
     );
-  }, [uid, isAdmin]);
+  }, [uid, isAdmin, qaTester]);
   useEffect(() => {
     if (mode !== "3d" || !ref.current) return;
     try {
+      qaFps.current = null;
       const g = createGame(ref.current, {
         geometry,
         statistics,
@@ -203,6 +219,11 @@ export function AlgebraPage({
         avatar: DEFAULT_AVATAR_CONFIG,
         touch: touch ? input : undefined,
         onPrompt: setPrompt,
+        onStats: qaTester
+          ? ({ fps }) => {
+              qaFps.current = fps;
+            }
+          : undefined,
         onStation: (i) => setStation(stations[i]),
         onMessage: setNotice,
         onInspection: (id) => found.current.add(id),
@@ -231,7 +252,7 @@ export function AlgebraPage({
       setMode("map");
       setError("Mode 3D tidak tersedia. Gunakan peta 2D.");
     }
-  }, [mode, input, touch, geometry, statistics, stations, uid, isAdmin]);
+  }, [mode, input, touch, geometry, statistics, stations, uid, isAdmin, qaTester]);
   useEffect(() => {
     if (geometry)
       game.current?.prism?.setMastery(sites.map((s) => tasks(s).every((q) => ids?.includes(q.id))));
@@ -239,7 +260,7 @@ export function AlgebraPage({
       game.current?.forge?.setProgress(ids ? repair(ids).counts : null);
   }, [mode, ids, geometry, statistics, uid, isAdmin]);
   useEffect(() => {
-    game.current?.setPaused(!!station || atlas);
+    game.current?.setPaused(!!station || atlas || qaOpen);
     if (!station && projection.current) {
       game.current?.prism?.project(projection.current);
       projection.current = null;
@@ -249,10 +270,10 @@ export function AlgebraPage({
       queued.current = null;
     }
     input.releaseAll();
-  }, [station, input, atlas]);
+  }, [station, input, atlas, qaOpen]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !qaOpen) {
         setAtlas(false);
         if (quiz) setQuiz(undefined);
         else setStation(undefined);
@@ -260,7 +281,7 @@ export function AlgebraPage({
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [quiz]);
+  }, [quiz, qaOpen]);
   return (
     <main className="fill algebra">
       {mode === "3d" ? (
@@ -365,6 +386,43 @@ export function AlgebraPage({
             {isAdmin ? "Dasbor" : "Lihat prestasi"}
           </Link>
         </div>
+      )}
+      {qaTester && (
+        <QAControls
+          onDialog={setQaOpen}
+          captureScreenshot={() =>
+            mode === "3d" ? (game.current?.captureQaScreenshot() ?? null) : null
+          }
+          readSnapshot={() => {
+            const coordinates = mode === "3d" ? (game.current?.getWorldPosition() ?? null) : null;
+            const stops = statistics ? coastStops : geometry ? prismStops : forgeStops;
+            const areas = stops.map(([x, z], index) => ({
+              x: x - 90,
+              z: z - 90,
+              r: 17,
+              name: stations[index - 1]?.name ?? "Gerbang masuk",
+            }));
+            return {
+              world: statistics ? "Statistika" : geometry ? "Geometri" : "Aljabar",
+              area:
+                station?.name ??
+                (coordinates
+                  ? closestArea(coordinates, areas, "Jalur eksplorasi")
+                  : "Peta kerajaan"),
+              mode: mode === "3d" ? "3D" : "2D",
+              coordinates,
+              quality: coordinates ? (touch ? "low" : "medium") : null,
+              fps: coordinates ? qaFps.current : null,
+              build: qaBuild,
+              quest:
+                quiz === "mission" && station
+                  ? "Misi " + station.name
+                  : summary?.uid === uid
+                    ? (summary?.quest ?? null)
+                    : null,
+            };
+          }}
+        />
       )}
       {station &&
         (quiz ? (

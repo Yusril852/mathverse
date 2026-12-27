@@ -1,8 +1,26 @@
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+function buildRevision() {
+  try {
+    const revision = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    const changes = execFileSync("git", ["status", "--porcelain"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return changes ? revision + "-dev" : revision;
+  } catch {
+    return "lokal";
+  }
+}
+
 export default defineConfig({
+  define: { __MATHVERSE_BUILD__: JSON.stringify(buildRevision()) },
   plugins: [react()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

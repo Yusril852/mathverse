@@ -10,6 +10,7 @@ export interface Engine {
   scene: THREE.Scene;
   canvas: HTMLCanvasElement;
   renderStats: () => RenderStats;
+  captureWorld: () => string | null;
   camera: THREE.PerspectiveCamera;
   setQuality: (level: QualityLevel) => void;
   onFrame: (cb: (dt: number) => void) => () => void;
@@ -71,6 +72,21 @@ export function createEngine(
       calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
     }),
+    captureWorld: () => {
+      try {
+        renderer.render(scene, camera);
+        const capture = document.createElement("canvas");
+        const scale = Math.min(1, 800 / renderer.domElement.width);
+        capture.width = Math.max(1, Math.round(renderer.domElement.width * scale));
+        capture.height = Math.max(1, Math.round(renderer.domElement.height * scale));
+        const context = capture.getContext("2d");
+        if (!context) return null;
+        context.drawImage(renderer.domElement, 0, 0, capture.width, capture.height);
+        return capture.toDataURL("image/jpeg", 0.72);
+      } catch {
+        return null;
+      }
+    },
     camera,
     setQuality,
     onFrame: (cb) => {
