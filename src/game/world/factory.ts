@@ -46,12 +46,10 @@ export function factory(scene: Scene, geometry = false, statistics = false): Wor
         action: { type: "guardian" },
       });
 
-      if (forge && i === 0) return null;
-      // Batasi alas lab pada tepi timur kanal. Titik interaksi tidak berubah.
-      const bank = forge && i === 1;
-      b.box(bank ? 7 : 11, 0.08, 15, steel, bank ? 2 : x, 0, -4);
+      if (forge && i < 2) return null;
+      b.box(11, 0.08, 15, steel, x, 0, -4);
       for (const sign of [-1, 1]) {
-        if (!bank || sign > 0) b.box(0.16, 0.08, 16, light, x + sign * 3, 0.04, 0);
+        b.box(0.16, 0.08, 16, light, x + sign * 3, 0.04, 0);
         block(x + sign * 4, -7, 1.3, 6, 1.3, steel);
         for (let j = 0; j < 4; j++) b.box(1.5, 0.22, 1.5, light, x + sign * 4, 1 + j * 1.4, -7);
       }
@@ -79,11 +77,6 @@ export function factory(scene: Scene, geometry = false, statistics = false): Wor
         for (const side of [-1, 1])
           for (let j = 0; j < 5; j++)
             b.box(2 - j * 0.35, 0.5, 2 - j * 0.35, color, x + side * 4, 6.7 + j * 0.5, -7);
-      } else if (i === 1) {
-        for (const j of [-1, 0, 1]) {
-          block(x + j * 2, -6, 1.5, 3 + j, 1.5, color);
-          b.box(1.7, 0.4, 1.7, dark, x + j * 2, 3 + j, -6);
-        }
       } else {
         for (let j = 0; j < 12; j++)
           b.box(5, 0.15, 0.7, j % 2 ? steel : color, x, 0.06, -1 - j * 0.8);

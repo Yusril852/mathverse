@@ -30,15 +30,23 @@ import { practiceSaver } from "@/services/submissionStore";
 import { PracticePanel } from "@/components/practice/PracticePanel";
 import "./algebra.css";
 
-function Workshop({ station, onTest }: { station: Station; onTest: () => void }) {
+type Experiment = "unsur" | "operasi" | null;
+function Workshop({
+  station,
+  onTest,
+}: {
+  station: Station;
+  onTest: (experiment: Experiment) => void;
+}) {
   const [parts, setParts] = useState<string[]>([]);
   const [n, setN] = useState(0);
   const [bars, setBars] = useState(0);
   const tokens = ["4", "x", "+", "7"];
   const right = tokens.join("") === parts.join("");
   useEffect(() => {
-    if (right && station.code === "unsur") onTest();
-  }, [right, station.code, onTest]);
+    if (station.code === "unsur") onTest(right ? "unsur" : null);
+    if (station.code === "operasi") onTest(n === 8 ? "operasi" : null);
+  }, [right, n, station.code, onTest]);
   if (station.code === "unsur")
     return (
       <>
@@ -150,15 +158,15 @@ export function AlgebraPage({
   const [quiz, setQuiz] = useState<"mission" | "free">();
   const [summary, setSummary] = useState<{ uid: string; ids: string[] }>();
   const ids = summary?.uid === uid && !isAdmin ? summary?.ids : undefined;
-  const queued = useRef(false);
+  const queued = useRef<Experiment>(null);
   const [error, setError] = useState("");
   const [prompt, setPrompt] = useState<string | null>(null);
   const [input] = useState(() => new TouchInput());
   const touch = matchMedia("(pointer:coarse)").matches;
   const ref = useRef<HTMLDivElement>(null);
   const game = useRef<Game | null>(null);
-  const queueTest = useCallback(() => {
-    if (game.current?.forge) queued.current = true;
+  const queueTest = useCallback((experiment: Experiment) => {
+    if (game.current?.forge) queued.current = experiment;
   }, []);
   const counts = stations.map((s) => tasks(s).filter((q) => ids?.includes(q.id)).length);
   const progress = { counts, done: counts.every((n) => n === 5) };
@@ -198,7 +206,7 @@ export function AlgebraPage({
           })
           .catch(() => undefined);
       return () => {
-        queued.current = false;
+        queued.current = null;
         g.dispose();
         game.current = null;
         input.releaseAll();
@@ -215,8 +223,8 @@ export function AlgebraPage({
   useEffect(() => {
     game.current?.setPaused(!!station);
     if (!station && queued.current) {
-      queued.current = false;
-      game.current?.forge?.testRun();
+      game.current?.forge?.testRun(queued.current);
+      queued.current = null;
     }
     input.releaseAll();
   }, [station, input]);
@@ -248,7 +256,7 @@ export function AlgebraPage({
                   ? "Dekati salah satu dari empat pos Kota Data"
                   : geometry
                     ? "Kiri · Kuil | Tengah · Menara | Kanan · Kota"
-                    : "Bengkel Vara di kiri · Lab dan jembatan di seberang"}
+                    : "Vara di kiri · Seberangi kanal ke lab kaca Sigma"}
             </span>
           </div>
         </>

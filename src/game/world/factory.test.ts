@@ -29,6 +29,7 @@ describe("pos kerajaan", () => {
         expect(findInteractable(x, 6.01, world.interactables)).toBeNull();
       });
       expect(!!world.forge).toBe(!geo && !stat);
+      expect(!!scene.getObjectByName("Sigma")).toBe(!geo && !stat);
       expect(!!scene.getObjectByName("Vara")).toBe(!geo && !stat);
     },
   );
@@ -115,5 +116,42 @@ describe("pos kerajaan", () => {
     step(1);
     expect(wheel.rotation.z).toBeGreaterThan(0);
     expect(lights.geometry.drawRange.count).toBe(5 * 36);
+  });
+
+  it("memisahkan uji Sigma dari Vara dan penguasaan operasi", () => {
+    const scene = new Scene(),
+      world = factory(scene),
+      controls = world.forge!;
+    const output = scene.getObjectByName("sigma-output") as Mesh;
+    const lights = scene.getObjectByName("sigma-mastery") as Mesh;
+    const answer = scene.getObjectByName("sigma-answer")!;
+    const question = scene.getObjectByName("sigma-question")!;
+    const crate = scene.getObjectByName("variable-x")!;
+    const start = crate.position.x;
+    expect(world.interactables[1]?.prompt).toBe("Sigma · Algebra Laboratory");
+    controls.setProgress([0, 2, 0]);
+    world.update(0.1, 0, 2);
+    expect(question.visible).toBe(true);
+    expect(output.visible).toBe(false);
+    controls.testRun("operasi");
+    world.update(1, 0, 2);
+    expect(crate.position.x).toBe(start);
+    expect(output.geometry.drawRange.count).toBe(5 * 36);
+    expect(answer.visible).toBe(false);
+    world.update(1, 0, 2);
+    expect(output.geometry.drawRange.count).toBe(8 * 36);
+    expect(answer.visible).toBe(true);
+    expect(lights.geometry.drawRange.count).toBe(2 * 36);
+    expect(scene.getObjectByName("forge-check")?.visible).toBe(false);
+    world.update(4, 0, 2);
+    expect(output.visible).toBe(false);
+    controls.testRun("unsur");
+    world.update(1, 0, 2);
+    expect(output.visible).toBe(false);
+    controls.setProgress([0, 5, 0]);
+    world.update(7, 0, 2);
+    expect(answer.visible).toBe(true);
+    expect(lights.geometry.drawRange.count).toBe(5 * 36);
+    expect(scene.getObjectByName("forge-wheel")?.rotation.z).toBe(0);
   });
 });
