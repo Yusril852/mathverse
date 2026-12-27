@@ -199,7 +199,7 @@ export function AlgebraPage({
       const g = createGame(ref.current, {
         geometry,
         statistics,
-        quality: !statistics && !touch ? "medium" : "low",
+        quality: !touch ? "medium" : "low",
         avatar: DEFAULT_AVATAR_CONFIG,
         touch: touch ? input : undefined,
         onPrompt: setPrompt,
@@ -212,6 +212,7 @@ export function AlgebraPage({
         onQuestEvent: () => {},
       });
       g.setCrystals({ mode: "done", found: [] });
+      if (statistics) for (const id of found.current) g.restoreSurvey?.(id);
       game.current = g;
       if (uid && !isAdmin)
         wardrobe(uid)
@@ -265,6 +266,7 @@ export function AlgebraPage({
       {mode === "3d" ? (
         <>
           <div ref={ref} className="game-canvas" />
+          {statistics && <div aria-hidden="true" className="tide-entry" />}
           {geometry && (
             <div className="prism-entry" aria-hidden="true">
               <i />
@@ -273,8 +275,9 @@ export function AlgebraPage({
             </div>
           )}
           {!geometry && !statistics && <div aria-hidden="true" className="forge-doors" />}
-          {!statistics && !station && (
+          {!station && (
             <ForgeMap
+              statistics={statistics}
               geometry={geometry}
               game={game}
               known={known.current}
@@ -297,7 +300,9 @@ export function AlgebraPage({
                   ? prompt
                   : "E · " + prompt
                 : statistics
-                  ? "Dekati salah satu dari empat pos Kota Data"
+                  ? found.current.size
+                    ? "Lihat hasil survei di peta"
+                    : "Temui Bayu di dermaga pasar"
                   : geometry
                     ? "Ikuti prisma ke Simpang Lembah"
                     : "Ikuti panah atau pilih tujuan di peta"}
@@ -337,8 +342,8 @@ export function AlgebraPage({
             Jelajahi {geometry || statistics ? "kota" : "pabrik"} 3D
           </button>
           <p className="small muted">
-            Gunakan joystick atau WASD. Dekati {geometry ? "pemandu" : "robot"} dan tekan Interaksi
-            atau E. Untuk mode 2D pilih area di bawah.
+            Gunakan joystick atau WASD. Dekati {geometry || statistics ? "pemandu" : "robot"} dan
+            tekan Interaksi atau E. Untuk mode 2D pilih area di bawah.
           </p>
           {stations.map((s, i) => (
             <button

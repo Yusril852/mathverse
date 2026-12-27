@@ -1,3 +1,4 @@
+import * as coast from "./world/coast/plan";
 import { stops as islands, heights } from "./world/prism/plan";
 import { heightAt, stops } from "./world/forge/plan";
 import { onRoad } from "./world/forge/city";
@@ -66,6 +67,7 @@ export interface GameOptions {
 }
 
 export interface Game {
+  restoreSurvey?: (id: string) => void;
   prism?: PrismControls;
   forge?: ForgeControls;
   setAvatar: (a: AvatarAppearance) => void;
@@ -92,7 +94,7 @@ export interface Game {
 /** Merakit engine, dunia, avatar, kontrol keyboard dan sentuh, kamera, dan animasi menjadi satu sesi permainan. */
 export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const isForge = !!opts.onStation && !opts.geometry && !opts.statistics;
-  const engine = createEngine(container, opts.quality, isForge, opts.geometry);
+  const engine = createEngine(container, opts.quality, isForge, opts.geometry || opts.statistics);
   addLighting(engine.scene, isForge);
   const world = opts.onStation
     ? factory(engine.scene, opts.geometry, opts.statistics)
@@ -105,7 +107,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   let hint: number | null = null;
   const rig = createAvatarRig(opts.avatar);
   engine.scene.add(rig.object);
-  const wear = isForge || world.prism ? workwear(rig, opts.avatar) : undefined;
+  const wear = isForge || world.prism || world.coast ? workwear(rig, opts.avatar) : undefined;
 
   // Bayangan bulat murah (tanpa shadow map); mengecil saat pemain melompat.
   const shadow = new THREE.Mesh(
@@ -124,7 +126,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const player = createPlayer(start.x, start.z, world.spawn.rotY);
   const input = new KeyboardInput(window);
   const cam = new ThirdPersonCamera(engine.camera);
-  if (world.prism) {
+  if (world.prism || world.coast) {
     cam.pitch = 0.148;
     cam.focusHeight = 3.64;
   }
@@ -135,14 +137,18 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   }
   cam.snapTo(player.x, player.y, player.z);
   function travel(index: number) {
-    const dest = (world.prism ? islands : stops)[index];
-    if ((!world.forge && !world.prism) || !dest) return;
+    const dest = (world.coast ? coast.stops : world.prism ? islands : stops)[index];
+    if ((!world.coast && !world.forge && !world.prism) || !dest) return;
     Object.assign(player, createPlayer(dest[0] - 90, dest[1] - 90 + (index ? 2 : 0)));
     cam.yaw = 0;
     cam.pitch = 0.144;
     cam.snapTo(
       player.x,
-      world.prism ? heights.get(dest)! : heightAt(player.x + 90, player.z + 90),
+      world.coast
+        ? coast.heights.get(dest)!
+        : world.prism
+          ? heights.get(dest)!
+          : heightAt(player.x + 90, player.z + 90),
       player.z,
     );
     opts.touch?.releaseAll();
@@ -198,7 +204,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       return;
     }
     world.onInteract(it.id);
-    if (world.forge || world.prism) opts.onInspection?.(it.id);
+    if (world.forge || world.prism || world.coast) opts.onInspection?.(it.id);
     opts.onMessage(it.action.text);
     anim.play(it.action.type === "celebrate" ? "victory" : "interact");
   };
@@ -221,7 +227,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       world.bound,
     );
 
-    const elevation = world.prism?.land(player) ?? 0;
+    const elevation = world.prism?.land(player) ?? world.coast?.land(player) ?? 0;
     if (world.forge && !onRoad(player.x + 90, player.z + 90)) travel(0);
     const groundY = world.forge ? heightAt(player.x + 90, player.z + 90) : elevation;
     rig.object.position.set(player.x, player.y + groundY, player.z);
@@ -254,7 +260,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     shadow.position.set(player.x, groundY + ground + 0.03, player.z);
     shadow.scale.setScalar(1 - clamp((player.y - ground) / 6, 0, 0.5));
 
-    world.update(paused && (isForge || world.prism) ? 0 : dt, player.x, player.z);
+    world.update(paused && (isForge || world.prism || world.coast) ? 0 : dt, player.x, player.z);
 
     for (const target of areas.update(player.x, player.z)) {
       opts.onQuestEvent({ type: "visit", target });
@@ -272,7 +278,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     crystals.update(elapsed, engine.camera.position);
     crowd.update(dt, performance.now(), player.x, player.z);
     cam.update(dt, player.x, player.y + groundY, player.z);
-    if (world.forge || world.prism) {
+    if (world.forge || world.prism || world.coast) {
       const eye = engine.camera.position;
       const dx = eye.x - player.x,
         dz = eye.z - player.z;
@@ -313,6 +319,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   });
 
   return {
+    restoreSurvey: world.coast ? world.onInteract : undefined,
     prism: world.prism,
     forge: world.forge,
     setAvatar: (a) => {
@@ -325,7 +332,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       crowd.setQuality(q);
     },
     celebrate: () => anim.play("victory"),
-    travel: world.forge || world.prism ? travel : undefined,
+    travel: world.forge || world.prism || world.coast ? travel : undefined,
     heading: () => cam.yaw,
     getPosition: () => ({ x: player.x, z: player.z }),
     setCrystals: (state) => crystals.setState(state),

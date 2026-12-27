@@ -1,3 +1,4 @@
+import type { PlayerState } from "../engine/player";
 import type { PrismControls } from "@/game/world/prism/skylands";
 import type { ForgeControls } from "./variableFactory";
 import * as THREE from "three";
@@ -12,6 +13,7 @@ import { StaticBatch } from "./batch";
 import { createMarkers } from "./markers";
 
 export interface WorldData {
+  coast?: { land: (p: PlayerState) => number };
   prism?: PrismControls;
   forge?: ForgeControls;
   colliders: Collider[];

@@ -1,3 +1,5 @@
+import * as coast from "@/game/world/coast/plan";
+import { dataSites } from "@/learning/statistics/bank";
 import { useEffect, useState, type RefObject } from "react";
 import type { Game } from "@/game/createGame";
 import * as islands from "@/game/world/prism/plan";
@@ -8,9 +10,10 @@ import { stations as algebra } from "@/learning/algebra/mission";
 const network = islands.spans.map(({ a, b, trail }) => ({ a, b, i: trail }));
 const shortcutRoad = [islands.shortcut.a, islands.shortcut.b];
 const connected = [...network, { a: islands.shortcut.a, b: islands.shortcut.b, i: 1 }];
-const colors = ["#fff2c4", "#ffab45", "#c5a9ff", "#69efdf"];
+const colors = ["#fff2c4", "#ffab45", "#c5a9ff", "#69efdf", "#ff92ad"];
 const bearings = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 export function ForgeMap({
+  statistics,
   geometry,
   game,
   known,
@@ -18,6 +21,7 @@ export function ForgeMap({
   open,
   setOpen,
 }: {
+  statistics: boolean;
   geometry: boolean;
   game: RefObject<Game | null>;
   known: Set<number>;
@@ -26,9 +30,9 @@ export function ForgeMap({
   setOpen: (v: boolean) => void;
 }) {
   const [linked, setLinked] = useState(false);
-  const { stops, roads: routes, discoveries } = geometry ? islands : forge;
+  const { stops, roads: routes, discoveries } = statistics ? coast : geometry ? islands : forge;
   const roads = geometry && linked ? [...routes, shortcutRoad] : routes;
-  const stations = geometry ? sites : algebra;
+  const stations = statistics ? dataSites : geometry ? sites : algebra;
   const names = ["Gerbang", ...stations.map((s) => s.npc)];
   const [target, setTarget] = useState(1);
   const [pos, setPos] = useState<XY>(stops[0]!);
@@ -52,25 +56,41 @@ export function ForgeMap({
   const { next, remaining } = directions(
     pos,
     stops[target]!,
-    geometry ? (linked ? connected : network) : undefined,
+    statistics ? coast.spans : geometry ? (linked ? connected : network) : undefined,
   );
   const bearing =
     ((Math.round(((Math.atan2(next[0] - pos[0], pos[1] - next[1]) + yaw) * 4) / Math.PI) % 8) + 8) %
     8;
+  const mainCount = statistics ? 5 : 4;
+  const totals = coast.tally(found);
+  const samples = totals.reduce((a, b) => a + b, 0);
   const map = (
     <svg
       viewBox="-2 -2 184 184"
-      aria-label={geometry ? "Peta Prism Skylands" : "Peta Equation Forge"}
+      aria-label={
+        statistics
+          ? "Peta Data Discovery Islands"
+          : geometry
+            ? "Peta Prism Skylands"
+            : "Peta Equation Forge"
+      }
       role="img"
     >
-      <rect x="-2" y="-2" width="184" height="184" rx="9" fill={geometry ? "#251e49" : "#102d3a"} />
+      <rect
+        x="-2"
+        y="-2"
+        width="184"
+        height="184"
+        rx="9"
+        fill={statistics ? "#0a435e" : geometry ? "#251e49" : "#102d3a"}
+      />
       {roads.map((r, i) => (
         <polyline
           key={i}
           points={r.map((p) => p.join(",")).join(" ")}
           fill="none"
-          stroke={geometry ? "#514a82" : "#28554f"}
-          strokeWidth={i < 4 ? 11 : 7}
+          stroke={statistics ? "#19788a" : geometry ? "#514a82" : "#28554f"}
+          strokeWidth={i < mainCount ? 11 : 7}
           strokeLinejoin="round"
         />
       ))}
@@ -79,12 +99,16 @@ export function ForgeMap({
           key={i}
           points={r.map((p) => p.join(",")).join(" ")}
           fill="none"
-          stroke={geometry && i === 6 ? "#ffa9eb" : i < 4 ? "#ffedc9" : "#61e1ce"}
+          stroke={geometry && i === 6 ? "#ffa9eb" : i < mainCount ? "#ffedc9" : "#61e1ce"}
           strokeWidth={open ? 1.8 : 3}
-          strokeDasharray={i < 4 ? undefined : "3 3"}
+          strokeDasharray={i < mainCount ? undefined : "3 3"}
           strokeLinejoin="round"
         />
       ))}
+      {statistics &&
+        Array.from(coast.heights.keys(), ([x, z], i) => (
+          <circle key={i} cx={x} cy={z} r={i === 4 ? 6 : 3.8} fill="#51bba4" />
+        ))}
       {open &&
         discoveries.map(([x, z], i) => (
           <circle
@@ -92,7 +116,11 @@ export function ForgeMap({
             cx={x}
             cy={z}
             r="2.5"
-            fill={found.has((geometry ? "view-" : "inspect-") + i) ? "#42ffc1" : "#ffae45"}
+            fill={
+              found.has((statistics ? "coast-" : geometry ? "view-" : "inspect-") + i)
+                ? "#42ffc1"
+                : "#ffae45"
+            }
             stroke="#0a1929"
             strokeWidth="1"
           />
@@ -109,21 +137,32 @@ export function ForgeMap({
         </>
       )}
       {open &&
-        (geometry
+        (statistics
           ? [
-              [89, 88, "Simpang"],
-              [42, 36, "Reruntuhan"],
-              [86, 153, "Taman"],
-              [144, 75, "Balkon"],
-              [40, 150, "Gua Gema"],
+              [90, 82, "Dermaga"],
+              [48, 108, "Desa"],
+              [32, 55, "Hutan"],
+              [135, 32, "Museum"],
+              [150, 67, "Terumbu"],
+              [144, 151, "Mercusuar"],
+              [70, 137, "Pasar"],
+              [67, 102, "Arsip"],
             ]
-          : [
-              [37, 17, "Gudang"],
-              [136, 65, "Kanal"],
-              [88, 104, "Reaktor"],
-              [34, 153, "Pasar"],
-              [146, 136, "Rel"],
-            ]
+          : geometry
+            ? [
+                [89, 88, "Simpang"],
+                [42, 36, "Reruntuhan"],
+                [86, 153, "Taman"],
+                [144, 75, "Balkon"],
+                [40, 150, "Gua Gema"],
+              ]
+            : [
+                [37, 17, "Gudang"],
+                [136, 65, "Kanal"],
+                [88, 104, "Reaktor"],
+                [34, 153, "Pasar"],
+                [146, 136, "Rel"],
+              ]
         ).map(([x, y, name]) => (
           <text
             key={name}
@@ -132,7 +171,7 @@ export function ForgeMap({
             fill="#b7dce2"
             textAnchor="middle"
             fontSize="5"
-            stroke={geometry ? "#251e49" : "none"}
+            stroke={statistics ? "#0a435e" : geometry ? "#251e49" : "none"}
             strokeWidth="1.5"
             paintOrder="stroke"
           >
@@ -169,7 +208,16 @@ export function ForgeMap({
         <button onClick={() => setOpen(true)} aria-label="Buka peta distrik">
           {!small && map}
           <span>
-            {remaining < 5 ? "✓" : bearings[bearing]} {names[target]} · {remaining} u
+            {remaining < 5 ? (
+              "✓"
+            ) : statistics ? (
+              <b style={{ display: "inline-block", transform: "rotate(" + bearing * 45 + "deg)" }}>
+                ↑
+              </b>
+            ) : (
+              bearings[bearing]
+            )}{" "}
+            {names[target]} · {remaining} u
           </span>
         </button>
         <button onClick={() => setSmall(!small)} aria-label="Lipat peta">
@@ -180,18 +228,24 @@ export function ForgeMap({
   return (
     <div
       role="dialog"
-      aria-label={geometry ? "Kepulauan Geometri" : "Distrik Aljabar"}
+      aria-label={
+        statistics ? "Peta ekspedisi" : geometry ? "Kepulauan Geometri" : "Distrik Aljabar"
+      }
       className="forge-atlas"
     >
-      <div className="atlas-card">
+      <div className={statistics ? "atlas-card sea-atlas" : "atlas-card"}>
         {map}
         <div>
-          <small>{geometry ? "GEOMETRI" : "ALJABAR"} / 180 × 180</small>
-          <h2>{geometry ? "Prism Skylands" : "Equation Forge"}</h2>
+          <small>{statistics ? "STATISTIKA" : geometry ? "GEOMETRI" : "ALJABAR"} / 180 × 180</small>
+          <h2>
+            {statistics ? "Data Discovery Islands" : geometry ? "Prism Skylands" : "Equation Forge"}
+          </h2>
           <p>
-            {geometry
-              ? "Panorama (sian) · Parkour opsional (merah muda)"
-              : "Jalur inspeksi putus-putus"}{" "}
+            {statistics
+              ? "Jalur survei putus-putus"
+              : geometry
+                ? "Panorama (sian) · Parkour opsional (merah muda)"
+                : "Jalur inspeksi putus-putus"}{" "}
             {geometry ? <br /> : "· "}
             {found.size}/{discoveries.length} temuan
           </p>
@@ -219,6 +273,26 @@ export function ForgeMap({
               </button>
             </div>
           ))}
+          {statistics && (
+            <section className="survey">
+              <strong>Survei wisata · {samples}/10 suara fiktif</strong>
+              {totals.map((v, i) => (
+                <div key={i}>
+                  {coast.categories[i]}
+                  <span>
+                    <i
+                      style={{
+                        width: v * 10 + "%",
+                        background: ["#ffba24", "#7ed53e", "#248ff4"][i],
+                      }}
+                    />
+                  </span>
+                  {v}
+                </div>
+              ))}
+              {samples === 10 && <small>Karang unggul dengan separuh suara.</small>}
+            </section>
+          )}
           <p>
             Pilih nama untuk petunjuk arah. Kunjungi pos sekali untuk membuka perjalanan cepat
             selama sesi ini.

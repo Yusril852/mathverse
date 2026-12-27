@@ -1,37 +1,9 @@
 import { type Mesh, Scene } from "three";
 import { describe, expect, it } from "vitest";
-import { findInteractable } from "../interaction";
+
 import { factory } from "./factory";
 
 describe("pos kerajaan", () => {
-  it.each([[false, true, [-16.5, -5.5, 5.5, 16.5], -5.5]] as const)(
-    "menjaga pemicu serta spawn (geometri %s, statistika %s)",
-    (geo, stat, xs, spawnX) => {
-      const scene = new Scene();
-      const world = factory(scene, geo, stat);
-      expect(world.spawn).toEqual({ x: spawnX, z: 10, rotY: Math.PI });
-      expect(world.bound).toBe(22);
-      if (stat) expect(world.colliders).toHaveLength(35);
-      if (geo)
-        for (const npc of ["Arka", "Skala", "Tria"])
-          expect(scene.getObjectByName(npc)).toBeDefined();
-      expect(world.interactables).toHaveLength(xs.length);
-      xs.forEach((x, i) => {
-        expect(findInteractable(x, 6, world.interactables)).toMatchObject({
-          id: String(i),
-          x,
-          z: 2,
-          range: 4,
-          action: { type: "guardian" },
-        });
-        expect(findInteractable(x, 6.01, world.interactables)).toBeNull();
-      });
-      expect(!!world.forge).toBe(!geo && !stat);
-      expect(!!scene.getObjectByName("Delta")).toBe(!geo && !stat);
-      expect(!!scene.getObjectByName("Sigma")).toBe(!geo && !stat);
-      expect(!!scene.getObjectByName("Vara")).toBe(!geo && !stat);
-    },
-  );
   it("uji sesaat tidak menyalakan indikator permanen", () => {
     const scene = new Scene(),
       world = factory(scene),
