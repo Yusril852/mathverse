@@ -1,7 +1,14 @@
 import * as T from "three";
 import { kit, type Kit } from "../forge/kit";
 import type { Collider } from "../../engine/collision";
-import { gates, promenades, type Point } from "./plan";
+import {
+  BRIDGE_CENTER_X,
+  BRIDGE_HALF_LENGTH,
+  BRIDGE_Z,
+  gates,
+  promenades,
+  type Point,
+} from "./plan";
 import { block, gold, lamp, night, planter, sign, stone, stoneDark, trees } from "./props";
 
 function strip(k: Kit, a: Point, b: Point, width: number, color: string, y: number, join = true) {
@@ -17,9 +24,9 @@ function floor(k: Kit, x1: number, x2: number, z1: number, z2: number, color: st
 
 function boardwalk(k: Kit, colliders: Collider[], x: number, z: number) {
   for (let i = 0; i < 12; i++)
-    k.box(x - 1.98 + i * 0.36, -0.026, z, 0.35, 0.062, 5.4, i % 3 ? "#eadbc3" : "#c9ba9f");
+    k.box(x - 1.98 + i * 0.36, 0.075, z, 0.356, 0.062, 3.8, i % 3 ? "#eadbc3" : "#c9ba9f");
   for (const s of [-1, 1]) {
-    const side = z + s * 2.91;
+    const side = z + s * 1.98;
     k.box(x, 0.1, side, 4.75, 0.41, 0.22, stoneDark);
     k.box(x, 1.04, side, 4.75, 0.22, 0.22, stone);
     k.box(x, 1.16, side, 4.81, 0.085, 0.23, gold);
@@ -118,26 +125,30 @@ export function plaza(scene: T.Scene, colliders: Collider[]) {
     const path = gate.path;
     path.slice(1).forEach((b, i) => {
       const a = path[i]!;
-      strip(p, a, b, 3.6, "#f4e3c4", 0.037);
-      if (i !== 0) {
+      const bridgeSegment = a[1] === BRIDGE_Z && b[1] === BRIDGE_Z;
+      const innerBank = BRIDGE_CENTER_X - BRIDGE_HALF_LENGTH;
+      if (bridgeSegment && Math.abs(a[0]) === innerBank) return;
+      const join = !(bridgeSegment && Math.abs(b[0]) === innerBank);
+      strip(p, a, b, 3.6, "#f4e3c4", 0.037, join);
+      if (i !== 0 && gate.id === "gate-aljabar") {
         const side = Math.hypot(b[0] - a[0], b[1] - a[1]);
         for (const s of [-1, 1]) {
           const dx = ((s * (b[1] - a[1])) / side) * 1.28,
             dz = ((-s * (b[0] - a[0])) / side) * 1.28;
-          strip(p, [a[0] + dx, a[1] + dz], [b[0] + dx, b[1] + dz], 0.19, gate.color, 0.06);
+          strip(p, [a[0] + dx, a[1] + dz], [b[0] + dx, b[1] + dz], 0.19, gate.color, 0.06, join);
         }
       }
     });
   }
-  for (const s of [-1, 1]) boardwalk(p, colliders, s * 12.5, -4.54);
+  for (const s of [-1, 1]) boardwalk(p, colliders, s * BRIDGE_CENTER_X, BRIDGE_Z);
   p.finish(scene, "Ubin dan tiga jalur portal");
 
   for (const s of [-1, 1]) {
     for (const [x, z] of [
       [6.95, 9.8],
       [10.35, 5.96],
-      [8.75, -5.76],
-      [18.35, -3.3],
+      [6.7, -7.2],
+      [20, -2.2],
       [22.25, 2.45],
       [25.7, 7.85],
       [4.42, 22.7],
@@ -178,18 +189,26 @@ export function plaza(scene: T.Scene, colliders: Collider[]) {
   sign(scene, "↑ ALJABAR", -0.95, 2.19, 5.223, 2.36, "#75f1b8");
   block(colliders, -0.95, 5.12, 0.24, 0.24, 2.5);
   for (const s of [-1, 1]) block(colliders, s * 4.55, 8.6, 0.22, 0.22, 2.5);
+  // Gapura plaza memberi bingkai monumen tanpa menghalangi jalur pejalan.
+  for (const side of [-1, 1]) {
+    park.box(side * 5.2, 3.4, 3, 0.65, 6.8, 0.65, stone);
+    park.box(side * 5.2, 0.3, 3, 1, 0.6, 1, stoneDark);
+    block(colliders, side * 5.2, 3, 0.7, 0.7, 6.8);
+  }
+  park.box(0, 6.8, 3, 11, 0.65, 0.7, stone);
+  park.box(0, 7.2, 3, 11.2, 0.16, 0.8, gold);
   // Gazebo pengajar, terbuka ke lintasan dari spawn.
   for (const [x, z] of [
     [2.3, 3.76],
     [5.63, 5.25],
     [5.66, 7.62],
   ] as const) {
-    park.box(x, 1.92, z, 0.23, 3.84, 0.23, "#855335");
-    block(colliders, x, z, 0.3, 0.3, 3.8);
+    park.box(x, 2.67, z, 0.23, 5.34, 0.23, "#855335");
+    block(colliders, x, z, 0.3, 0.3, 5.3);
   }
-  for (let i = 0; i < 9; i++) park.box(2.16 + i * 0.47, 3.85, 5.4, 0.24, 0.27, 4.74, "#b37b49");
-  park.box(4, 3.69, 4, 4.45, 0.3, 0.28, "#744936");
-  park.box(4, 3.69, 7.26, 4.45, 0.3, 0.28, "#744936");
+  for (let i = 0; i < 9; i++) park.box(2.16 + i * 0.47, 5.35, 5.4, 0.24, 0.27, 4.74, "#b37b49");
+  park.box(4, 5.19, 4, 4.45, 0.3, 0.28, "#744936");
+  park.box(4, 5.19, 7.26, 4.45, 0.3, 0.28, "#744936");
   lamp(park, 5.24, 6.98, 1.04);
   park.finish(scene, "Taman dan perabot Nexus");
 

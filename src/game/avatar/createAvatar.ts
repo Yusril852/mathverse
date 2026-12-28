@@ -20,6 +20,7 @@ export const AVATAR_SLOTS: readonly AvatarSlot[] = [
 
 export interface AvatarAppearance {
   look?: Look;
+  style?: "male" | "female";
   skin: string;
   shirt: string;
 }
@@ -86,6 +87,9 @@ export function createAvatarRig(appearance: AvatarAppearance): AvatarRig {
   head.add(mesh(0.96, 0.3, 0.96, mats.hair, 0, 0.85, 0));
   head.add(mesh(0.14, 0.14, 0.05, mats.eye, -0.2, 0.5, 0.46));
   head.add(mesh(0.14, 0.14, 0.05, mats.eye, 0.2, 0.5, 0.46));
+  const longHair = mesh(0.95, 0.95, 0.3, mats.hair, 0, 0.25, -0.43);
+  longHair.visible = appearance.style === "female";
+  head.add(longHair);
   body.add(head);
 
   const armL = pivot("armL", -0.7, 2.0);
@@ -117,6 +121,7 @@ export function createAvatarRig(appearance: AvatarAppearance): AvatarRig {
     setAppearance: (a) => {
       cleanup();
       cleanup = decorate(slots, a.look ?? {});
+      longHair.visible = a.style === "female";
       mats.skin.color.set(a.skin);
       mats.shirt.color.set(a.shirt);
     },

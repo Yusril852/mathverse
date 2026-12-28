@@ -146,3 +146,12 @@
     bottom: max(6.5rem, calc(5.75rem + env(safe-area-inset-bottom)));
   }
 }
+
+/* Pada peta 2D, tombol QA berada di sudut atas agar tombol mulai tetap terjangkau. */
+.algebra.qa-map .qa-tools {
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: 0.5rem;
+  bottom: auto;
+  left: auto;
+  transform: none;
+}

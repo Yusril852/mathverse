@@ -18,7 +18,7 @@ export const QUESTS: readonly QuestDef[] = [
     description: "Kenali penjaga dunia dan tempat mengambil misi.",
     npc: NPC.guardian,
     objectives: [
-      { id: "sapa-guru", type: "talk", target: NPC.yusril, count: 1, text: "Sapa Pak Yusril" },
+      { id: "sapa-guru", type: "talk", target: NPC.yusril, count: 1, text: "Sapa Pak Guru" },
       {
         id: "baca-papan",
         type: "interact",
@@ -34,9 +34,9 @@ export const QUESTS: readonly QuestDef[] = [
     completionCondition: "all-objectives",
     dialog: {
       offer:
-        "Selamat datang, petualang! Aku Math Guardian. Untuk memulai, sapa Pak Yusril lalu baca Papan Misi. Kembalilah kepadaku setelah itu.",
-      progress: "Sapa Pak Yusril dan baca Papan Misi dulu, ya. Aku menunggu di sini.",
-      ready: "Kamu sudah menyapa Pak Yusril dan membaca Papan Misi. Hebat! Ini hadiah pertamamu.",
+        "Selamat datang, petualang! Aku Math Guardian. Untuk memulai, sapa Pak Guru lalu baca Papan Misi. Kembalilah kepadaku setelah itu.",
+      progress: "Sapa Pak Guru dan baca Papan Misi dulu, ya. Aku menunggu di sini.",
+      ready: "Kamu sudah menyapa Pak Guru dan membaca Papan Misi. Hebat! Ini hadiah pertamamu.",
       complete: "Misi pertama selesai. Siap menjelajah lebih jauh?",
     },
   },
@@ -74,7 +74,7 @@ export const QUESTS: readonly QuestDef[] = [
         type: "interact",
         target: "main-portal",
         count: 1,
-        text: "Baca kios Portal Utama",
+        text: "Baca papan Plaza Utama",
       },
     ],
     questions: [],
@@ -84,7 +84,7 @@ export const QUESTS: readonly QuestDef[] = [
     completionCondition: "all-objectives",
     dialog: {
       offer:
-        "Sekarang kenali Hub. Kunjungi Plaza Komunitas dan Toko Item, lalu baca papan aturan dan kios Portal Utama.",
+        "Sekarang kenali Hub. Kunjungi Plaza Komunitas dan Toko Item, lalu baca papan aturan dan papan Plaza Utama.",
       progress: "Masih ada tempat yang belum kamu datangi. Lihat daftar tujuannya di Jurnal Misi.",
       ready: "Kamu sudah mengenal Hub dengan baik. Ini hadiahmu!",
       complete: "Jelajah Hub selesai. Ada misi berikutnya untukmu.",

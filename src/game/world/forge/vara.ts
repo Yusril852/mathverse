@@ -1,5 +1,5 @@
 import * as T from "three";
-import { kit, ink, iron, dark, steel, ivory, amber, gold, mint } from "./kit";
+import { kit, ink, iron, dark, steel, ivory, amber, gold, mint, copper } from "./kit";
 
 export function technician(scene: T.Scene) {
   const root = new T.Group();
@@ -27,6 +27,8 @@ export function technician(scene: T.Scene) {
     body.box(s * 0.41, 0.82, 0, 0.18, 0.22, 0.66, amber);
     body.box(s * 0.41, 0.85, 0.35, 0.11, 0.18, 0.09, gold);
     body.box(s * 0.61, 1.16, 0, 0.28, 0.31, 0.44, ivory);
+    body.disc(s * 0.61, 1.16, 0.25, 0.17, 0.08, copper, 8);
+    body.box(s * 0.32, 0.51, 0.2, 0.3, 0.12, 0.1, steel);
     head.box(s * 0.64, 0, 0, 0.14, 0.41, 0.44, amber);
     head.box(s * 0.71, 0, 0, 0.07, 0.27, 0.29, ink);
     head.box(s * 0.45, 0.41, 0, 0.18, 0.18, 0.78, gold);

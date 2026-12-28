@@ -33,7 +33,7 @@ describe("jurnal dan penanda HUD", () => {
     expect(journal(s.get()).available).toHaveLength(1);
 
     s.accept("hub-selamat-datang");
-    expect(tracker(s.get())).toMatchObject({ line: "Sapa Pak Yusril", done: 0, total: 2 });
+    expect(tracker(s.get())).toMatchObject({ line: "Sapa Pak Guru", done: 0, total: 2 });
     s.emit({ type: "talk", target: "pak-yusril" });
     s.emit({ type: "interact", target: "quest-board" });
     expect(tracker(s.get())).toMatchObject({ line: "Serahkan ke Math Guardian", done: 2 });

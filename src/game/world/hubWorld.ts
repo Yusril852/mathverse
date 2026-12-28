@@ -104,8 +104,8 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   solid(3.8, -0.8, 0.9, 0.9, 1.1, night);
   decor.box(3.8, 1.13, -0.8, 1.3, 0.24, 1.18, stone);
   decor.box(3.8, 1.54, -0.8, 1.3, 0.65, 0.45, night);
-  sign(scene, "PORTAL UTAMA", 3.8, 1.54, -0.564, 1.29, "#66e6dd");
-  info("main-portal", "Baca kios Portal Utama", { x: 3.8, z: -0.8 }, { x: 3.8, z: 1.0 }, 2.4);
+  sign(scene, "PLAZA UTAMA", 3.8, 1.54, -0.564, 1.29, "#66e6dd");
+  info("main-portal", "Baca papan Plaza Utama", { x: 3.8, z: -0.8 }, { x: 3.8, z: 1.0 }, 2.4);
 
   // Quest Board di tepi barat plaza: dua tiang, papan, dan info langsung di papannya
   batch.box(0.4, 2.2, 0.4, "#7a4a1e", -7.4, 1.1, 5.4);
@@ -154,7 +154,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
   // Achievement Hall dan Item Shop: bangunan dengan podium dan etalase di depannya
   const halls = [
     { x: -18, color: "#8059ad", name: "AULA PRESTASI" },
-    { x: 18, color: "#377e6a", name: "CREATOR SHOP" },
+    { x: 18, color: "#377e6a", name: "TOKO ITEM" },
   ];
   for (const b of halls) {
     block(colliders, b.x, 14, 8, 5, 5.8);
@@ -163,7 +163,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     decor.box(b.x, 5.22, 14, 8.4, 0.28, 5.4, stoneDark);
     decor.box(b.x, 1.39, 11.46, 2.3, 2.78, 0.15, night);
     decor.box(b.x, 3.66, 11.48, 4.3, 1.1, 0.19, b.color);
-    sign(scene, b.name, b.x, 3.66, 11.586, 3.98, gold);
+    sign(scene, b.name, b.x, 3.66, 11.374, 3.98, gold, Math.PI);
     for (const side of [-1, 1]) {
       decor.box(b.x + side * 3.65, 2.25, 11.36, 0.47, 4.5, 0.38, stoneDark);
       decor.box(b.x + side * 2.42, 2.37, 11.45, 1.35, 2.25, 0.14, night);
@@ -171,6 +171,17 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
       decor.box(b.x + side * 2.42, 2.38, 11.314, 1.1, 0.12, 0.044, gold);
     }
   }
+  // Dua bangunan memakai siluet berbeda agar mudah dikenali dari plaza.
+  for (const side of [-1, 1]) {
+    decor.box(-18 + side * 3.1, 6.0, 14, 1.25, 1.8, 4.5, "#aa8bd0");
+    decor.box(-18 + side * 3.1, 7.0, 14, 1.55, 0.25, 4.8, gold);
+    decor.box(18 + side * 3.5, 5.65, 13.8, 0.55, 1.4, 4.8, "#245e58");
+  }
+  decor.box(-18, 6.1, 14, 3.4, 1.5, 3.3, "#b998de");
+  decor.box(-18, 7, 14, 3.8, 0.28, 3.7, gold);
+  decor.box(18, 5.8, 14, 7.5, 0.45, 4.8, "#51aa92");
+  for (let i = -2; i <= 2; i++)
+    decor.box(18 + i * 1.35, 4.2, 11.15, 1.15, 0.35, 0.75, i % 2 ? "#e2c892" : "#74d3b4");
   solid(-18, 8.6, 1.4, 1.4, 1.0, "#8b5cf6");
   batch.box(0.2, 0.3, 0.2, "#fbbf24", -18, 1.15, 8.6);
   batch.box(0.55, 0.5, 0.55, "#fbbf24", -18, 1.55, 8.6);
@@ -186,8 +197,10 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
 
   const citizens = [
     { name: "Teknisi Nexus", look: 1, x: 7.8, z: -18 },
-    { name: "Penjaga prisma", look: 2, x: -18.2, z: -16.3 },
-    { name: "Petugas observasi", look: 4, x: 18.2, z: -16.3 },
+    { name: "Penjaga prisma", look: 2, x: -22, z: -8.5 },
+    { name: "Bu Guru Statistika", look: 2, x: 12.9, z: -16.4 },
+    { name: "Warga Nexus", look: 3, x: -8, z: 13 },
+    { name: "Penjelajah Nexus", look: 5, x: 8, z: 14 },
   ].map(({ name, look, x, z }) => {
     block(colliders, x, z, 1, 1, 3);
     // Model warga pesisir berpatokan pada koordinat peta 0–180.

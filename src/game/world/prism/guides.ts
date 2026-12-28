@@ -33,6 +33,12 @@ export function guide(scene: T.Object3D, name: string, x: number, z: number) {
     } else if (mage) box(s * 0.22, 2.47, 0.46, 0.22, 0.06, 0.06, hair, s * 0.2);
     else box(s * 0.29, 2.15, 0.44, 0.11, 0.05, 0.03, "#ac5637");
   }
+  for (const side of [-1, 1]) {
+    b.disc(side * 0.56, 1.58, 0.29, 0.16, 0.08, gold, 8);
+    box(side * 0.59, 1.16, 0.13, 0.33, 0.13, 0.46, gold);
+    box(side * 0.22, 0.62, 0.23, 0.29, 0.15, 0.08, ivory);
+  }
+  box(0, 1.47, 0.31, 0.2, 0.3, 0.08, mage ? "#e09fff" : elf ? "#7cf1ed" : "#ffcd75");
   if (mage) {
     box(0, 0.68, -0.04, 1.1, 0.84, 0.78, coat);
     box(0, 0.31, -0.04, 1.13, 0.1, 0.79, gold);

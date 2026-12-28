@@ -180,6 +180,15 @@ export function person(
     k.box(s * 0.61, 1.38, 0, 0.31, 0.71, 0.48, c, s * (index === 1 ? 0.42 : 0.12));
     k.box(s * 0.61, 1.01, 0.12, 0.31, 0.32, 0.41, skin);
   }
+  // Layered cuffs, articulated joints, and distinctive accessories.
+  for (const side of [-1, 1]) {
+    k.disc(side * 0.61, 1.52, 0.26, 0.19, 0.08, gold, 8);
+    k.box(side * 0.61, 1.12, 0.12, 0.36, 0.12, 0.45, white);
+    k.box(side * 0.25, 0.57, 0.25, 0.29, 0.15, 0.08, index % 2 ? gold : sea);
+  }
+  k.box(0, 1.35, -0.4, 0.7, 0.82, 0.26, index % 2 ? navy : gold);
+  k.box(0, 0.94, 0.02, 1.01, 0.14, 0.68, navy);
+  k.box(0, 0.94, 0.38, 0.22, 0.18, 0.09, gold);
   k.box(0, 1.35, 0, 0.96, 0.99, 0.6, c);
   k.box(0, 1.4, 0.32, 0.14, 0.82, 0.06, index === 0 ? blue : gold);
   k.box(0.28, 1.54, 0.35, 0.24, 0.17, 0.08, index === 0 ? gold : white);
@@ -201,6 +210,14 @@ export function person(
   }
   if (index === 2) for (const s of [-1, 1]) k.box(s * 0.56, 2.19, -0.15, 0.26, 1.31, 0.76, hair);
   if (index === 3) k.box(0, 3, -0.28, 0.64, 0.62, 0.64, hair);
+  if (index === 5) {
+    k.box(0, 2.3, -0.44, 1.15, 1.22, 0.35, hair);
+    k.box(0.46, 2.78, -0.34, 0.42, 0.42, 0.42, coral);
+  }
+  if (index === 2 || index === 3) {
+    k.box(0, 1.1, 0.01, 1.13, 0.48, 0.68, c);
+    k.box(0, 0.88, 0.37, 1.13, 0.08, 0.06, gold);
+  }
   const root = k.finish(scene, name, x - 90, y, z - 90);
   const tool = kit();
   if (index === 0) {

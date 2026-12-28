@@ -136,6 +136,7 @@ export function sign(
   z: number,
   width: number,
   color: string,
+  rotationY = 0,
 ) {
   if (typeof document === "undefined") return;
   const key = label + color;
@@ -165,5 +166,6 @@ export function sign(
     new T.MeshBasicMaterial({ map }),
   );
   board.position.set(x, y, z);
+  board.rotation.y = rotationY;
   scene.add(board);
 }

@@ -37,6 +37,7 @@ import { connectPresence, type PresenceSink } from "@/services/presence";
 import { wardrobe } from "@/marketplace/store";
 import { getQuestSession } from "@/services/questSession";
 import { loadRemoteProfile } from "@/services/remoteProfiles";
+import { avatarStyle, saveAvatarStyle } from "@/game/avatar/style";
 import type { AvatarAppearance } from "@/game/avatar/createAvatar";
 
 const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
@@ -78,6 +79,10 @@ export function GameCanvas() {
   const [quality, setQuality] = useState(initialQuality);
   const qualityRef = useRef(quality);
   const uid = profile?.uid;
+  const [avatarChoice, setAvatarChoice] = useState<"male" | "female">(() =>
+    avatarStyle(profile?.uid),
+  );
+  useEffect(() => setAvatarChoice(avatarStyle(uid)), [uid]);
   const savePractice = useMemo(() => (uid ? practiceSaver(uid) : undefined), [uid]);
   const [session] = useState(() => getQuestSession(uid ?? ""));
   const progress = useSyncExternalStore(session.subscribe, session.get);
@@ -186,7 +191,7 @@ export function GameCanvas() {
     wardrobe(uid)
       .then(({ avatar, look }) => {
         if (active) {
-          avatarRef.current = { ...avatar, look };
+          avatarRef.current = { ...avatar, look, style: avatarStyle(uid) };
           gameRef.current?.setAvatar(avatarRef.current);
         }
       })
@@ -397,6 +402,31 @@ export function GameCanvas() {
         />
       )}
       {qaControls}
+      {uid && (
+        <button
+          type="button"
+          style={{
+            position: "absolute",
+            top: "110px",
+            right: "12px",
+            zIndex: 10,
+            minHeight: "44px",
+          }}
+          onClick={() => {
+            const next = avatarRef.current.style === "female" ? "male" : "female";
+            saveAvatarStyle(uid, next);
+            setAvatarChoice(next);
+            avatarRef.current = { ...avatarRef.current, style: next };
+            gameRef.current?.setAvatar(avatarRef.current);
+            setToast({
+              id: Date.now(),
+              text: next === "female" ? "Avatar perempuan" : "Avatar laki-laki",
+            });
+          }}
+        >
+          Avatar {avatarChoice === "female" ? "perempuan" : "laki-laki"}
+        </button>
+      )}
       <div className={`hud${touch ? " touch" : ""}${stats ? " debug" : ""}`} aria-live="polite">
         {toast && <p className="hud-toast">{toast.text}</p>}
         {prompt && <p className="hud-prompt">{touch ? prompt : `Tekan E · ${prompt}`}</p>}

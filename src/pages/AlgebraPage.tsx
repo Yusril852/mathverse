@@ -1,3 +1,4 @@
+import { avatarStyle } from "@/game/avatar/style";
 import { QAControls } from "@/components/QAControls";
 import { closestArea, qaBuild, useQaTester } from "@/game/qa/report";
 import { stops as forgeStops } from "@/game/world/forge/plan";
@@ -216,7 +217,7 @@ export function AlgebraPage({
         geometry,
         statistics,
         quality: !touch ? "medium" : "low",
-        avatar: DEFAULT_AVATAR_CONFIG,
+        avatar: { ...DEFAULT_AVATAR_CONFIG, style: avatarStyle(uid) },
         touch: touch ? input : undefined,
         onPrompt: setPrompt,
         onStats: qaTester
@@ -235,10 +236,10 @@ export function AlgebraPage({
       g.setCrystals({ mode: "done", found: [] });
       if (statistics) for (const id of found.current) g.restoreSurvey?.(id);
       game.current = g;
-      if (uid && !isAdmin)
+      if (uid)
         wardrobe(uid)
           .then(({ avatar, look }) => {
-            if (game.current === g) g.setAvatar({ ...avatar, look });
+            if (game.current === g) g.setAvatar({ ...avatar, look, style: avatarStyle(uid) });
           })
           .catch(() => undefined);
       return () => {
@@ -283,7 +284,7 @@ export function AlgebraPage({
     return () => window.removeEventListener("keydown", key);
   }, [quiz, qaOpen]);
   return (
-    <main className="fill algebra">
+    <main className={`fill algebra${mode === "map" ? " qa-map" : ""}`}>
       {mode === "3d" ? (
         <>
           <div ref={ref} className="game-canvas" />

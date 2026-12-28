@@ -4,7 +4,6 @@ import { heightAt, stops } from "./world/forge/plan";
 import { onRoad } from "./world/forge/city";
 import type { PrismControls } from "@/game/world/prism/skylands";
 import type { ForgeControls } from "./world/variableFactory";
-import { workwear } from "./world/forge/outfit";
 import { factory } from "./world/factory";
 import * as THREE from "three";
 import type { QualityLevel } from "@/config/quality";
@@ -109,7 +108,6 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   let hint: number | null = null;
   const rig = createAvatarRig(opts.avatar);
   engine.scene.add(rig.object);
-  const wear = isForge || world.prism || world.coast ? workwear(rig, opts.avatar) : undefined;
 
   // Bayangan bulat murah (tanpa shadow map); mengecil saat pemain melompat.
   const shadow = new THREE.Mesh(
@@ -331,7 +329,6 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
     forge: world.forge,
     setAvatar: (a) => {
       rig.setAppearance(a);
-      wear?.(a);
     },
     setQuality: (q) => {
       engine.setQuality(q);

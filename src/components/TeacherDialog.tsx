@@ -54,7 +54,7 @@ export function TeacherDialog({
             )}
           </p>
           <p>{answer ? answer.a : (greeting ?? topic.greeting)}</p>
-          {(place === "gate-aljabar" || place === "main-portal") && (
+          {place === "gate-aljabar" && (
             <Link className="btn" to={ROUTES.algebra}>
               Masuk Kerajaan Aljabar
             </Link>
@@ -72,12 +72,12 @@ export function TeacherDialog({
               <ProgressPanel detailed />
             </>
           )}
-          {(place === "gate-geometri" || place === "main-portal") && (
+          {place === "gate-geometri" && (
             <Link className="btn" to={ROUTES.geometry}>
               Masuk Kerajaan Geometri
             </Link>
           )}
-          {(place === "gate-statistika" || place === "main-portal") && (
+          {place === "gate-statistika" && (
             <Link className="btn" to={ROUTES.statistics}>
               Masuk Kerajaan Statistika
             </Link>

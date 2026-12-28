@@ -133,6 +133,8 @@ function scientist(scene: T.Scene) {
     body.box(s * 0.46, 1.58, 0, 0.105, 1.02, 0.68, cobalt);
     body.box(s * 0.24, 1.83, 0.36, 0.18, 0.63, 0.1, ivory, s * -0.42);
     body.box(s * 0.59, 1.97, 0, 0.3, 0.34, 0.45, violet);
+    body.disc(s * 0.59, 1.97, 0.25, 0.19, 0.08, gold, 8);
+    body.box(x, 0.55, 0.22, 0.31, 0.15, 0.1, iron);
     head.box(s * 0.58, 0, 0, 0.14, 0.46, 0.49, iron);
     head.box(s * 0.68, 0, 0, 0.12, 0.3, 0.3, gold);
   }

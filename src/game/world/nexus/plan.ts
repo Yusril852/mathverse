@@ -3,6 +3,10 @@ export type Point = readonly [x: number, z: number];
 export const NEXUS_BOUND = 34;
 export const NEXUS_SPAWN = { x: 0, z: 8, rotY: Math.PI };
 
+export const BRIDGE_Z = -4.54;
+export const BRIDGE_CENTER_X = 12.5;
+export const BRIDGE_HALF_LENGTH = 2.16;
+
 export const gates = [
   {
     id: "gate-geometri",
@@ -14,7 +18,10 @@ export const gates = [
       [0, 8],
       [0, 3],
       [-7, 2],
-      [-13, -5],
+      [-8, BRIDGE_Z],
+      [-(BRIDGE_CENTER_X - BRIDGE_HALF_LENGTH), BRIDGE_Z],
+      [-(BRIDGE_CENTER_X + BRIDGE_HALF_LENGTH), BRIDGE_Z],
+      [-17, BRIDGE_Z],
       [-16.6, -10.4],
       [-19, -12],
     ],
@@ -45,7 +52,10 @@ export const gates = [
       [0, 8],
       [0, 3],
       [7, 2],
-      [13, -5],
+      [8, BRIDGE_Z],
+      [BRIDGE_CENTER_X - BRIDGE_HALF_LENGTH, BRIDGE_Z],
+      [BRIDGE_CENTER_X + BRIDGE_HALF_LENGTH, BRIDGE_Z],
+      [17, BRIDGE_Z],
       [16.6, -10.4],
       [19, -12],
     ],

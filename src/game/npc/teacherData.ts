@@ -1,5 +1,5 @@
-/** Data Pak Yusril, guru yang menjaga setiap tempat di dunia. Jawaban berupa teks tetap, bukan AI. */
-export const TEACHER_NAME = "Pak Yusril";
+/** Data Pak Guru, guru yang menjaga setiap tempat di dunia. Jawaban berupa teks tetap, bukan AI. */
+export const TEACHER_NAME = "Pak Guru";
 
 export type TeacherPlaceId =
   | "spawn"
@@ -34,7 +34,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   spawn: {
     place: "Titik Awal",
     greeting:
-      "Selamat datang di MathVerse VII! Pak Yusril, gurumu di sini. Oh ya, hampiri orb cahaya di sebelah Papan Misi. Itu Math Guardian, penjaga yang akan memberimu misi. Mau tanya apa?",
+      "Selamat datang di MathVerse VII! Pak Guru, gurumu di sini. Oh ya, hampiri orb cahaya di sebelah Papan Misi. Itu Math Guardian, penjaga yang akan memberimu misi. Mau tanya apa?",
     questions: [
       {
         id: "gerak",
@@ -55,12 +55,12 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
     ],
   },
   "main-portal": {
-    place: "Portal Utama",
-    greeting: "Kios Portal Utama, pusat perjalananmu menuju tiga kerajaan. Mau tahu apa?",
+    place: "Plaza Utama",
+    greeting: "Plaza Utama, titik petunjuk menuju tiga kerajaan. Mau tahu apa?",
     questions: [
       {
         id: "fungsi",
-        q: "Apa fungsi Portal Utama?",
+        q: "Bagaimana menuju kerajaan?",
         a: "Dari sini kamu menuju tiga kerajaan lewat gerbangnya: Aljabar di utara, Geometri di barat, dan Statistika di timur.",
       },
       {
@@ -83,7 +83,7 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
       {
         id: "menunggu",
         q: "Apa yang bisa kulakukan setelah misi selesai?",
-        a: "Jelajahi Hub dan coba melompati tangga kotak. Misi Aljabar tersedia di utara. Sapa Pak Yusril di dekat titik awal kalau ada yang ingin ditanyakan.",
+        a: "Jelajahi Hub dan coba melompati tangga kotak. Misi Aljabar tersedia di utara. Sapa Pak Guru di dekat titik awal kalau ada yang ingin ditanyakan.",
       },
       ASK_LESSON,
     ],

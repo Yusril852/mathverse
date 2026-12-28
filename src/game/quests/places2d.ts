@@ -49,7 +49,7 @@ export const PLACES_2D: readonly Place2D[] = [
     dialog: "item-shop",
   },
   {
-    label: "Baca kios Portal Utama",
+    label: "Baca papan Plaza Utama",
     event: { type: "interact", target: "main-portal" },
     dialog: "main-portal",
   },
