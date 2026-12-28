@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { PracticePanel } from "@/components/practice/PracticePanel";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/app/authContext";
 import { resolveHome } from "@/auth/permissions";
@@ -17,6 +19,7 @@ const STEPS = [
 
 export function LandingPage() {
   const { user, profile, isAdmin, loading } = useAuth();
+  const [practice, open] = useState(false);
   const signedIn = !loading && user !== null;
   return (
     <>
@@ -35,6 +38,14 @@ export function LandingPage() {
           <Link className="btn" to={signedIn ? resolveHome({ isAdmin, profile }) : "/login"}>
             {signedIn ? "Lanjutkan" : "Masuk dengan Google"}
           </Link>
+          <button className="btn alt" onClick={() => open(true)}>
+            Latihan tanpa internet
+          </button>
+          <p className="muted small">
+            Bisa digunakan setelah aplikasi tersimpan di perangkat. Tanpa login, XP, atau
+            penyimpanan hasil.
+          </p>
+          {practice && <PracticePanel onClose={() => open(false)} />}
         </section>
 
         <section>

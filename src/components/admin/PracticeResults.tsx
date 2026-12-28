@@ -1,3 +1,4 @@
+import { LearningReport } from "./LearningReport";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { QueryDocumentSnapshot } from "firebase/firestore";
 import { RichText } from "@/components/practice/RichText";
@@ -50,6 +51,7 @@ export function PracticeResults({ students }: { students: readonly UserProfile[]
   return (
     <section className="card">
       <h3>Hasil latihan</h3>
+      <LearningReport rows={shown} students={students} />
       <p>
         <b>{PRACTICE_LABEL}.</b>
       </p>
