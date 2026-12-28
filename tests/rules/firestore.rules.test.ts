@@ -703,3 +703,17 @@ describe("Creator Shop", () => {
     await assertFails(deleteDoc(ref));
   });
 });
+
+it("progres kelas dapat dibaca Master Admin per UID, siswa lain ditolak", async () => {
+  const path = "progressSummaries/s1";
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), path), { mastered: [], xp: { total: 0 } });
+  });
+  const admin = asUser("master", ADMIN);
+  await assertSucceeds(getDoc(doc(admin, path)));
+  await assertSucceeds(getDoc(doc(asUser("s1"), path)));
+  await assertFails(getDoc(doc(asUser("s2"), path)));
+  await assertFails(getDoc(doc(asUser("fake", ADMIN, false), path)));
+  await assertFails(getDocs(collection(admin, "progressSummaries")));
+  await assertFails(updateDoc(doc(admin, path), { xp: { total: 10 } }));
+});

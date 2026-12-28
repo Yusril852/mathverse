@@ -257,7 +257,7 @@ service cloud.firestore {
           && d.quests is map && validProgress(d.quests)
           && d.mastered is list && d.mastered.size() <= 900 && validXp(d);
       }
-      allow get: if student(uid);
+      allow get: if student(uid) || isAdmin();
       function grows(d, old) {
         let delta = d.quests.completed.diff(old.quests.completed);
         return d.mastered.hasAll(old.mastered) && delta.affectedKeys().hasOnly(delta.addedKeys());

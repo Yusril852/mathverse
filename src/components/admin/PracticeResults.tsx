@@ -1,3 +1,4 @@
+import { ClassProgress } from "./ClassProgress";
 import { LearningReport } from "./LearningReport";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { QueryDocumentSnapshot } from "firebase/firestore";
@@ -10,7 +11,6 @@ import {
 } from "@/learning/assessment/submissionView";
 import { questionBank } from "@/learning/questionBank/all";
 import { TOPICS, type Difficulty, type SubtopicId } from "@/learning/questionBank/types";
-import { CLASS_IDS, SMPN3, classLabel } from "@/school/constants";
 import { errorMessage } from "@/services/errors";
 import { listSubmissions } from "@/services/submissionAdmin";
 import type { UserProfile } from "@/types";
@@ -42,16 +42,29 @@ export function PracticeResults({ students }: { students: readonly UserProfile[]
     void load(null);
   }, [load]);
 
+  const [school, setSchool] = useState("");
+  const schools = [...new Set(students.map((s) => s.school))].sort();
+  const scoped = students.filter(
+    (s) => (!school || s.school === school) && (!filter.classId || s.classId === filter.classId),
+  );
+  const classes = [
+    ...new Set(students.filter((s) => !school || s.school === school).map((s) => s.classId)),
+  ].sort();
   const byUid = useMemo(() => new Map(students.map((s) => [s.uid, s])), [students]);
-  const shown = filterSubmissions(rows, filter, (uid) => {
-    const s = byUid.get(uid);
-    return s?.schoolType === "smpn3kaliwungu" ? s.classId : undefined;
-  });
+  const shown = filterSubmissions(
+    school ? rows.filter((r) => byUid.get(r.uid)?.school === school) : rows,
+    filter,
+    (uid) => {
+      const s = byUid.get(uid);
+      return s?.classId;
+    },
+  );
 
   return (
     <section className="card">
       <h3>Hasil latihan</h3>
-      <LearningReport rows={shown} students={students} />
+      <ClassProgress key={school + JSON.stringify(filter.classId)} students={scoped} />
+      <LearningReport rows={shown} students={scoped} />
       <p>
         <b>{PRACTICE_LABEL}.</b>
       </p>
@@ -62,14 +75,28 @@ export function PracticeResults({ students }: { students: readonly UserProfile[]
 
       <select
         className="field"
+        aria-label="Saring sekolah"
+        value={school}
+        onChange={(e) => {
+          setSchool(e.target.value);
+          setFilter({ ...filter, classId: undefined });
+        }}
+      >
+        <option value="">Semua sekolah</option>
+        {schools.map((s) => (
+          <option key={s}>{s}</option>
+        ))}
+      </select>
+      <select
+        className="field"
         aria-label="Saring kelas"
         value={filter.classId ?? ""}
         onChange={(e) => setFilter({ ...filter, classId: e.target.value || undefined })}
       >
         <option value="">Semua kelas dan akun</option>
-        {CLASS_IDS.map((c) => (
+        {classes.map((c) => (
           <option key={c} value={c}>
-            {classLabel(c)} ({SMPN3.name})
+            {c}
           </option>
         ))}
       </select>
