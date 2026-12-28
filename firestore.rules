@@ -266,24 +266,65 @@ service cloud.firestore {
         && (resource == null || grows(request.resource.data, resource.data));
     }
 
+    function SUBTOPIC_CODES() {
+      return {'unsur-aljabar': 'unsur', 'operasi-aljabar': 'operasi', 'pemodelan-aljabar': 'model', 'sudut': 'angle', 'sebangun': 'scale', 'segitiga': 'triangle', 'investigasi': 'investigasi', 'jenis-data': 'jenis-data', 'diagram-data': 'diagram-data', 'batang': 'batang', 'lingkaran': 'lingkaran', 'pilih-diagram': 'pilih-diagram'};
+    }
+
+    function validQuestions(d) {
+      let prefix = (d.subtopic in ['sudut', 'sebangun', 'segitiga'] ? 'geo-' : (d.subtopic in ['investigasi', 'jenis-data', 'diagram-data', 'batang', 'lingkaran', 'pilih-diagram'] ? 'stat-' : 'alj-')) + SUBTOPIC_CODES()[d.subtopic] + '-' + string(d.difficulty) + '-';
+      return d.questionIds is list
+        && d.questionIds.size() == 5
+        && d.questionIds.toSet().size() == 5
+        && d.questionIds.hasOnly([prefix + '01', prefix + '02', prefix + '03', prefix + '04', prefix + '05', prefix + '06', prefix + '07', prefix + '08', prefix + '09', prefix + '10', prefix + '11', prefix + '12', prefix + '13', prefix + '14', prefix + '15', prefix + '16', prefix + '17', prefix + '18', prefix + '19', prefix + '20', prefix + '21', prefix + '22', prefix + '23', prefix + '24', prefix + '25']);
+    }
+
+    match /schoolAssignments/{uid}/tasks/{taskId} {
+      function packageValid(d, ids) {
+        return validQuestions({'subtopic': d.subtopic, 'difficulty': d.difficulty, 'questionIds': ids});
+      }
+      function validTask() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['kind','subtopic','difficulty','before','after','due','status','bankVersion','createdAt'])
+          && d.subtopic in SUBTOPIC_CODES()
+          && d.difficulty in [1,2,3] && d.difficulty is int
+          && d.bankVersion == 1 && d.status == 'open' && d.createdAt == request.time
+          && d.due is timestamp && d.due > request.time
+          && packageValid(d, d.after)
+          && ((d.kind == 'pengayaan' && d.before == [])
+              || (d.kind == 'remedial' && packageValid(d, d.before) && !d.before.hasAny(d.after)));
+      }
+      allow read: if isAdmin() || student(uid);
+      allow create: if isAdmin() && active(uid) && validTask();
+      allow update: if isAdmin() && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'closed';
+
+      match /attempts/{stage} {
+        function validAttempt() {
+          let root = /databases/$(database)/documents/schoolAssignments/$(uid)/tasks/$(taskId);
+          let t = get(root).data;
+          let d = request.resource.data;
+          return t.status == 'open' && request.time <= t.due
+            && ((t.kind == 'remedial' && (stage == 'awal'
+                || (stage == 'akhir' && exists(/databases/$(database)/documents/schoolAssignments/$(uid)/tasks/$(taskId)/attempts/awal))))
+                || (t.kind == 'pengayaan' && stage == 'pengayaan'))
+            && d.keys().hasOnly(['outcomes','createdAt','source'])
+            && d.outcomes is list && d.outcomes.size() == 5
+            && d.outcomes.hasOnly(['correct','incorrect','skipped']) && !d.outcomes.hasOnly(['skipped'])
+            && d.createdAt == request.time && d.source == 'client-spark';
+        }
+        allow read: if isAdmin() || student(uid);
+        allow create: if student(uid) && validAttempt();
+      }
+    }
+
     // ---------- riwayat latihan mandiri (Fase 8 Langkah 4), hanya-tambah, bukan nilai akademik ----------
     // Id soal dan versi bank disalin dari kode; submissionRules.test.ts menjaga kesamaannya.
     match /submissions/{submissionId} {
       function BANK_VERSION() { return 1; }
-      function SUBTOPIC_CODES() {
-        return {'unsur-aljabar': 'unsur', 'operasi-aljabar': 'operasi', 'pemodelan-aljabar': 'model', 'sudut': 'angle', 'sebangun': 'scale', 'segitiga': 'triangle', 'investigasi': 'investigasi', 'jenis-data': 'jenis-data', 'diagram-data': 'diagram-data', 'batang': 'batang', 'lingkaran': 'lingkaran', 'pilih-diagram': 'pilih-diagram'};
-      }
-
       function point(outcome) { return outcome == 'correct' ? 1 : 0; }
 
       // Satu sesi = 5 soal berbeda dari satu kelompok (subbab + tingkat).
-      function validQuestions(d) {
-        let prefix = (d.subtopic in ['sudut', 'sebangun', 'segitiga'] ? 'geo-' : (d.subtopic in ['investigasi', 'jenis-data', 'diagram-data', 'batang', 'lingkaran', 'pilih-diagram'] ? 'stat-' : 'alj-')) + SUBTOPIC_CODES()[d.subtopic] + '-' + string(d.difficulty) + '-';
-        return d.questionIds is list
-          && d.questionIds.size() == 5
-          && d.questionIds.toSet().size() == 5
-          && d.questionIds.hasOnly([prefix + '01', prefix + '02', prefix + '03', prefix + '04', prefix + '05', prefix + '06', prefix + '07', prefix + '08', prefix + '09', prefix + '10', prefix + '11', prefix + '12', prefix + '13', prefix + '14', prefix + '15', prefix + '16', prefix + '17', prefix + '18', prefix + '19', prefix + '20', prefix + '21', prefix + '22', prefix + '23', prefix + '24', prefix + '25']);
-      }
       // Minimal satu soal dijawab; skor = banyaknya 'correct'.
       function validOutcomes(d) {
         let o = d.outcomes;

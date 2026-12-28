@@ -717,3 +717,47 @@ it("progres kelas dapat dibaca Master Admin per UID, siswa lain ditolak", async 
   await assertFails(getDocs(collection(admin, "progressSummaries")));
   await assertFails(updateDoc(doc(admin, path), { xp: { total: 10 } }));
 });
+
+it("remedial hanya diterbitkan admin dan hasil terbatas ke siswa pemilik dalam urutan tahap", async () => {
+  const admin = asUser("master", ADMIN),
+    own = asUser("s1"),
+    other = asUser("s2");
+  const key = "schoolAssignments/s1/tasks/task";
+  const item = {
+    kind: "remedial",
+    subtopic: "sudut",
+    difficulty: 2,
+    bankVersion: 1,
+    status: "open",
+    before: [1, 2, 3, 4, 5].map((n) => "geo-angle-2-0" + n),
+    after: [6, 7, 8, 9, 10].map((n) => "geo-angle-2-" + String(n).padStart(2, "0")),
+    createdAt: serverTimestamp(),
+    due: new Date(Date.now() + 600000),
+  };
+  const result = {
+    createdAt: serverTimestamp(),
+    source: "client-spark",
+    outcomes: ["correct", "incorrect", "incorrect", "incorrect", "skipped"],
+  };
+  await assertFails(setDoc(doc(own, key), item));
+  await assertFails(setDoc(doc(admin, key), { ...item, after: item.before }));
+  await assertSucceeds(setDoc(doc(admin, key), item));
+  await assertSucceeds(getDoc(doc(own, key)));
+  await assertFails(getDoc(doc(other, key)));
+  await assertFails(getDocs(collection(other, "schoolAssignments/s1/tasks")));
+  await assertFails(setDoc(doc(own, key + "/attempts/akhir"), result));
+  await assertFails(setDoc(doc(other, key + "/attempts/awal"), result));
+  await assertFails(setDoc(doc(own, key + "/attempts/awal"), { ...result, xp: 200 }));
+  await assertSucceeds(setDoc(doc(own, key + "/attempts/awal"), result));
+  await assertFails(setDoc(doc(own, key + "/attempts/awal"), result));
+  await assertSucceeds(setDoc(doc(own, key + "/attempts/akhir"), result));
+  await assertSucceeds(getDoc(doc(admin, key + "/attempts/akhir")));
+  await assertFails(getDoc(doc(other, key + "/attempts/akhir")));
+  await assertFails(updateDoc(doc(own, key), { status: "closed" }));
+  await assertSucceeds(updateDoc(doc(admin, key), { status: "closed" }));
+  await assertSucceeds(
+    setDoc(doc(admin, key + "-pengayaan"), { ...item, kind: "pengayaan", before: [] }),
+  );
+  await assertFails(setDoc(doc(own, key + "-pengayaan/attempts/awal"), result));
+  await assertSucceeds(setDoc(doc(own, key + "-pengayaan/attempts/pengayaan"), result));
+});

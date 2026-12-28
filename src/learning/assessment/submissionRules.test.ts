@@ -6,7 +6,7 @@ import { PRACTICE_SIZE } from "./practice";
 
 const rules = readFileSync("firestore.rules", "utf8");
 const block = rules.slice(rules.indexOf("match /submissions/"));
-const mapMatch = block.match(/function SUBTOPIC_CODES\(\) \{\s*return \{([^}]+)\};\s*\}/);
+const mapMatch = rules.match(/function SUBTOPIC_CODES\(\) \{\s*return \{([^}]+)\};\s*\}/);
 const codes = Object.fromEntries(
   [...(mapMatch?.[1] ?? "").matchAll(/'([a-z-]+)': '([a-z-]+)'/g)].map((m) => [m[1], m[2]]),
 );
@@ -15,7 +15,7 @@ describe("firestore.rules sinkron dengan bank soal", () => {
   it("versi bank, subbab, ukuran sesi, dan batas mastered", () => {
     expect(block).toContain(`function BANK_VERSION() { return ${BANK_VERSION}; }`);
     expect(Object.keys(codes).sort()).toEqual(Object.keys(TOPICS).sort());
-    expect(block).toContain(`d.questionIds.size() == ${PRACTICE_SIZE}`);
+    expect(rules).toContain(`d.questionIds.size() == ${PRACTICE_SIZE}`);
     expect(block).toContain(`o.size() == ${PRACTICE_SIZE}`);
     expect(rules).toContain(`d.mastered.size() <= ${questionBank.length}`);
   });

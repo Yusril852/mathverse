@@ -58,17 +58,19 @@ function correctAnswer(q: Question): string {
 
 export function PracticePanel({
   initialTopic = "unsur-aljabar",
+  initialDifficulty = 1,
   mission,
   onClose,
   onSave,
 }: {
   initialTopic?: SubtopicId;
+  initialDifficulty?: Difficulty;
   mission?: Question[];
   onClose: () => void;
   onSave?: PracticeSaver;
 }) {
   const [subtopic, setSubtopic] = useState<SubtopicId>(initialTopic);
-  const [difficulty, setDifficulty] = useState<Difficulty>(1);
+  const [difficulty, setDifficulty] = useState<Difficulty>(initialDifficulty);
   const [state, setState] = useState<PracticeState | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [text, setText] = useState("");

@@ -1,3 +1,4 @@
+import { StudentTasks } from "@/components/SchoolTasks";
 import { ProgressPanel } from "@/components/ProgressPanel";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -74,6 +75,7 @@ export function StudentHome() {
           memperbaikinya.
         </p>
       </section>
+      {profile?.uid && <StudentTasks uid={profile.uid} />}
     </AppShell>
   );
 }
