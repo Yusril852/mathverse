@@ -96,12 +96,17 @@ export async function updateStudentIdentity(uid: string, p: IdentityPatch): Prom
   });
 }
 
-export async function setStudentActive(uid: string, isActive: boolean): Promise<void> {
-  await updateStudent(uid, { isActive, updatedAt: serverTimestamp() });
+export async function setStudentActive(
+  uid: string,
+  isActive: boolean,
+  lockDeletion = false,
+): Promise<void> {
+  if (lockDeletion && isActive) throw Error("Kunci penghapusan harus menonaktifkan akun.");
+  await updateStudent(uid, { isActive, updatedAt: serverTimestamp() }, lockDeletion);
 }
 
 // Perubahan identitas dan status tidak menunggu siswa masuk lagi.
-async function updateStudent(uid: string, patch: Record<string, unknown>) {
+async function updateStudent(uid: string, patch: Record<string, unknown>, lockDeletion = false) {
   const store = db();
   await runTransaction(store, async (tx) => {
     const account = doc(store, "users", uid);
@@ -114,6 +119,11 @@ async function updateStudent(uid: string, patch: Record<string, unknown>) {
       tx.set(board, await boardRow(user, identity, existing.get("xp")));
     }
     tx.update(account, patch);
+    if (lockDeletion)
+      tx.set(doc(store, "privacyDeletions", uid), {
+        status: "locked",
+        updatedAt: serverTimestamp(),
+      });
     if (patch.publicUsername)
       tx.set(
         profile,

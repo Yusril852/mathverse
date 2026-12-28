@@ -1021,3 +1021,8 @@ h2 {
     font-size: 14px;
   }
 }
+
+/* Latihan dari dasbor perlu menutupi navigasi yang melekat di atas halaman. */
+.school-task-exam .journal-backdrop {
+  z-index: 30;
+}

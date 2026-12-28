@@ -133,26 +133,28 @@ function TaskList({
         );
       })}
       {exam && (
-        <PracticePanel
-          initialTopic={exam.task.subtopic}
-          initialDifficulty={exam.task.difficulty}
-          mission={(exam.stage === "awal" ? exam.task.before : exam.task.after).flatMap((id) =>
-            questionBank.filter((q) => q.id === id),
-          )}
-          onClose={() => {
-            open(undefined);
-            refresh((n) => n + 1);
-          }}
-          onSave={async (attempt) => {
-            try {
-              await saveTaskAttempt(uid, exam.task.id, exam.stage, attempt);
+        <div className="school-task-exam">
+          <PracticePanel
+            initialTopic={exam.task.subtopic}
+            initialDifficulty={exam.task.difficulty}
+            mission={(exam.stage === "awal" ? exam.task.before : exam.task.after).flatMap((id) =>
+              questionBank.filter((q) => q.id === id),
+            )}
+            onClose={() => {
+              open(undefined);
               refresh((n) => n + 1);
-              return "saved";
-            } catch {
-              return "failed";
-            }
-          }}
-        />
+            }}
+            onSave={async (attempt) => {
+              try {
+                await saveTaskAttempt(uid, exam.task.id, exam.stage, attempt);
+                refresh((n) => n + 1);
+                return "saved";
+              } catch {
+                return "failed";
+              }
+            }}
+          />
+        </div>
       )}
     </section>
   );

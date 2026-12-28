@@ -761,3 +761,39 @@ it("remedial hanya diterbitkan admin dan hasil terbatas ke siswa pemilik dalam u
   await assertFails(setDoc(doc(own, key + "-pengayaan/attempts/awal"), result));
   await assertSucceeds(setDoc(doc(own, key + "-pengayaan/attempts/pengayaan"), result));
 });
+
+it("hanya admin terverifikasi dapat mengunci dan melanjutkan penghapusan siswa", async () => {
+  const admin = asUser("master", ADMIN),
+    owner = asUser("s1");
+  const mark = "privacyDeletions/s1",
+    profile = "publicProfiles/s1",
+    user = "users/s1";
+  const record = { status: "locked", updatedAt: serverTimestamp() };
+  await assertFails(getDoc(doc(owner, mark)));
+  await assertFails(setDoc(doc(asUser("fake", ADMIN, false), mark), record));
+  await assertFails(setDoc(doc(admin, mark), record));
+  await assertFails(deleteDoc(doc(admin, profile)));
+  const b = writeBatch(admin);
+  b.update(doc(admin, user), { isActive: false });
+  b.set(doc(admin, mark), record);
+  await assertSucceeds(b.commit());
+  await assertFails(deleteDoc(doc(owner, profile)));
+  await assertFails(updateDoc(doc(admin, user), { isActive: true }));
+  await assertFails(updateDoc(doc(owner, profile), { updatedAt: serverTimestamp() }));
+  await assertFails(
+    updateDoc(doc(admin, mark), { status: "firestore_done", updatedAt: serverTimestamp() }),
+  );
+  await assertSucceeds(deleteDoc(doc(admin, profile)));
+  // Simulasi jeda setelah batch pertama. Penanda tetap tersimpan.
+  await assertSucceeds(getDoc(doc(admin, mark)));
+  await assertSucceeds(deleteDoc(doc(admin, user)));
+  await assertFails(setDoc(doc(owner, user), studentDoc("s1")));
+  await assertFails(setDoc(doc(admin, user), studentDoc("s1")));
+  await assertSucceeds(
+    updateDoc(doc(admin, mark), { status: "firestore_done", updatedAt: serverTimestamp() }),
+  );
+  await assertSucceeds(
+    updateDoc(doc(admin, mark), { status: "closed", updatedAt: serverTimestamp() }),
+  );
+  await assertFails(deleteDoc(doc(admin, mark)));
+});

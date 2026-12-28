@@ -8,7 +8,8 @@ service cloud.firestore {
       return isOwner(uid) && u.role == 'student' && u.isActive && u.onboardingCompleted;
     }
     match /inventory/{uid} {
-      allow get: if shopper(uid);
+      allow get: if shopper(uid) || isAdmin();
+      allow delete: if mayDelete(uid);
     }
     match /outfits/{uid} {
       function validLook() {
@@ -27,7 +28,8 @@ service cloud.firestore {
           && ( !('shoes' in d) || d.shoes == 'shoes_free' || (d.shoes == 'shoes_prism' && d.shoes in owned))
           ;
       }
-      allow get: if shopper(uid);
+      allow get: if shopper(uid) || isAdmin();
+      allow delete: if mayDelete(uid);
       allow create, update: if shopper(uid) && validLook();
     }
     // ---------- helper ----------
@@ -85,30 +87,59 @@ service cloud.firestore {
         && getAfter(userPath).data.get('publicUsername', '') == d.get('publicUsername', null);
     }
 
+    function privacyPath(uid) {
+      return /databases/$(database)/documents/privacyDeletions/$(uid);
+    }
+    function locked(uid) { return exists(privacyPath(uid)); }
+    function mayDelete(uid) {
+      return isAdmin() && get(privacyPath(uid)).data.status == 'locked';
+    }
+    match /privacyDeletions/{uid} {
+      allow get: if isAdmin();
+      allow create: if isAdmin()
+        && get(/databases/$(database)/documents/users/$(uid)).data.role == 'student'
+        && getAfter(/databases/$(database)/documents/users/$(uid)).data.isActive == false
+        && request.resource.data.keys().hasOnly(['status','updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.status == 'locked';
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && ((resource.data.status == 'locked' && request.resource.data.status == 'firestore_done'
+            && !existsAfter(/databases/$(database)/documents/users/$(uid))
+            && !existsAfter(/databases/$(database)/documents/publicProfiles/$(uid))
+            && !existsAfter(/databases/$(database)/documents/progressSummaries/$(uid))
+            && !existsAfter(/databases/$(database)/documents/playerProgress/$(uid))
+            && !existsAfter(/databases/$(database)/documents/leaderboard/$(uid))
+            && !existsAfter(/databases/$(database)/documents/inventory/$(uid))
+            && !existsAfter(/databases/$(database)/documents/outfits/$(uid)))
+          || (resource.data.status == 'firestore_done' && request.resource.data.status == 'closed'));
+    }
+
     // ---------- identitas privat ----------
     match /users/{uid} {
       allow read: if isAdmin();
       allow read: if isOwner(uid);
 
-      allow create: if isAdmin();
-      allow create: if member() && isOwner(uid) && validStudentDoc(uid);
+      allow create: if isAdmin() && !locked(uid);
+      allow create: if member() && isOwner(uid) && !locked(uid) && validStudentDoc(uid);
 
       // Setelah onboarding, siswa tidak bisa mengubah apa pun. Koreksi hanya lewat admin.
-      allow update: if isAdmin();
-      allow delete: if false;
+      allow update: if isAdmin() && !locked(uid);
+      allow delete: if mayDelete(uid);
     }
 
     // ---------- identitas publik (aman dibaca sesama pemain) ----------
     match /publicProfiles/{uid} {
       allow read: if isSignedIn();
 
-      allow create: if isAdmin();
-      allow create: if isOwner(uid) && validPublicProfile(uid);
+      allow create: if isAdmin() && !locked(uid);
+      allow create: if isOwner(uid) && !locked(uid) && validPublicProfile(uid);
 
-      allow update: if isAdmin();
-      allow update: if isOwner(uid)
+      allow update: if isAdmin() && !locked(uid);
+      allow update: if isOwner(uid) && !locked(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarConfig', 'updatedAt']);
-      allow delete: if false;
+      allow delete: if mayDelete(uid);
     }
 
     // ---------- roster sekolah: diimpor admin dari file di perangkatnya ----------
@@ -130,7 +161,7 @@ service cloud.firestore {
 
     match /playerProgress/{uid} {
       allow get: if isAdmin() || (member() && isOwner(uid));
-      allow write: if false;
+      allow delete: if mayDelete(uid);
     }
 
     match /progressSummaries/{uid} {
@@ -258,6 +289,7 @@ service cloud.firestore {
           && d.mastered is list && d.mastered.size() <= 900 && validXp(d);
       }
       allow get: if student(uid) || isAdmin();
+      allow delete: if mayDelete(uid);
       function grows(d, old) {
         let delta = d.quests.completed.diff(old.quests.completed);
         return d.mastered.hasAll(old.mastered) && delta.affectedKeys().hasOnly(delta.addedKeys());
@@ -294,8 +326,9 @@ service cloud.firestore {
               || (d.kind == 'remedial' && packageValid(d, d.before) && !d.before.hasAny(d.after)));
       }
       allow read: if isAdmin() || student(uid);
+      allow delete: if mayDelete(uid);
       allow create: if isAdmin() && active(uid) && validTask();
-      allow update: if isAdmin() && resource.data.status == 'open'
+      allow update: if isAdmin() && !locked(uid) && resource.data.status == 'open'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status == 'closed';
 
@@ -314,6 +347,7 @@ service cloud.firestore {
             && d.createdAt == request.time && d.source == 'client-spark';
         }
         allow read: if isAdmin() || student(uid);
+        allow delete: if mayDelete(uid);
         allow create: if student(uid) && validAttempt();
       }
     }
@@ -369,7 +403,7 @@ service cloud.firestore {
         : resource.data.uid == request.auth.uid);
       allow list: if member() && resource.data.uid == request.auth.uid;
       allow create: if isSignedIn() && student(request.auth.uid) && validSubmission() && validSlot(request.resource.data);
-      allow update, delete: if false;
+      allow delete: if mayDelete(resource.data.uid);
     }
 
     function canViewBoard() {
@@ -407,10 +441,11 @@ service cloud.firestore {
           && validGroups(d,u);
       }
       allow get: if isAdmin() && member();
+      allow delete: if mayDelete(uid);
       allow list: if canViewBoard() && request.query.limit <= 10 && resource.data.visible == true
         && (!exists(/databases/$(database)/documents/settings/leaderboard)
           || get(/databases/$(database)/documents/settings/leaderboard).data.enabled == true);
-      allow create, update: if (student(uid) || (member() && isAdmin())) && validRow(request.resource.data);
+      allow create, update: if (student(uid) || (member() && isAdmin())) && !locked(uid) && validRow(request.resource.data);
     }
 
     // Default: tolak semua. Koleksi lain dibuka bertahap di fase berikutnya.
