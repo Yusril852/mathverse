@@ -40,6 +40,7 @@ import {
 import { practiceSaver } from "@/services/submissionStore";
 import { PracticePanel } from "@/components/practice/PracticePanel";
 import "./algebra.css";
+import "@/components/nexus.css";
 
 type Experiment = "unsur" | "operasi" | "model" | null;
 function Workshop({
@@ -350,6 +351,30 @@ export function AlgebraPage({
           <h1>Kerajaan {statistics ? "Statistika" : geometry ? "Geometri" : "Aljabar"}</h1>
           <section className="card">
             <h2>{chapter.title}</h2>
+            <div
+              className={`nexus-landscape ${statistics ? "coast" : geometry ? "islands" : "factory"}`}
+              role="img"
+              aria-label={`Peta pemulihan ${chapter.title}: ${completedMissions} dari ${chapter.missions.length}`}
+            >
+              {chapter.missions.map((mission, i) => (
+                <span
+                  key={mission.topic}
+                  className={
+                    missionCount(knownQuestions, mission) === mission.questions.length
+                      ? "powered"
+                      : undefined
+                  }
+                  title={mission.episode[0]}
+                  style={
+                    { "--system-color": mission.color, "--system-index": i } as React.CSSProperties
+                  }
+                >
+                  <i />
+                  <b />
+                </span>
+              ))}
+            </div>
+
             <p>
               {completedMissions === chapter.missions.length
                 ? `Core of ${chapter.core} pulih. Bawa hasilmu ke Monumen Nexus.`

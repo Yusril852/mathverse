@@ -41,3 +41,72 @@
   background: #194241;
   color: #fff;
 }
+
+.nexus-landscape {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  min-height: 112px;
+  gap: 0.4rem;
+  padding: 0.9rem;
+  background: linear-gradient(#192944, #314763 70%, #17283a 71%);
+  border-radius: 0.6rem;
+}
+.nexus-landscape span {
+  --building: #7c899e;
+  position: relative;
+  flex: 1;
+  height: calc(28px + var(--system-index) * 7px);
+  max-width: 7rem;
+  color: var(--building);
+  background: currentColor;
+  border-radius: 0.25rem 0.25rem 0 0;
+  border-bottom: 5px solid #3d4c65;
+  transition: color 0.45s;
+}
+.nexus-landscape span.powered {
+  color: var(--system-color);
+}
+.nexus-landscape i,
+.nexus-landscape b {
+  position: absolute;
+  display: block;
+  background: #17283a;
+  inset: 0.55rem 16% auto;
+  height: 0.25rem;
+  border-radius: 0.15rem;
+}
+.nexus-landscape b {
+  top: 1.1rem;
+}
+.nexus-landscape .powered b {
+  background: #fff2b7;
+  box-shadow: 0 0 12px #ffedb9;
+}
+.nexus-landscape.islands {
+  background: linear-gradient(#233268, #53699b 70%, #273455 71%);
+}
+.nexus-landscape.islands span {
+  border-radius: 50% 20% 10% 40%;
+}
+.nexus-landscape.islands span.powered::after {
+  content: "";
+  position: absolute;
+  width: 35%;
+  height: 0.22rem;
+  left: 95%;
+  top: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+.nexus-landscape.coast {
+  background: linear-gradient(#1c4561, #408aa0 70%, #216179 71%);
+}
+.nexus-landscape.coast span {
+  border-radius: 45% 45% 15% 15%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-landscape span {
+    transition: none;
+  }
+}
