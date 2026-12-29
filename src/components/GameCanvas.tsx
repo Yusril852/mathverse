@@ -109,6 +109,9 @@ export function GameCanvas() {
         game = createGame(el, {
           quality: qualityRef.current,
           avatar: avatarRef.current,
+          // Tinjauan lokal untuk avatar yang sedang dimainkan di Hub.
+          avatarVisual:
+            import.meta.env.DEV && params.get("avatar") === "harian" ? "daily-uniform" : undefined,
           checkpoint: session.get().checkpoint,
           touch: touch ? touchInput : undefined,
           onPrompt: setPrompt,

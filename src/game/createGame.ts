@@ -43,6 +43,7 @@ export interface GameOptions {
   onStation?: (index: number) => void;
   quality: QualityLevel;
   avatar: AvatarAppearance;
+  avatarVisual?: "daily-uniform";
   /** Titik mulai tersimpan; diabaikan bila tidak aman. */
   checkpoint?: Checkpoint | null;
   /** Sumber input sentuh tambahan; keyboard tetap aktif. */
@@ -106,7 +107,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   engine.scene.add(crystals.object);
   const areas = new AreaTracker();
   let hint: number | null = null;
-  const rig = createAvatarRig(opts.avatar);
+  const rig = createAvatarRig(opts.avatar, opts.avatarVisual);
   engine.scene.add(rig.object);
 
   // Bayangan bulat murah (tanpa shadow map); mengecil saat pemain melompat.

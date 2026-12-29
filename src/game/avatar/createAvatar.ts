@@ -1,6 +1,7 @@
 import { decorate } from "@/marketplace/models";
 import type { Look } from "@/marketplace/catalog";
 import * as THREE from "three";
+import { attachDailyUniform } from "./dailyUniform";
 import type { Pose } from "./animation";
 
 /** Titik pasang aksesori. Fase 13 (inventory) cukup menambahkan model ke slot yang sesuai. */
@@ -37,7 +38,10 @@ const PANTS = "#243b8a";
 const HAIR = "#3b2a1a";
 
 /** Avatar voxel dasar (1 set pakaian gratis). Tinggi ±3,1 satuan, menghadap +z, titik asal di telapak kaki. */
-export function createAvatarRig(appearance: AvatarAppearance): AvatarRig {
+export function createAvatarRig(
+  appearance: AvatarAppearance,
+  visual: "classic" | "daily-uniform" = "classic",
+): AvatarRig {
   const geos: THREE.BufferGeometry[] = [];
   const mats = {
     skin: new THREE.MeshLambertMaterial({ color: appearance.skin }),
@@ -81,26 +85,34 @@ export function createAvatarRig(appearance: AvatarAppearance): AvatarRig {
   body.name = "body";
   root.add(body);
 
-  body.add(mesh(1, 1.1, 0.6, mats.shirt, 0, 1.55, 0));
   const head = pivot("head", 0, 2.1);
-  head.add(mesh(0.9, 0.9, 0.9, mats.skin, 0, 0.45, 0));
-  head.add(mesh(0.96, 0.3, 0.96, mats.hair, 0, 0.85, 0));
-  head.add(mesh(0.14, 0.14, 0.05, mats.eye, -0.2, 0.5, 0.46));
-  head.add(mesh(0.14, 0.14, 0.05, mats.eye, 0.2, 0.5, 0.46));
-  const longHair = mesh(0.95, 0.95, 0.3, mats.hair, 0, 0.25, -0.43);
-  longHair.visible = appearance.style === "female";
-  head.add(longHair);
+  let longHair: THREE.Mesh | undefined;
   body.add(head);
 
   const armL = pivot("armL", -0.7, 2.0);
   const armR = pivot("armR", 0.7, 2.0);
   const legL = pivot("legL", -0.25, 1.0);
   const legR = pivot("legR", 0.25, 1.0);
-  armL.add(mesh(0.35, 1, 0.35, mats.skin, 0, -0.5, 0));
-  armR.add(mesh(0.35, 1, 0.35, mats.skin, 0, -0.5, 0));
-  legL.add(mesh(0.4, 1, 0.4, mats.pants, 0, -0.5, 0));
-  legR.add(mesh(0.4, 1, 0.4, mats.pants, 0, -0.5, 0));
   body.add(armL, armR, legL, legR);
+
+  const uniform =
+    visual === "daily-uniform"
+      ? attachDailyUniform({ body, head, armL, armR, legL, legR }, appearance)
+      : undefined;
+  if (!uniform) {
+    body.add(mesh(1, 1.1, 0.6, mats.shirt, 0, 1.55, 0));
+    head.add(mesh(0.9, 0.9, 0.9, mats.skin, 0, 0.45, 0));
+    head.add(mesh(0.96, 0.3, 0.96, mats.hair, 0, 0.85, 0));
+    head.add(mesh(0.14, 0.14, 0.05, mats.eye, -0.2, 0.5, 0.46));
+    head.add(mesh(0.14, 0.14, 0.05, mats.eye, 0.2, 0.5, 0.46));
+    longHair = mesh(0.95, 0.95, 0.3, mats.hair, 0, 0.25, -0.43);
+    longHair.visible = appearance.style === "female";
+    head.add(longHair);
+    armL.add(mesh(0.35, 1, 0.35, mats.skin, 0, -0.5, 0));
+    armR.add(mesh(0.35, 1, 0.35, mats.skin, 0, -0.5, 0));
+    legL.add(mesh(0.4, 1, 0.4, mats.pants, 0, -0.5, 0));
+    legR.add(mesh(0.4, 1, 0.4, mats.pants, 0, -0.5, 0));
+  }
 
   const slots: Record<AvatarSlot, THREE.Object3D> = {
     head: marker("head", head, 0, 0.9, 0),
@@ -121,7 +133,8 @@ export function createAvatarRig(appearance: AvatarAppearance): AvatarRig {
     setAppearance: (a) => {
       cleanup();
       cleanup = decorate(slots, a.look ?? {});
-      longHair.visible = a.style === "female";
+      if (longHair) longHair.visible = a.style === "female";
+      uniform?.setAppearance(a);
       mats.skin.color.set(a.skin);
       mats.shirt.color.set(a.shirt);
     },
@@ -135,6 +148,7 @@ export function createAvatarRig(appearance: AvatarAppearance): AvatarRig {
     },
     dispose: () => {
       cleanup();
+      uniform?.dispose();
       geos.forEach((g) => g.dispose());
       Object.values(mats).forEach((m) => m.dispose());
     },
