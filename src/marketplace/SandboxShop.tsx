@@ -101,7 +101,7 @@ export function SandboxShop() {
 
 function Session({ user, worker }: { user: User; worker: string }) {
   const client = useMemo(() => paymentClient(worker, user), [worker, user]);
-  const [owned, setOwned] = useState<string[]>([]);
+  const [owned, setOwned] = useState<string[]>();
   const [consents, setConsents] = useState<Consent[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -171,11 +171,23 @@ function Session({ user, worker }: { user: User; worker: string }) {
     });
   }
 
+  const signOutButton = (
+    <button onClick={() => void signOut(requireFirebase().auth)}>Keluar dari akun QA</button>
+  );
+  if (!owned) {
+    return (
+      <main className="studio">
+        <div className="tools">{signOutButton}</div>
+        <p role="status">{busy || !message ? "Memuat inventaris Sandbox?" : message}</p>
+        {message && !busy && (
+          <button onClick={() => void action(async () => {})}>Coba lagi</button>
+        )}
+      </main>
+    );
+  }
   return (
     <main className="studio">
-      <div className="tools">
-        <button onClick={() => void signOut(requireFirebase().auth)}>Keluar dari akun QA</button>
-      </div>
+      <div className="tools">{signOutButton}</div>
       <Studio
         uid={user.uid}
         data={{ owned, look: readLook(user.uid), avatar: DEFAULT_AVATAR_CONFIG }}

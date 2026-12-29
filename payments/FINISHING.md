@@ -83,3 +83,45 @@ Sampel HTTP 200 menurut Workers Logs, dalam milidetik. Sampel mencakup webhook d
 **NO-GO integrasi final.** Target CPU webhook perlu diverifikasi lagi dan refund merchant belum lulus. Hak kosmetik Sandbox di D1 tetap terpisah dari inventaris dan avatar pada game utama.
 
 Endpoint QA dan preview telah dinonaktifkan dan HTTP 404 terverifikasi. URL webhook default merchant tidak berubah karena checkout memakai override per transaksi. D1 QA disimpan untuk bukti. Hosting QA lokal dihentikan.
+
+## Tindak lanjut CPU webhook dari `315bd6d`
+
+Audit Workers Logs menemukan dua webhook HTTP 200 masing-masing 16 ms pada 29 Desember 2026 pukul 11.39.31 dan 11.44.20 UTC. Satu permintaan rekonsiliasi juga mencapai 16 ms. Ketiganya berakhir dengan outcome `ok`. Log mencatat CPU per invokasi tanpa menunjukkan fungsi yang memakai CPU tersebut. Webhook dan rekonsiliasi berbagi jalur GET Status Midtrans dan penerapan perubahan di D1. Audit tidak dapat mengaitkan lonjakan dengan salah satu tahap. Optimisasi runtime ditahan karena belum ada bagian yang terbukti menyebabkan lonjakan.
+
+| Sampel Workers Free | n | p50 | p95 | Maksimum | exceededCpu |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Webhook historis, HTTP 200 | 8 | 4 ms | 16 ms | 16 ms | 0 |
+| Replay webhook dengan tanda tangan merchant, HTTP 200 | 48 | 4 ms | 7 ms | 9 ms | 0 |
+
+Pengukuran ulang memakai Worker QA versi `29c809e2-61bf-441f-9185-f182adbef1e6` dari kode `315bd6d`. Dari 11.59.29 sampai 12.00.16 UTC, empat kelompok berisi 12 permintaan berurutan memakai dua transaksi merchant Sandbox yang sudah `settled`. Semua permintaan tercatat di lokasi SIN. Distribusi CPU terukur dalam milidetik adalah 3 × 21, 4 × 15, 5 × 8, 6 × 1, 7 × 2, dan 9 × 1. Persentil memakai nearest rank. Sampel ini mengukur replay sah dan tetap memanggil GET Status Midtrans pada tiap webhook. Pengukuran settlement pertama lintas lokasi dan saat beban berubah masih terbuka. [Batas CPU Workers Free](https://developers.cloudflare.com/workers/platform/limits/) · [Pengukuran CPU Workers](https://developers.cloudflare.com/workers/observability/metrics-and-analytics/)
+
+## Usulan integrasi D1 ke avatar game utama
+
+1. Gunakan Firebase ID token dari proyek yang diizinkan untuk membaca entitlement milik sendiri lewat Worker. Validasi proyek dan UID di server. D1 tetap menjadi sumber kepemilikan kosmetik berbayar.
+2. Pada avatar pemain sendiri, gabungkan SKU D1 dengan kosmetik gratis dan inventaris Firestore yang sudah berlaku. Jalankan sanitasi slot dan SKU dari katalog sebelum meneruskan penampilan ke renderer yang sudah dipakai game. Bila Worker tidak tersedia, gunakan penampilan dasar dan kosmetik Firestore yang sah.
+3. Simpan pilihan kosmetik berbayar per UID di D1 lewat Worker. Validasi entitlement aktif saat menyimpan dan membaca penampilan. Setelah refund, hapus SKU tersebut saat penampilan dibaca ulang. Aturan Firestore untuk inventaris dan outfit pilot tetap diberlakukan.
+4. Mulai dengan satu akun sintetis dan flag tersendiri. Uji equip, reload, akun lain, dan pencabutan akibat refund pada avatar game. Tampilan untuk pemain lain memerlukan verifikasi kepemilikan tersendiri. Pembelian pilot sekolah tetap nonaktif dan tidak ada akses ke roster, nilai, atau layanan Firebase Blaze.
+
+Usulan ini menunggu persetujuan terpisah. Avatar game utama masih membaca inventaris dan outfit dari Firestore, sedangkan Creator Shop Sandbox membaca hak kosmetik dari D1.
+
+## Refund merchant dan pencabutan entitlement
+
+**PASS.** Refund penuh Jaket Aurora (`body_prism`) melalui Midtrans Dashboard Sandbox tercatat di GET Status sebagai `refund` dengan satu refund sebesar Rp1.500. Pada 12.05.52 UTC, dua webhook mendapat HTTP 200 dengan CPU 5 ms dan 4 ms, keduanya outcome `ok`. D1 menunjukkan order `refunded`, entitlement turun dari satu menjadi nol, dan waktu rekonsiliasi manual tetap sama. Zirah Berlian (`armor_prism`) tetap `settled` dengan satu entitlement.
+
+HTTP 403 pada percobaan API sebelumnya tetap tercatat. Midtrans mendokumentasikan 403 untuk API yang tidak diizinkan oleh Server Key. Respons sebelumnya tidak memuat kode provider untuk memastikan penyebab spesifiknya. Izin pada key Worker tetap sama. [Izin Access Keys](https://docs.midtrans.com/docs/access-keys) · [Refund lewat dashboard](https://docs.midtrans.com/docs/how-can-i-refund-transaction)
+
+## Equip dan penutupan QA
+
+| Status | Pemeriksaan |
+| --- | --- |
+| PASS | Refund merchant melalui Dashboard Sandbox dan pencabutan entitlement D1. |
+| PASS | 48 replay bertanda tangan memenuhi ambang 10 ms. Penyebab dua lonjakan historis 16 ms belum terverifikasi. |
+| FAIL | Pada pemeriksaan merchant pertama, penguji melaporkan Zirah Berlian tidak bertahan setelah reload. D1 tetap mencatat satu entitlement. |
+| PASS | Build frontend `payments-qa`, typecheck, dan regresi Chrome dengan entitlement sintetis yang sengaja ditunda. Shop menunggu hak kosmetik sebelum merender avatar. Setelah reload, kartu Zirah Berlian bertanda **Terpasang**, dan zirah terlihat pada kanvas 3D. Melepas zirah mengubah render. [Bukti visual fixture](qa-armor-reload-fixture.png) |
+| NOT RUN | Verifikasi visual status **Terpasang** dan render 3D setelah reload dengan entitlement merchant pada build perbaikan. Konfirmasi umum sesi QA dan refund diterima. Bukti visual sesi merchant untuk pemeriksaan ini tidak tersedia. |
+
+Perbaikan terbatas pada Creator Shop Sandbox. Shop sebelumnya merender dengan daftar kepemilikan kosong hingga permintaan Worker selesai. Tampilan tersebut dapat menyembunyikan sementara kosmetik yang tersimpan. Shop kini menunggu inventaris pertama yang berhasil dimuat. Tampilan menyediakan percobaan ulang jika pemuatan gagal. Aturan kepemilikan D1 dan cara penyimpanan pilihan avatar tetap sama.
+
+Worker publik dan preview dinonaktifkan, HTTP 404 dikonfirmasi, dan Hosting lokal dihentikan. Tidak ada checkout baru atau perubahan URL webhook default Midtrans. D1 QA dipertahankan sebagai bukti.
+
+**NO-GO untuk integrasi final.** Refund dan pencabutan hak merchant sudah lulus. Bukti visual merchant untuk equip/reload pada build perbaikan belum tersedia. Pengukuran CPU replay memenuhi target, sementara penyebab lonjakan historis dan CPU pada settlement pertama masih terbuka. Integrasi avatar game utama memerlukan persetujuan terpisah.
