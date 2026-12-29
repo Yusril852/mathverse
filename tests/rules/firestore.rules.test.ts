@@ -62,11 +62,9 @@ beforeAll(async () => {
   const config = JSON.parse(readFileSync("firebase.json", "utf8"));
   expect(config.firestore.rules).toBe("pilot/firestore.rules");
   env = await initializeTestEnvironment({
-    projectId: "mathverse-rules-test",
+    projectId: "demo-mathverse-payments",
     firestore: {
       rules: readFileSync(config.firestore.rules, "utf8"),
-      host: "127.0.0.1",
-      port: 8080,
     },
   });
 });

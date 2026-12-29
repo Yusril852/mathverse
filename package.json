@@ -15,8 +15,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "emulators": "firebase emulators:start",
-    "test:rules": "firebase emulators:exec --only firestore,database --project mathverse-rules-test \"vitest run --config vitest.rules.config.ts\""
+    "build:payments-demo": "tsc --noEmit && vite build --mode payments",
+    "emulators": "firebase emulators:start --only hosting,auth,firestore,database --project demo-mathverse-payments",
+    "test:payments": "firebase emulators:exec --only auth --project demo-mathverse-payments \"npm --prefix payments test\"",
+    "test:rules": "firebase emulators:exec --only firestore,database --project demo-mathverse-payments \"vitest run --config vitest.rules.config.ts\""
   },
   "dependencies": {
     "firebase": "^10.14.1",
