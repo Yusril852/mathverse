@@ -266,3 +266,15 @@ it("kontrak Hosting 88a13d6: siswa lama masuk, roster tertutup, batch lama tidak
     (await getDoc(doc(newcomer, "pilotInvitations", otherEmail))).get("claimedUid"),
   ).toBeNull();
 });
+
+it("pilot equip aset impor sah dan menolak premium tanpa hak", async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), "users/s1"), account("s1"));
+  });
+  const db = student("s1");
+  const outfit = doc(db, "outfits/s1");
+  await assertSucceeds(setDoc(outfit, { head: "gamelan-head-common-iket-penabuh" }));
+  expect((await assertSucceeds(getDoc(outfit))).get("head")).toBe("gamelan-head-common-iket-penabuh");
+  await assertFails(setDoc(outfit, { head: "head_prism" }));
+  await assertFails(setDoc(outfit, { body: "gamelan-head-common-iket-penabuh" }));
+});
