@@ -163,7 +163,7 @@ export function landmark(k: Kit, i: number, x: number, y: number, z: number) {
   }
 }
 export function person(
-  scene: T.Scene,
+  scene: T.Object3D,
   name: string,
   index: number,
   x: number,

@@ -114,6 +114,10 @@ export function coast(scene: T.Scene): WorldData {
   ocean.rotation.x = -Math.PI / 2;
   ocean.position.y = -1.09;
   scene.add(ocean);
+  const vessel = kit();
+  boat(vessel, 0, 0);
+  const shipment = vessel.finish(scene, "Pengangkut Komponen Nexus", gate[0] - 71, 0, gate[1] - 82);
+  shipment.visible = false;
   const sky = new T.Mesh(
     new T.SphereGeometry(149, 24, 16),
     new T.ShaderMaterial({
@@ -382,6 +386,9 @@ export function coast(scene: T.Scene): WorldData {
         return lastY;
       },
     },
+    setNexus(stage) {
+      shipment.visible = stage === 3;
+    },
     setResearch(completed) {
       let i = 0;
       for (const markers of researchMarkers)
@@ -404,6 +411,13 @@ export function coast(scene: T.Scene): WorldData {
     update(dt, x, z) {
       if (!reduced) t += dt;
       sky.position.set(x, lastY, z);
+      if (shipment.visible && !reduced) {
+        const phase = t * 0.17;
+        shipment.position.x = gate[0] - 71 + 8 * Math.cos(phase);
+        shipment.position.y = Math.sin(t * 1.45) * 0.13;
+        shipment.position.z = gate[1] - 82 + 3 * Math.sin(phase);
+        shipment.rotation.y = Math.atan2(-3 * Math.cos(phase), -8 * Math.sin(phase));
+      }
       for (const b of batches) {
         if (!b.geometry.boundingSphere) b.geometry.computeBoundingSphere();
         const s = b.geometry.boundingSphere!;

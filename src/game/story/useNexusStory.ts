@@ -4,37 +4,50 @@ import { requireFirebase } from "@/firebase/app";
 import { storyCores } from "./chapters";
 import { nexusStoryRef } from "@/services/nexusStory";
 
-export function useNexusStory(uid: string | undefined) {
-  const [summary, setSummary] = useState<{ uid: string; ids: string[] }>();
+export function useNexusStage(uid: string | undefined) {
   const [saved, setSaved] = useState<{ uid: string; stage: number }>();
-  const [error, setError] = useState(false);
+  const [unavailable, setUnavailable] = useState<string>();
   useEffect(() => {
     if (!uid) return;
-    const fail = () => setError(true);
-    const main = onSnapshot(
-      doc(requireFirebase().db, "progressSummaries", uid),
-      (snap) => {
-        if (!snap.metadata.hasPendingWrites) setSummary({ uid, ids: snap.get("mastered") ?? [] });
-      },
-      fail,
-    );
-    const story = onSnapshot(
+    return onSnapshot(
       nexusStoryRef(uid),
       (snap) => {
-        if (!snap.metadata.hasPendingWrites) setSaved({ uid, stage: snap.get("stage") ?? 0 });
+        if (!snap.metadata.hasPendingWrites) {
+          setSaved({ uid, stage: snap.get("stage") ?? 0 });
+          setUnavailable(undefined);
+        }
       },
-      fail,
+      () => setUnavailable(uid),
     );
-    return () => {
-      main();
-      story();
-    };
+  }, [uid]);
+  return {
+    stage: saved?.uid === uid ? (saved?.stage ?? 0) : 0,
+    error: !!uid && unavailable === uid,
+  };
+}
+
+export function useNexusStory(uid: string | undefined) {
+  const [summary, setSummary] = useState<{ uid: string; ids: string[] }>();
+  const [unavailable, setUnavailable] = useState<string>();
+  const stage = useNexusStage(uid);
+  useEffect(() => {
+    if (!uid) return;
+    return onSnapshot(
+      doc(requireFirebase().db, "progressSummaries", uid),
+      (snap) => {
+        if (!snap.metadata.hasPendingWrites) {
+          setSummary({ uid, ids: snap.get("mastered") ?? [] });
+          setUnavailable(undefined);
+        }
+      },
+      () => setUnavailable(uid),
+    );
   }, [uid]);
   const ids = new Set(summary?.uid === uid ? summary?.ids : []);
   return {
     ids,
     cores: storyCores(ids),
-    stage: saved?.uid === uid ? (saved?.stage ?? 0) : 0,
-    error,
+    stage: stage.stage,
+    error: stage.error || (!!uid && unavailable === uid),
   };
 }

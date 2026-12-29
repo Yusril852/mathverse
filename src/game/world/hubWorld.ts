@@ -236,6 +236,15 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     // Model warga pesisir berpatokan pada koordinat peta 0–180.
     return person(scene, name, look, x + 90, 0, z + 90);
   });
+  const celebration = new THREE.Group();
+  celebration.name = "Perayaan Nexus";
+  celebration.visible = false;
+  scene.add(celebration);
+  const greet = [
+    person(celebration, "Teknisi Forge", 1, 87.1, 0, 88.4),
+    person(celebration, "Pemandu Prism", 2, 90, 0, 86.5),
+    person(celebration, "Peneliti Kepulauan", 0, 92.9, 0, 88.4),
+  ];
   decor.finish(scene, "Bangunan dan perabot Plaza Komunitas");
   batch.flush(scene);
   const markers = createMarkers(markerPoints);
@@ -251,6 +260,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     bound: NEXUS_BOUND,
     setNexus: (stage, cores) => {
       restoration = stage;
+      celebration.visible = stage === 3;
       collected = cores;
       nexusGems.forEach(({ gem, halo, color }, i) => {
         gem.material.color.set(cores[i] ? color : "#657180");
@@ -272,6 +282,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
         if (halo.visible) halo.rotation.z = ambience * 0.1;
       });
       citizens.forEach((update) => update(ambience, px, pz));
+      if (celebration.visible) greet.forEach((update) => update(ambience, px, pz));
     },
     setQuality: (q) => {
       scene.fog = new THREE.Fog("#b8e2f8", 25, q === "low" ? 54 : 85);

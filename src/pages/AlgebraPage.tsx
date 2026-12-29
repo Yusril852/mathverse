@@ -1,3 +1,4 @@
+import { useNexusStage } from "@/game/story/useNexusStory";
 import { chapters, missionCount } from "@/game/story/chapters";
 import { avatarStyle } from "@/game/avatar/style";
 import { QAControls } from "@/components/QAControls";
@@ -168,6 +169,7 @@ export function AlgebraPage({
   const stations: readonly Station[] = statistics ? dataSites : geometry ? sites : algebraSites;
   const { user, isAdmin } = useAuth();
   const uid = user?.uid;
+  const { stage: restoration } = useNexusStage(isAdmin ? undefined : uid);
   const qaTester = useQaTester();
   const [qaOpen, setQaOpen] = useState(false);
   const qaFps = useRef<number | null>(null);
@@ -264,6 +266,9 @@ export function AlgebraPage({
       setError("Mode 3D tidak tersedia. Gunakan peta 2D.");
     }
   }, [mode, input, touch, geometry, statistics, stations, uid, isAdmin, qaTester]);
+  useEffect(() => {
+    game.current?.setNexus(restoration, []);
+  }, [mode, restoration, uid, statistics, geometry]);
   useEffect(() => {
     if (statistics)
       game.current?.setResearch(
