@@ -1,3 +1,4 @@
+import imported from "./imported.json";
 export const slots = {
   head: "Kepala",
   body: "Baju",
@@ -20,7 +21,7 @@ const designs: Record<Slot, [string, string, number, string]> = {
   mount: ["Papan Selancar", "Papan Angkasa", 2000, "Papan hias tanpa perubahan kecepatan"],
   shoes: ["Sepatu Pantai", "Bot Galaksi", 1500, "Sepasang sepatu dengan sol kontras"],
 };
-export const catalog = (Object.keys(slots) as Slot[]).flatMap((slot) => {
+const original = (Object.keys(slots) as Slot[]).flatMap((slot) => {
   const [free, premium, price, description] = designs[slot];
   return [false, true].map((rare) => ({
     id: slot + (rare ? "_prism" : "_free"),
@@ -33,7 +34,8 @@ export const catalog = (Object.keys(slots) as Slot[]).flatMap((slot) => {
     rarity: rare ? "Langka" : "Umum",
   }));
 });
-export type Item = (typeof catalog)[number];
+export type Item = (typeof original)[number] & { model?: string };
+export const catalog: Item[] = [...original, ...(imported as Item[])];
 export const owns = (item: Item, ids: string[]) => !item.price || ids.includes(item.id);
 export function dress(current: Look, item: Item) {
   const next = { ...current };

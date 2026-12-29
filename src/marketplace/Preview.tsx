@@ -31,7 +31,11 @@ export function Preview({ avatar, look }: { avatar: AvatarAppearance; look: Look
       rig.object.rotation.y = (r * Math.PI) / 180;
       renderer.render(scene, camera);
     };
+    let frame = 0;
+    const render = () => { renderer.render(scene, camera); frame = requestAnimationFrame(render); };
+    render();
     return () => {
+      cancelAnimationFrame(frame);
       draw.current = undefined;
       rig.dispose();
       renderer.dispose();
