@@ -141,6 +141,7 @@ export function NexusStory({
             <label>
               Alasan
               <select
+                aria-label="Alasan"
                 required
                 value={answers.alasan ?? ""}
                 onChange={(e) => setAnswers({ ...answers, alasan: e.target.value })}

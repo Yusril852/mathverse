@@ -259,7 +259,7 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     },
     update: (dt, px, pz) => {
       time += dt;
-      teacher.update(dt, time, px, pz);
+      teacher.update(dt, time, px, pz, restoration === 3 && Math.hypot(px, pz) < 10);
       orb.update(dt, time, px, pz);
       markers.update(time);
       const ambience = reduced ? 0 : time;

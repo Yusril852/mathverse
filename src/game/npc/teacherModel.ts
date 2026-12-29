@@ -115,7 +115,7 @@ const angleDelta = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.co
 
 export interface Teacher {
   object: THREE.Group;
-  update: (dt: number, t: number, px: number, pz: number) => void;
+  update: (dt: number, t: number, px: number, pz: number, celebrating?: boolean) => void;
 }
 
 /**
@@ -152,13 +152,13 @@ export function buildTeacher(x: number, z: number, baseYaw: number): Teacher {
   let wave = 0;
   return {
     object: root,
-    update: (dt, t, px, pz) => {
+    update: (dt, t, px, pz, celebrating = false) => {
       const dx = px - x;
       const dz = pz - z;
       const near = Math.hypot(dx, dz) < TEACHER_NEAR;
       const k = Math.min(1, dt * 4);
       root.rotation.y += angleDelta(root.rotation.y, near ? Math.atan2(dx, dz) : baseYaw) * k;
-      wave += ((near ? 1 : 0) - wave) * k;
+      wave += ((near || celebrating ? 1 : 0) - wave) * k;
       const breathe = Math.sin(t * 1.6);
       figure.scale.set(TEACHER_SCALE, TEACHER_SCALE * (1 + 0.012 * breathe), TEACHER_SCALE);
       figure.rotation.z = Math.sin(t * 0.9) * 0.012;
