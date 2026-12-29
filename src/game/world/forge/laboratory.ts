@@ -148,6 +148,8 @@ function scientist(scene: T.Scene) {
   body.box(-0.57, 1.51, 0.64, 0.66, 0.4, 0.05, "#265271", -0.12);
   for (let i = 0; i < 3; i++)
     body.box(-0.8 + i * 0.18, 1.47, 0.68, 0.09, 0.1 + 0.09 * i, 0.04, mint);
+  body.box(0, 1.77, -0.34, 0.53, 0.58, 0.12, cobalt);
+  for (const y of [1.66, 1.78, 1.9]) body.box(0, y, -0.413, 0.33, 0.037, 0.024, aqua);
   body.finish(root, "sigma-coat");
   head.box(0, 0, 0, 1.08, 0.9, 0.72, enamel);
   head.box(0, 0.46, -0.09, 0.82, 0.14, 0.55, steel);

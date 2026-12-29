@@ -6,8 +6,8 @@ import { poseFor } from "./animation";
 const base = { skin: "#f1c27d", shirt: "#22d3ee" };
 
 it("Seragam Harian mempertahankan soket kosmetik dan gerak sendi avatar dasar", () => {
-  const classic = createAvatarRig(base);
-  const daily = createAvatarRig(base, "daily-uniform");
+  const classic = createAvatarRig(base, "classic");
+  const daily = createAvatarRig(base);
   for (const slot of AVATAR_SLOTS) {
     expect(daily.slots[slot].parent?.name).toBe(classic.slots[slot].parent?.name);
     expect(daily.slots[slot].getWorldPosition(new THREE.Vector3()).toArray()).toEqual(
@@ -32,7 +32,7 @@ it("Seragam Harian mempertahankan soket kosmetik dan gerak sendi avatar dasar", 
 });
 
 it("gaya dan warna profil tetap berlaku serta sepatu dan kostum tidak menumpuk", () => {
-  const daily = createAvatarRig(base, "daily-uniform");
+  const daily = createAvatarRig(base);
   daily.setAppearance({
     ...base,
     style: "female",

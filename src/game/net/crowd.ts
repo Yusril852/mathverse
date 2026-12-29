@@ -40,6 +40,7 @@ const box = (w: number, h: number, d: number, x: number, y: number, z: number) =
 
 function colored(geo: THREE.BufferGeometry, color: string): THREE.BufferGeometry {
   const g = geo.toNonIndexed();
+  geo.dispose();
   const c = new THREE.Color(color);
   const arr = new Float32Array(g.getAttribute("position").count * 3);
   for (let i = 0; i < arr.length; i += 3) c.toArray(arr, i);
@@ -49,8 +50,7 @@ function colored(geo: THREE.BufferGeometry, color: string): THREE.BufferGeometry
 
 /**
  * Pemain lain: semua avatar digambar dengan InstancedMesh (lima draw call tetap berapa pun jumlahnya,
- * ditambah bayangan dan paling banyak beberapa label nama). Bentuknya sama dengan avatar sendiri (kulit, kaus,
- * celana, rambut, mata) tanpa slot aksesori.
+ * ditambah bayangan dan paling banyak beberapa label nama). Versi ringan Seragam Harian mempertahankan warna profil yang sudah dibagikan.
  */
 export class RemoteCrowd {
   readonly object = new THREE.Group();
@@ -93,18 +93,67 @@ export class RemoteCrowd {
       this.object.add(m);
       return m;
     };
-    this.torso = make(box(1, 1.1, 0.6, 0, 1.55, 0), lambert());
-    this.head = make(box(0.9, 0.9, 0.9, 0, 0.45, 0), lambert());
-    this.hair = make(
-      mergeGeometries([
-        colored(box(0.96, 0.3, 0.96, 0, 0.85, 0), HAIR),
-        colored(box(0.14, 0.14, 0.05, -0.2, 0.5, 0.46), EYE),
-        colored(box(0.14, 0.14, 0.05, 0.2, 0.5, 0.46), EYE),
-      ]) as THREE.BufferGeometry,
+    const detail = (parts: THREE.BufferGeometry[]) => {
+      const geometry = mergeGeometries(parts)!;
+      parts.forEach((part) => part.dispose());
+      return geometry;
+    };
+    const part = (tint: string, w: number, h: number, d: number, x: number, y: number, z: number) =>
+      colored(box(w, h, d, x, y, z), tint);
+    const cloth = "#e8d8c4";
+    this.torso = make(
+      detail([
+        part("#ffffff", 0.94, 1.04, 0.54, 0, 1.52, 0),
+        part(cloth, 0.86, 0.14, 0.58, 0, 1.91, 0.015),
+        part(cloth, 0.78, 0.065, 0.065, 0, 1.53, 0.28),
+        part(cloth, 0.78, 0.065, 0.065, 0, 1.32, 0.28),
+        part("#a05b48", 0.67, 0.65, 0.21, 0, 1.53, -0.35),
+        part("#d59f78", 0.52, 0.035, 0.025, 0, 1.57, -0.462),
+      ]),
       lambert({ vertexColors: true }),
     );
-    this.arms = make(box(0.35, 1, 0.35, 0, -0.5, 0), lambert(), CAPACITY * 2);
-    this.legs = make(box(0.4, 1, 0.4, 0, -0.5, 0), lambert({ color: PANTS }), CAPACITY * 2);
+    this.head = make(
+      detail([
+        part("#ffffff", 0.82, 0.79, 0.75, 0, 0.44, 0),
+        part("#e1b6aa", 0.65, 0.15, 0.69, 0, 0.17, 0.01),
+        part("#edc1b1", 0.105, 0.14, 0.073, 0, 0.38, 0.394),
+        ...[-1, 1].map((side) => part("#e8c7af", 0.087, 0.175, 0.16, side * 0.43, 0.39, 0)),
+      ]),
+      lambert({ vertexColors: true }),
+    );
+    this.hair = make(
+      detail([
+        part(HAIR, 0.91, 0.21, 0.85, 0, 0.825, -0.005),
+        part(HAIR, 0.89, 0.34, 0.17, 0, 0.61, -0.353),
+        part("#533428", 0.62, 0.06, 0.63, -0.06, 0.942, -0.04),
+        part("#934e42", 0.16, 0.026, 0.015, 0, 0.273, 0.382),
+        ...[-1, 1].flatMap((side) => [
+          part("#fff3de", 0.15, 0.13, 0.021, side * 0.174, 0.46, 0.38),
+          part(EYE, 0.069, 0.105, 0.023, side * 0.162, 0.46, 0.394),
+          part(HAIR, 0.165, 0.033, 0.02, side * 0.17, 0.56, 0.382),
+        ]),
+      ]),
+      lambert({ vertexColors: true }),
+    );
+    this.arms = make(
+      detail([
+        part(cloth, 0.34, 0.42, 0.35, 0, -0.16, 0),
+        part("#d7c1b1", 0.345, 0.055, 0.355, 0, -0.371, 0),
+        part("#ffffff", 0.25, 0.4, 0.25, 0, -0.588, 0),
+        part("#e9cbbb", 0.27, 0.22, 0.26, 0, -0.88, 0.011),
+      ]),
+      lambert({ vertexColors: true }),
+      CAPACITY * 2,
+    );
+    this.legs = make(
+      detail([
+        part(PANTS, 0.396, 0.79, 0.41, 0, -0.396, 0),
+        part("#242936", 0.42, 0.175, 0.58, 0, -0.88, 0.074),
+        part("#ddd8cb", 0.427, 0.048, 0.59, 0, -0.976, 0.074),
+      ]),
+      lambert({ vertexColors: true }),
+      CAPACITY * 2,
+    );
     this.shadow = make(
       new THREE.CircleGeometry(0.75, 14).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({

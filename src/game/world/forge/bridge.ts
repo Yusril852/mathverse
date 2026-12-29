@@ -42,6 +42,8 @@ function engineer(scene: T.Scene) {
   b.disc(-0.89, 1.12, 0.64, 0.39, 0.4, ink);
   b.disc(-0.89, 1.12, 0.86, 0.3, 0.1, amber);
   b.disc(-0.89, 1.12, 0.94, 0.14, 0.08, steel);
+  b.box(0, 1.23, -0.5, 0.75, 0.58, 0.13, iron);
+  for (const s of [-1, 1]) b.box(s * 0.27, 1.23, -0.578, 0.105, 0.37, 0.042, amber);
   b.finish(root, "delta-vest");
   const reel = kit();
   reel.box(0.5, 0, 0, 1, 0.13, 0.04, gold);

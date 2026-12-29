@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { TEACHER_NAME } from "./teacherData";
 
@@ -37,9 +38,21 @@ const BODY: Part[] = [
   [0.37, 0.85, 0.37, -0.7, 1.58, 0, C.shirt],
   [0.35, 0.25, 0.35, -0.7, 1.03, 0, C.skin],
   [0.9, 0.9, 0.9, 0, 2.55, 0, C.skin],
-  [0.96, 0.3, 0.96, 0, 2.95, 0, C.hair],
-  [0.14, 0.14, 0.05, -0.2, 2.6, 0.46, C.eye],
-  [0.14, 0.14, 0.05, 0.2, 2.6, 0.46, C.eye],
+  [0.93, 0.24, 0.95, 0, 2.97, 0, C.hair],
+  [0.86, 0.38, 0.19, 0, 2.72, -0.407, C.hair],
+  [0.56, 0.068, 0.64, -0.04, 3.09, -0.07, "#3d2821"],
+  [0.15, 0.13, 0.09, 0, 2.49, 0.46, "#c39573"],
+  [0.18, 0.034, 0.025, 0, 2.36, 0.458, "#88574d"],
+  [0.102, 0.185, 0.157, 0.46, 2.52, -0.022, C.skin],
+  [0.102, 0.185, 0.157, -0.46, 2.52, -0.022, C.skin],
+  [0.185, 0.15, 0.037, -0.2, 2.6, 0.453, C.plate],
+  [0.185, 0.15, 0.037, 0.2, 2.6, 0.453, C.plate],
+  [0.19, 0.044, 0.047, -0.2, 2.746, 0.45, C.hair],
+  [0.19, 0.044, 0.047, 0.2, 2.746, 0.45, C.hair],
+  [0.76, 0.063, 0.036, 0, 1.88, -0.3, C.shirtDark],
+  [0.046, 0.65, 0.026, 0, 1.49, -0.3, C.shirtDark],
+  [0.08, 0.116, 0.026, -0.19, 2.6, 0.479, C.eye],
+  [0.08, 0.116, 0.026, 0.19, 2.6, 0.479, C.eye],
 ];
 
 // Lengan kanan terpisah (berputar dari bahu) agar bisa melambai.
@@ -57,7 +70,7 @@ let label: THREE.SpriteMaterial | null = null;
 function merge(parts: Part[], dx = 0, dy = 0): THREE.BufferGeometry {
   const color = new THREE.Color();
   const geos = parts.map(([w, h, d, x, y, z, c]) => {
-    const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
+    const g = new RoundedBoxGeometry(w, h, d, 1, Math.min(w, h, d) * 0.14);
     g.translate(x + dx, y + dy, z);
     color.set(c);
     const n = g.getAttribute("position").count;

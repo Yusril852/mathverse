@@ -43,6 +43,8 @@ export function technician(scene: T.Scene) {
   body.box(-0.67, 0.94, 0.03, 0.23, 0.39, 0.27, steel, -0.21);
   body.box(-0.69, 0.73, 0.13, 0.27, 0.32, 0.29, ink);
   body.box(0, 1.37, 0, 0.52, 0.26, 0.49, steel);
+  body.box(0, 0.97, -0.32, 0.62, 0.39, 0.15, iron);
+  for (const x of [-0.17, 0, 0.17]) body.box(x, 0.99, -0.407, 0.077, 0.19, 0.035, amber);
   body.finish(root, "vara-suit");
   head.box(0, 0, 0, 1.21, 0.87, 0.84, ivory);
   head.box(0, 0, 0.43, 1.05, 0.62, 0.09, dark);

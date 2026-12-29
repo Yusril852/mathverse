@@ -40,7 +40,7 @@ const HAIR = "#3b2a1a";
 /** Avatar voxel dasar (1 set pakaian gratis). Tinggi ±3,1 satuan, menghadap +z, titik asal di telapak kaki. */
 export function createAvatarRig(
   appearance: AvatarAppearance,
-  visual: "classic" | "daily-uniform" = "classic",
+  visual: "classic" | "daily-uniform" = "daily-uniform",
 ): AvatarRig {
   const geos: THREE.BufferGeometry[] = [];
   const mats = {
