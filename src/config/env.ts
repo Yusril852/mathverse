@@ -56,4 +56,6 @@ export const sandboxWorkerOrigin = showPaymentsSandbox
       : null
   : null;
 
+export const sandboxAvatarQa =
+  !!sandboxWorkerOrigin && import.meta.env.VITE_PAYMENTS_QA_AVATAR === "true";
 export const adultPaymentsQa = showPaymentsSandbox && import.meta.env.MODE === "payments-qa";

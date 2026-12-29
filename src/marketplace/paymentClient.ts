@@ -1,4 +1,5 @@
 import type { User } from "firebase/auth";
+import type { Look } from "./catalog";
 
 type UserToken = Pick<User, "getIdToken">;
 export type OrderState = "creating" | "pending" | "settled" | "failed" | "expired" | "refunded";
@@ -33,12 +34,15 @@ export function paymentClient(base: string, user: UserToken) {
       redirect: "error",
       signal: AbortSignal.timeout(12000),
     });
+    if (response.status === 204) return undefined as T;
     const data = await response.json();
     if (!response.ok)
       throw new PaymentError(typeof data.error === "string" ? data.error : "unavailable");
     return data as T;
   }
   return {
+    outfit: () => call<{ skus: string[]; look: Look }>("/v1/avatar-outfit"),
+    saveOutfit: (look: Look) => call<void>("/v1/avatar-outfit", { body: look }),
     inventory: () => call<{ skus: string[] }>("/v1/entitlements"),
     consents: () => call<{ consents: Consent[] }>("/v1/consents"),
     request: (sku: string) => call<Consent>("/v1/consents", { body: { sku } }),

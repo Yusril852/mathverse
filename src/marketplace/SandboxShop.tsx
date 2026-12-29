@@ -2,10 +2,18 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } fr
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { requireFirebase } from "@/firebase/app";
-import { adultPaymentsQa, sandboxWorkerOrigin } from "@/config/env";
-import { catalog, type Item, type Look } from "./catalog";
+import { adultPaymentsQa, sandboxAvatarQa, sandboxWorkerOrigin } from "@/config/env";
+import { catalog, dress, sanitize, type Item, type Look } from "./catalog";
 import { PaymentError, paymentClient, qrImageUrl, type Consent } from "./paymentClient";
 import { Studio } from "./Shop";
+import { AvatarGameQa } from "./AvatarGameQa";
+
+function combineLook(free: Look, paid: Look, skus: string[]) {
+  const verified = sanitize(paid, skus);
+  return catalog
+    .filter((item) => item.price > 0 && verified[item.slot] === item.id)
+    .reduce(dress, free);
+}
 
 const consentLabel = {
   requested: "Menunggu persetujuan wali",
@@ -102,6 +110,10 @@ export function SandboxShop() {
 function Session({ user, worker }: { user: User; worker: string }) {
   const client = useMemo(() => paymentClient(worker, user), [worker, user]);
   const [owned, setOwned] = useState<string[]>();
+  const [paidLook, setPaidLook] = useState<Look>({});
+  const [gameOpen, setGameOpen] = useState(() => sandboxAvatarQa && location.hash === "#game-qa");
+  const [gameLook, setGameLook] = useState<Look>(() => sanitize(readLook(user.uid), []));
+  const gameRead = useRef(0);
   const [consents, setConsents] = useState<Consent[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -111,12 +123,42 @@ function Session({ user, worker }: { user: User; worker: string }) {
   const mounted = useRef(false);
   const load = useCallback(async () => {
     const request = ++version.current;
-    const [{ skus }, next] = await Promise.all([client.inventory(), client.consents()]);
+    const [wardrobe, next] = await Promise.all([
+      sandboxAvatarQa
+        ? client.outfit()
+        : client.inventory().then(({ skus }) => ({ skus, look: {} })),
+      client.consents(),
+    ]);
     if (mounted.current && version.current === request) {
-      setOwned(skus);
+      setOwned(wardrobe.skus);
+      setPaidLook(wardrobe.look);
       setConsents(next.consents);
     }
   }, [client]);
+  const refreshGame = useCallback(async () => {
+    const request = ++gameRead.current;
+    const free = sanitize(readLook(user.uid), []);
+    setGameLook(free);
+    try {
+      const { skus, look } = await client.outfit();
+      if (gameRead.current === request) setGameLook(combineLook(free, look, skus));
+    } catch {
+      // The free outfit stays available while the Worker is unreachable.
+    }
+  }, [client, user.uid]);
+  useEffect(() => {
+    if (!gameOpen) return;
+    const onVisible = () => {
+      if (!document.hidden) void refreshGame();
+    };
+    void refreshGame();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      gameRead.current++;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [gameOpen, refreshGame]);
+
   useEffect(() => {
     mounted.current = true;
     void load().catch(() => {
@@ -171,32 +213,70 @@ function Session({ user, worker }: { user: User; worker: string }) {
     });
   }
 
+  function openGame(open: boolean) {
+    history.replaceState(null, "", open ? "#game-qa" : location.pathname + location.search);
+    setGameOpen(open);
+    if (!open) {
+      setOwned(undefined);
+      void load().catch(() => setMessage("Daftar Sandbox belum dapat dimuat."));
+    }
+  }
+  if (gameOpen)
+    return <AvatarGameQa look={gameLook} close={() => openGame(false)} revalidate={refreshGame} />;
+
+  const gameButton = sandboxAvatarQa && (
+    <button type="button" onClick={() => openGame(true)}>
+      Masuk game 3D QA
+    </button>
+  );
   const signOutButton = (
     <button onClick={() => void signOut(requireFirebase().auth)}>Keluar dari akun QA</button>
   );
   if (!owned) {
     return (
       <main className="studio">
-        <div className="tools">{signOutButton}</div>
-        <p role="status">{busy || !message ? "Memuat inventaris Sandbox?" : message}</p>
-        {message && !busy && (
-          <button onClick={() => void action(async () => {})}>Coba lagi</button>
-        )}
+        <div className="tools">
+          {signOutButton}
+          {gameButton}
+        </div>
+        <p role="status">{busy || !message ? "Memuat inventaris Sandbox…" : message}</p>
+        {message && !busy && <button onClick={() => void action(async () => {})}>Coba lagi</button>}
       </main>
     );
   }
   return (
     <main className="studio">
-      <div className="tools">{signOutButton}</div>
+      <div className="tools">
+        {signOutButton}
+        {gameButton}
+      </div>
       <Studio
         uid={user.uid}
-        data={{ owned, look: readLook(user.uid), avatar: DEFAULT_AVATAR_CONFIG }}
+        data={{
+          owned,
+          look: sandboxAvatarQa
+            ? combineLook(sanitize(readLook(user.uid), []), paidLook, owned)
+            : readLook(user.uid),
+          avatar: DEFAULT_AVATAR_CONFIG,
+        }}
         saveLook={async (look) => {
-          localStorage.setItem("mathverse-payments-look:" + user.uid, JSON.stringify(look));
+          if (sandboxAvatarQa) {
+            const paid: Look = {};
+            for (const item of catalog) {
+              if (item.price > 0 && look[item.slot] === item.id) paid[item.slot] = item.id;
+            }
+            await client.saveOutfit(paid);
+            setPaidLook(paid);
+          }
+          localStorage.setItem(
+            "mathverse-payments-look:" + user.uid,
+            JSON.stringify(sandboxAvatarQa ? sanitize(look, []) : look),
+          );
         }}
         sandbox={{
           busy,
           adult: adultPaymentsQa,
+          canRequest: () => !sandboxAvatarQa,
           request: (item: Item) =>
             adultPaymentsQa
               ? startAdult(item.id)

@@ -61,6 +61,7 @@ export function Studio({
   sandbox?: {
     adult?: boolean;
     busy: boolean;
+    canRequest?: (item: Item) => boolean;
     request: (item: Item) => Promise<void>;
     panel: ReactNode;
   };
@@ -193,7 +194,8 @@ export function Studio({
                       {on ? "Lepas" : "Pakai"}
                     </button>
                   ) : (
-                    sandbox && (
+                    sandbox &&
+                    (sandbox.canRequest?.(i) ?? true) && (
                       <button
                         disabled={sandbox.busy || !i.available}
                         onClick={() => void sandbox.request(i)}

@@ -1,3 +1,4 @@
+import { avatarOutfit, saveAvatarOutfit } from "./avatar";
 import { DEMO_PROJECT, requireUid, type AuthConfig } from "./auth";
 import {
   CONSENT_ID,
@@ -27,6 +28,7 @@ export interface Env extends AuthConfig {
   PAYMENTS_QA_ADULT_UID?: string;
   PAYMENTS_QA_WEBHOOK_URL?: string;
   PAYMENTS_QA_EXPIRES_AT?: string;
+  PAYMENTS_QA_AVATAR_ENABLED?: string;
   MIDTRANS_SERVER_KEY?: string;
   MIDTRANS_SIGNATURE_SECRET_KEY?: string;
 }
@@ -66,6 +68,7 @@ export default {
         return uid;
       };
       const checkoutPath = path === "/v1/checkout";
+      const avatarPath = env.PAYMENTS_QA_AVATAR_ENABLED === "true" && path === "/v1/avatar-outfit";
       const inventoryPath = path === "/v1/entitlements";
       const consentPath = path === "/v1/consents";
       const webhookPath = path === "/v1/webhooks/midtrans";
@@ -74,7 +77,7 @@ export default {
       if (
         method === "OPTIONS" &&
         origin &&
-        (checkoutPath || inventoryPath || orderPath || consentPath || decision)
+        (checkoutPath || avatarPath || inventoryPath || orderPath || consentPath || decision)
       ) {
         headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key");
@@ -133,6 +136,14 @@ export default {
           ),
         );
       }
+      if (avatarPath && (method === "GET" || method === "POST")) {
+        const uid = await authorizedUid();
+        if (method === "POST") {
+          await saveAvatarOutfit(env.DB, uid, await readObject(request, 1024));
+          return new Response(null, { headers, status: 204 });
+        }
+        return json(await avatarOutfit(env.DB, uid));
+      }
       if (checkoutPath && method === "POST") {
         const guardian = await authorizedUid();
         const id = request.headers.get("Idempotency-Key");
@@ -141,6 +152,8 @@ export default {
         if (Object.keys(body).length !== 1 || typeof body.sku !== "string") {
           throw new ApiError(400, "invalid_checkout");
         }
+        if (env.PAYMENTS_QA_AVATAR_ENABLED === "true")
+          throw new ApiError(403, "qa_checkout_disabled");
         const consent = adultUid
           ? { recipient_uid: guardian, sku: body.sku, adultRetryKey: id }
           : await guardianConsent(env.DB, id, guardian);

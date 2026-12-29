@@ -125,3 +125,29 @@ Perbaikan terbatas pada Creator Shop Sandbox. Shop sebelumnya merender dengan da
 Worker publik dan preview dinonaktifkan, HTTP 404 dikonfirmasi, dan Hosting lokal dihentikan. Tidak ada checkout baru atau perubahan URL webhook default Midtrans. D1 QA dipertahankan sebagai bukti.
 
 **NO-GO untuk integrasi final.** Refund dan pencabutan hak merchant sudah lulus. Bukti visual merchant untuk equip/reload pada build perbaikan belum tersedia. Pengukuran CPU replay memenuhi target, sementara penyebab lonjakan historis dan CPU pada settlement pertama masih terbuka. Integrasi avatar game utama memerlukan persetujuan terpisah.
+
+## Avatar pemain sendiri pada game 3D QA
+
+Implementasi dari `b16e12a` menambahkan `GET` dan `POST /v1/avatar-outfit`. Worker mengambil UID dari Firebase ID token. Simpan outfit berbayar dengan mencocokkan slot katalog dan entitlement aktif dalam satu pernyataan D1. Referensi order pada pilihan equip mencegah outfit dari order yang direfund muncul lagi, termasuk setelah SKU yang sama dibeli ulang. Outfit gratis QA tetap di penyimpanan browser dan menjadi fallback jika Worker gagal. Flag frontend `VITE_PAYMENTS_QA_AVATAR` berlaku pada build pembayaran QA. Flag Worker `PAYMENTS_QA_AVATAR_ENABLED` membuka endpoint outfit dan menutup checkout selama QA avatar.
+
+Game QA memakai engine 3D, avatar pemain, Central Hub, dan portal kerajaan yang dipakai game. Pemain mulai di depan portal Aljabar untuk QA. Pilihan berbayar dibaca ulang saat membuka game, reload, berpindah dunia, atau kembali ke tab. Jalur ini tidak memuat progres, inventaris sekolah, roster, nilai, atau presence. Rules Firebase tetap sama dan pembelian pilot sekolah tetap nonaktif. Tampilan pemain lain berada di luar lingkup.
+
+| Status | Pemeriksaan lokal |
+| --- | --- |
+| PASS | Worker typecheck dan build. Regresi baru Miniflare menguji flag, blokir checkout, isolasi UID, validasi slot, penggantian atomik, refund, pembelian ulang, dan pelepasan outfit. |
+| PASS | Typecheck, 335 unit test aplikasi, build utama, build `payments-qa`, dan 59 tes rules pada emulator. Bukti QA lama dipertahankan. |
+| PASS | Chrome memakai engine game 3D dengan jaringan sintetis. Zirah terlihat setelah reload di Central Hub dan setelah interaksi portal Aljabar. Saat Worker tidak tersedia, zirah berbayar hilang dari tampilan dan avatar dasar tetap berjalan. [Reload di Central Hub](qa-avatar-reload-fixture.png) · [Setelah portal Aljabar](qa-avatar-portal-fixture.png) |
+
+### CPU settlement pertama dari riwayat merchant
+
+Midtrans GET Status mencatat waktu settlement Zirah Berlian 29 Desember 2026 pukul 18.45.41 WIB. Pada detik yang sama, webhook historis HTTP 200 pukul 11.45.41.782 UTC memakai **2 ms CPU**, outcome `ok`. D1 mencatat `sync_after = 0` dan entitlement diberikan sebelum rekonsiliasi manual. Ini satu sampel historis yang dikorelasikan berdasarkan waktu, dengan resolusi waktu Midtrans satu detik. Log Worker historis tidak mencatat ID order. Dua invokasi 16 ms bertepatan dengan jendela checkout, sebelum settlement terkait. Dataset replay 48 permintaan tetap terpisah. Pengukuran settlement pertama pada versi Worker terbaru **NOT RUN**, sesuai persetujuan yang hanya mencakup endpoint QA. [Waktu pada GET Status Midtrans](https://docs.midtrans.com/docs/get-status-api-requests)
+
+### Hasil merchant dan penutupan endpoint
+
+**PASS avatar game 3D.** Worker QA versi `9eeb58a2-d75a-4edd-af4c-eadf4f6595a3` memakai migrasi `0003_avatar_outfits.sql` di D1 QA. Worker menerima `POST /v1/avatar-outfit` (HTTP 204) dan pembacaan berikutnya berhasil (HTTP 200). D1 menunjukkan Zirah Berlian dari order merchant `settled` dengan tepat satu entitlement dan pilihan equip yang menunjuk ke order tersebut. Jaket Aurora berstatus `refunded` dengan nol entitlement dan nol equip.
+
+Penguji mengonfirmasi Zirah Berlian terlihat pada avatar di game 3D setelah reload dan setelah masuk portal Aljabar. Jaket Aurora tidak tersedia. Bukti merchant berupa konfirmasi visual penguji yang dicocokkan dengan Worker Logs dan D1. Tangkapan layar di atas berasal dari uji Chrome sintetis.
+
+Endpoint publik dan preview QA dinonaktifkan. HTTP 404 terverifikasi dan Hosting lokal dihentikan. Tidak ada checkout baru dan URL webhook default merchant tetap sama. D1 QA dipertahankan untuk bukti.
+
+**GO untuk integrasi avatar pemain sendiri di QA. NO-GO untuk rilis final.** Sebelum rilis, ukur settlement pertama pada build tujuan dengan checkout Sandbox baru yang disetujui terpisah. Pisahkan sampel settlement pertama dari pending, replay, dan refund. Laporkan p50, p95, maksimum, serta `exceededCpu` setelah sampel memadai. Persetujuan wali yang diverifikasi server dan batas aktivasi pilot sekolah tetap merupakan syarat rilis. Penggunaan Firebase tetap Spark.

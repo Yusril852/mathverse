@@ -55,6 +55,11 @@ export default defineConfig(({ mode }) => {
         PAYMENTS_QA_ADULT_UID: bindings.text(sandbox ? adultUid : ""),
         PAYMENTS_QA_EXPIRES_AT: bindings.text(sandbox ? expiresAt : ""),
         PAYMENTS_QA_WEBHOOK_URL: bindings.text(sandbox ? notifyUrl : ""),
+        PAYMENTS_QA_AVATAR_ENABLED: bindings.text(
+          (local || sandbox) && process.env.PAYMENTS_QA_AVATAR_ENABLED === "true"
+            ? "true"
+            : "false",
+        ),
         MIDTRANS_SERVER_KEY: bindings.secret(),
         MIDTRANS_SIGNATURE_SECRET_KEY: bindings.secret(),
       },

@@ -11,7 +11,7 @@ import { convertV4MiniflareOptions, Miniflare, Response as WorkerResponse } from
 const bundle = fileURLToPath(
   new URL("../.cloudflare/output/v1/workers/default/bundle/index.js", import.meta.url),
 );
-const migrations = ["0001_payments", "0002_guardian_consent"];
+const migrations = ["0001_payments", "0002_guardian_consent", "0003_avatar_outfits"];
 async function migrate(target) {
   for (const name of migrations) {
     const sql = await readFile(new URL("../migrations/" + name + ".sql", import.meta.url), "utf8");
@@ -120,6 +120,11 @@ before(async () => {
       inspectorPort: 0,
       workers: [
         workerOptions({ name: "payments", outboundService: provider, tails: ["metrics"] }),
+        workerOptions({
+          name: "avatar",
+          outboundService: provider,
+          bindings: { ...workerOptions().bindings, PAYMENTS_QA_AVATAR_ENABLED: "true" },
+        }),
         {
           name: "metrics",
           modules: true,
@@ -159,19 +164,24 @@ after(async () => {
 
 async function request(
   path,
-  { auth, method = "GET", body, idempotency, metric, from = origin } = {},
+  { auth, method = "GET", body, idempotency, metric, from = origin, worker } = {},
 ) {
   const headers = { "Content-Type": "application/json" };
   if (from) headers.Origin = from;
   if (auth) headers.Authorization = "Bearer " + auth;
   if (idempotency) headers["Idempotency-Key"] = idempotency;
   if (metric) headers["X-QA-Request"] = metric;
-  const response = await mf.dispatchFetch(api + path, {
+  const dispatch = worker ? worker.fetch.bind(worker) : mf.dispatchFetch.bind(mf);
+  const response = await dispatch(api + path, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  return { status: response.status, headers: response.headers, data: await response.json() };
+  return {
+    status: response.status,
+    headers: response.headers,
+    data: response.status === 204 ? null : await response.json(),
+  };
 }
 
 const openCheckout = (sku, idempotency, auth = guardian, metric) =>
@@ -218,6 +228,61 @@ const webhook = (id, fields = {}, metric) => {
     .digest("hex");
   return request("/v1/webhooks/midtrans", { method: "POST", body: tx, from: null, metric });
 };
+
+test("avatar QA outfit is UID-scoped, atomic and revoked on refund", async () => {
+  const owner = await token("synthetic-avatar-owner");
+  const worker = await mf.getWorker("avatar");
+  async function settle(sku, amount) {
+    const id = "mv14-" + randomUUID().replaceAll("-", "");
+    await db
+      .prepare(
+        "INSERT INTO orders (order_id, uid, sku, idempotency_key, amount_idr) VALUES (?, ?, ?, ?, ?)",
+      )
+      .bind(id, "synthetic-avatar-owner", sku, id, amount)
+      .run();
+    await db.prepare("UPDATE orders SET state = 'settled' WHERE order_id = ?").bind(id).run();
+    return id;
+  }
+  const path = "/v1/avatar-outfit";
+  const outfit = (auth) => request(path, { auth, worker });
+  const equip = (auth, body) => request(path, { auth, body, method: "POST", worker });
+  assert.equal((await request(path, { auth: owner })).status, 404);
+  assert.equal(
+    (
+      await request("/v1/checkout", {
+        auth: owner,
+        worker,
+        body: { sku: "head_prism" },
+        method: "POST",
+        idempotency: randomUUID(),
+      })
+    ).status,
+    403,
+  );
+  const id = await settle("armor_prism", 2000);
+  await settle("costume_prism", 2000);
+  assert.equal((await outfit()).status, 401);
+  assert.equal((await equip(bob, { armor: "armor_prism" })).status, 403);
+  assert.equal((await equip(owner, { uid: "synthetic-bob" })).status, 400);
+  assert.equal((await equip(owner, { head: "armor_prism" })).status, 400);
+  assert.equal((await equip(owner, { armor: "armor_free" })).status, 400);
+  assert.equal(
+    (await equip(owner, { armor: "armor_prism", costume: "costume_prism" })).status,
+    400,
+  );
+  assert.equal((await equip(owner, { armor: "armor_prism" })).status, 204);
+  assert.equal((await equip(owner, { armor: "armor_prism", head: "head_prism" })).status, 403);
+  assert.deepEqual((await outfit(owner)).data.look, { armor: "armor_prism" });
+  assert.deepEqual((await outfit(bob)).data, { skus: [], look: {} });
+  await db.prepare("UPDATE orders SET state = 'refunded' WHERE order_id = ?").bind(id).run();
+  assert.equal((await equip(owner, { armor: "armor_prism" })).status, 403);
+  assert.deepEqual((await outfit(owner)).data, { skus: ["costume_prism"], look: {} });
+  await settle("armor_prism", 2000);
+  assert.deepEqual((await outfit(owner)).data.look, {});
+  assert.equal((await equip(owner, { costume: "costume_prism" })).status, 204);
+  assert.equal((await equip(owner, {})).status, 204);
+  assert.deepEqual((await outfit(owner)).data.look, {});
+});
 
 test("token validation and isolation between users and products", async () => {
   const expired = await token("expired", { exp: 1 });
