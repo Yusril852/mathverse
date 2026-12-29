@@ -24,6 +24,7 @@ async function migrate(target) {
   }
 }
 const key = "SB-Mid-server-synthetic-fixture";
+const notificationKey = randomUUID();
 const qaGuardian = "synthetic-guardian";
 const project = "mathverse-payments-qa-fixture";
 const origin = "http://127.0.0.1:5100";
@@ -74,6 +75,7 @@ function workerOptions(overrides = {}) {
     bindings: {
       APP_ORIGIN: origin,
       MIDTRANS_SERVER_KEY: key,
+      MIDTRANS_SIGNATURE_SECRET_KEY: notificationKey,
       FIREBASE_PROJECT_ID: project,
       PAYMENTS_SANDBOX_ENABLED: "true",
     },
@@ -214,7 +216,7 @@ const order = (id, auth = alice) => request("/v1/orders/" + id, { auth });
 const webhook = (id, fields = {}, metric) => {
   const tx = { ...fakeMidtrans.get(id), ...fields };
   tx.signature_key ??= createHash("sha512")
-    .update(tx.order_id + tx.status_code + tx.gross_amount + key)
+    .update(tx.order_id + tx.status_code + tx.gross_amount + notificationKey)
     .digest("hex");
   return request("/v1/webhooks/midtrans", { method: "POST", body: tx, from: null, metric });
 };
@@ -371,10 +373,24 @@ test("deny and expiry never grant a cosmetic; authenticated refresh reconciles m
   assert.deepEqual(await inventory(), ["head_prism"]);
 });
 
+test("webhook fails closed when only the API Server Key is configured", async (t) => {
+  const options = workerOptions();
+  delete options.bindings.MIDTRANS_SIGNATURE_SECRET_KEY;
+  const isolated = new Miniflare(convertV4MiniflareOptions(options));
+  t.after(() => isolated.dispose());
+  const response = await isolated.dispatchFetch(api + "/v1/webhooks/midtrans", {
+    method: "POST",
+    body: "{}",
+  });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "sandbox_signature_unconfigured");
+});
+
 test("webhook signature, stored amount, and authoritative provider fields", async () => {
   const {
     data: { orderId: id },
   } = await checkout("costume_prism");
+  const beforeInventory = await inventory();
   const calls = statusQueries;
   assert.equal((await webhook(id, { signature_key: "0".repeat(128) })).status, 401);
   assert.equal((await webhook(id, { gross_amount: "1.00" })).data.error, "amount_mismatch");
@@ -400,13 +416,13 @@ test("webhook signature, stored amount, and authoritative provider fields", asyn
     assert.equal((await webhook(id, { [field]: previous })).status, 409);
     tx[field] = previous;
   }
-  assert.deepEqual(await inventory(), ["head_prism"]);
+  assert.deepEqual(await inventory(), beforeInventory);
   assert.equal((await webhook(id)).status, 200);
-  assert.deepEqual(await inventory(), ["costume_prism", "head_prism"]);
+  assert.deepEqual(await inventory(), [...beforeInventory, "costume_prism"].sort());
   tx.transaction_status = "refund";
   assert.equal((await webhook(id)).status, 200);
   assert.equal((await order(id)).data.state, "refunded");
-  assert.deepEqual(await inventory(), ["head_prism"]);
+  assert.deepEqual(await inventory(), beforeInventory);
 });
 
 test("retries a lost provider response without charging again", async () => {

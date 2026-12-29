@@ -22,6 +22,7 @@ export interface Env extends AuthConfig {
   APP_ORIGIN: string;
   PAYMENTS_SANDBOX_ENABLED?: string;
   MIDTRANS_SERVER_KEY?: string;
+  MIDTRANS_SIGNATURE_SECRET_KEY?: string;
 }
 
 function sandboxKey(env: Env) {
@@ -67,7 +68,12 @@ export default {
       }
       if (webhookPath && method === "POST") {
         const key = sandboxKey(env);
-        const notification = await verifyNotification(await readObject(request, 8192), key);
+        const signatureSecret = env.MIDTRANS_SIGNATURE_SECRET_KEY;
+        if (!signatureSecret) throw new ApiError(503, "sandbox_signature_unconfigured");
+        const notification = await verifyNotification(
+          await readObject(request, 8192),
+          signatureSecret,
+        );
         const order = await orderById(env.DB, notification.orderId);
         if (!order || !order.consent_id) throw new ApiError(404, "order_not_found");
         if (notification.amount !== order.amount_idr) throw new ApiError(409, "amount_mismatch");

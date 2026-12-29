@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => {
           (local || sandbox) && process.env.PAYMENTS_SANDBOX_ENABLED === "true" ? "true" : "false",
         ),
         MIDTRANS_SERVER_KEY: bindings.secret(),
+        MIDTRANS_SIGNATURE_SECRET_KEY: bindings.secret(),
       },
     },
   };

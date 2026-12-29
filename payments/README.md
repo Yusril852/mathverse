@@ -36,7 +36,7 @@ npm --prefix payments run dev
 
 Buka Hosting pada `http://127.0.0.1:5100`. Script seed memasangkan `recipient.qa@example.test` dan `guardian.qa@example.test` di D1 lokal. Keduanya memakai kata sandi fixture yang didefinisikan di `seed-local-qa.mjs`. Gunakan dua profil browser untuk menguji peran terpisah.
 
-Untuk QA gateway, simpan server key merchant Sandbox sebagai `MIDTRANS_SERVER_KEY` di `payments/.dev.vars.development` dan restart Worker. File tersebut diabaikan Git dan diblokir dari penyajian Vite. `VITE_*` bersifat publik dan hanya memuat flag serta URL Worker. Tanpa key merchant, persetujuan dapat diuji dan checkout berhenti dengan `sandbox_unconfigured`. Checkout mengarah ke `https://api.sandbox.midtrans.com`. [Variabel development dan secrets Cloudflare](https://developers.cloudflare.com/cf/projects/) · [QRIS Core API Sandbox](https://docs.midtrans.com/reference/qris)
+Untuk QA gateway, simpan Server Key dan Signature Secret Key dari merchant Sandbox sebagai `MIDTRANS_SERVER_KEY` dan `MIDTRANS_SIGNATURE_SECRET_KEY` di `payments/.dev.vars.development`, lalu restart Worker. File tersebut diabaikan Git dan diblokir dari penyajian Vite. `VITE_*` bersifat publik dan hanya memuat flag serta URL Worker. Tanpa Server Key, checkout berhenti dengan `sandbox_unconfigured`. Tanpa Signature Secret Key, webhook berhenti dengan `sandbox_signature_unconfigured`. Checkout mengarah ke `https://api.sandbox.midtrans.com`. [Variabel development dan secrets Cloudflare](https://developers.cloudflare.com/cf/projects/) · [QRIS Core API Sandbox](https://docs.midtrans.com/reference/qris)
 
 ## Persetujuan dan checkout
 
@@ -55,7 +55,7 @@ Untuk QA gateway, simpan server key merchant Sandbox sebagai `MIDTRANS_SERVER_KE
 | `GET /v1/entitlements` | Akun terautentikasi membaca inventaris sendiri. |
 | `POST /v1/webhooks/midtrans` | Notifikasi merchant yang lolos signature dan pencocokan transaksi. |
 
-## Deployment QA sementara yang disetujui
+## Deployment QA sementara yang ditunda
 
 Gunakan mode `sandbox-qa` di Cloudflare dengan satu Worker Free `mathverse-payments-qa-phase14c`, ID D1 baru khusus QA, dan satu project Firebase Spark khusus dengan ID `mathverse-payments-qa-<suffix>`. Verifikasi paket Free dan akses akun sebelum provisioning. Isi `PAYMENTS_D1_DATABASE_ID`, `PAYMENTS_FIREBASE_PROJECT_ID`, dan `PAYMENTS_APP_ORIGIN` di environment lokal. Mode ini menolak ID D1 lokal, project pilot, dan origin yang tidak sesuai. Tetapkan `PAYMENTS_SANDBOX_ENABLED=true` hanya setelah pasangan QA disiapkan. Build frontend terpisah memakai mode `payments-qa`, Firebase Web config QA, flag publik, dan URL `workers.dev` Worker QA. Dari folder `payments/`, gunakan `npm exec -- cf deploy --mode sandbox-qa --secrets-file .dev.vars.development` setelah CLI login dan akses, binding, serta akun QA terverifikasi. [Panduan proyek Cloudflare](https://developers.cloudflare.com/cf/projects/)
 
@@ -70,3 +70,5 @@ Jalankan `npm run typecheck`, `npm test`, `npm run build`, `npm run test:rules`,
 Typecheck, build pilot dan demo, 332 unit test aplikasi dan 3 tes simulasi historis yang dipulihkan, 59 tes rules, build mode Cloudflare QA dengan binding fixture, dan migrasi D1 lokal lulus. Smoke test Chrome lulus untuk outfit gratis yang tetap tersimpan, alur persetujuan dua akun, QR yang dibatasi ke wali, dan perlindungan file berpola secret.
 
 Suite Worker menjalankan 8 skenario dengan fixture Midtrans dan Auth Emulator. Rerata CPU JavaScript handler lokal untuk 30 request per jalur adalah 0,38 ms checkout, 0,22 ms webhook, dan 0,15 ms inventaris. Tail Workerd lokal melaporkan nol untuk semua sampel. Pemeriksaan D1 pascainterupsi tidak menemukan migrasi tertunda dan `PRAGMA quick_check` mengembalikan `ok`. Transaksi gateway Sandbox merchant, webhook autentik, serta CPU Workers Free masih menunggu konfigurasi akses dan secret merchant pada saat runbook ini disusun.
+
+Lihat [checklist finishing](FINISHING.md) untuk prasyarat merchant dan deployment QA.

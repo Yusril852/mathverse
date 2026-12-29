@@ -87,7 +87,10 @@ export async function charge(order: ProviderOrder, key: string) {
   return validated(payload, order);
 }
 
-export async function verifyNotification(payload: Record<string, unknown>, key: string) {
+export async function verifyNotification(
+  payload: Record<string, unknown>,
+  signatureSecret: string,
+) {
   const { order_id, status_code, gross_amount, signature_key } = payload;
   if (
     typeof order_id !== "string" ||
@@ -103,7 +106,7 @@ export async function verifyNotification(payload: Record<string, unknown>, key: 
   }
   const digest = await crypto.subtle.digest(
     "SHA-512",
-    encoder.encode(order_id + status_code + gross_amount + key),
+    encoder.encode(order_id + status_code + gross_amount + signatureSecret),
   );
   const bytes = Uint8Array.from(signature_key.match(/../g) ?? [], (byte) =>
     Number.parseInt(byte, 16),

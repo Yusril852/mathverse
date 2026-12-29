@@ -715,6 +715,7 @@ describe("Creator Shop", () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "inventory/s1"), data);
     });
+    await assertFails(setDoc(ref, { items: ["head_prism", "shoes_prism"] }));
     await assertSucceeds(getDoc(ref));
     await assertFails(getDoc(doc(asUser("s2"), "inventory/s1")));
     await assertSucceeds(setDoc(doc(db, "outfits/s1"), { head: "head_prism" }));
