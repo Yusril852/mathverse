@@ -25,6 +25,8 @@ export interface Env extends AuthConfig {
   APP_ORIGIN: string;
   PAYMENTS_SANDBOX_ENABLED?: string;
   PAYMENTS_QA_ADULT_UID?: string;
+  PAYMENTS_QA_WEBHOOK_URL?: string;
+  PAYMENTS_QA_EXPIRES_AT?: string;
   MIDTRANS_SERVER_KEY?: string;
   MIDTRANS_SIGNATURE_SECRET_KEY?: string;
 }
@@ -48,13 +50,16 @@ export default {
       const qaProject =
         env.FIREBASE_AUTH_MODE === "emulator"
           ? env.FIREBASE_PROJECT_ID === DEMO_PROJECT
-          : /^mathverse-payments-qa-[a-z0-9]+$/.test(env.FIREBASE_PROJECT_ID);
+          : /^mathverse-payments-qa(?:-[a-z0-9]+)?$/.test(env.FIREBASE_PROJECT_ID);
       if (env.PAYMENTS_SANDBOX_ENABLED !== "true" || !qaProject) {
         throw new ApiError(404, "sandbox_disabled");
       }
       if (origin && origin !== env.APP_ORIGIN) throw new ApiError(403, "origin_not_allowed");
       if (origin) headers.set("Access-Control-Allow-Origin", origin);
       const adultUid = env.FIREBASE_AUTH_MODE === "signed" ? env.PAYMENTS_QA_ADULT_UID : undefined;
+      if (env.PAYMENTS_QA_EXPIRES_AT && !(Date.now() < Number(env.PAYMENTS_QA_EXPIRES_AT))) {
+        throw new ApiError(404, "sandbox_disabled");
+      }
       const authorizedUid = async () => {
         const uid = await requireUid(request, env);
         if (adultUid && uid !== adultUid) throw new ApiError(403, "qa_not_allowlisted");
@@ -140,7 +145,12 @@ export default {
           ? { recipient_uid: guardian, sku: body.sku, adultRetryKey: id }
           : await guardianConsent(env.DB, id, guardian);
         if (consent.sku !== body.sku) throw new ApiError(409, "idempotency_key_reused");
-        const result = await checkout(env.DB, consent, sandboxKey(env));
+        const result = await checkout(
+          env.DB,
+          consent,
+          sandboxKey(env),
+          adultUid ? env.PAYMENTS_QA_WEBHOOK_URL : undefined,
+        );
         if (!result.order) return json({ error: result.conflict, orderId: result.orderId }, 409);
         return json(publicOrder(result.order, true), result.order.state === "creating" ? 202 : 200);
       }

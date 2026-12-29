@@ -8,11 +8,17 @@ export default defineConfig(({ mode }) => {
   const project = process.env.PAYMENTS_FIREBASE_PROJECT_ID ?? "";
   const origin = process.env.PAYMENTS_APP_ORIGIN ?? "";
   const d1Id = process.env.PAYMENTS_D1_DATABASE_ID ?? "";
+  const notifyUrl = process.env.PAYMENTS_QA_WEBHOOK_URL ?? "";
+  const expiresAt = process.env.PAYMENTS_QA_EXPIRES_AT ?? "";
   const adultUid = process.env.PAYMENTS_QA_ADULT_UID ?? "";
   if (
     sandbox &&
-    (!/^[A-Za-z0-9_-]{1,128}$/.test(adultUid) ||
-      !/^mathverse-payments-qa-[a-z0-9]+$/.test(project) ||
+    (!/^https:\/\/mathverse-payments-qa-phase14c\.[a-z0-9-]+\.workers\.dev\/v1\/webhooks\/midtrans$/.test(
+      notifyUrl,
+    ) ||
+      !/^\d{13}$/.test(expiresAt) ||
+      !/^[A-Za-z0-9_-]{1,128}$/.test(adultUid) ||
+      !/^mathverse-payments-qa(?:-[a-z0-9]+)?$/.test(project) ||
       !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(d1Id) ||
       d1Id === LOCAL_D1 ||
       !/^https:\/\/[a-z0-9.-]+(?::\d+)?$|^http:\/\/127\.0\.0\.1:5100$/.test(origin))
@@ -47,6 +53,8 @@ export default defineConfig(({ mode }) => {
           (local || sandbox) && process.env.PAYMENTS_SANDBOX_ENABLED === "true" ? "true" : "false",
         ),
         PAYMENTS_QA_ADULT_UID: bindings.text(sandbox ? adultUid : ""),
+        PAYMENTS_QA_EXPIRES_AT: bindings.text(sandbox ? expiresAt : ""),
+        PAYMENTS_QA_WEBHOOK_URL: bindings.text(sandbox ? notifyUrl : ""),
         MIDTRANS_SERVER_KEY: bindings.secret(),
         MIDTRANS_SIGNATURE_SECRET_KEY: bindings.secret(),
       },

@@ -116,6 +116,7 @@ export async function checkout(
     | { guardian_uid: string; consent_id: string; terms_version: string; expires_at: number }
   ),
   key: string,
+  notifyUrl?: string,
 ) {
   const { recipient_uid: uid, sku } = consent;
   const retryKey =
@@ -206,7 +207,7 @@ export async function checkout(
   if (!status) {
     if ("expires_at" in consent && Date.now() >= consent.expires_at)
       throw new ApiError(409, "consent_unavailable");
-    status = await charge(order, key);
+    status = await charge(order, key, notifyUrl);
   }
   if (status.state === "settled") {
     status = await getStatus(order, key);

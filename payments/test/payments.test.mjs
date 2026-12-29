@@ -26,7 +26,7 @@ async function migrate(target) {
 const key = "SB-Mid-server-synthetic-fixture";
 const notificationKey = randomUUID();
 const qaGuardian = "synthetic-guardian";
-const project = "mathverse-payments-qa-fixture";
+const project = "mathverse-payments-qa";
 const origin = "http://127.0.0.1:5100";
 const api = "https://payments.example.test";
 const sandbox = "https://api.sandbox.midtrans.com";
@@ -111,9 +111,7 @@ async function provider(request) {
   assert.equal(request.method, "GET");
   const tx = fakeMidtrans.get(url.pathname.split("/")[2]);
   statusQueries++;
-  return tx
-    ? WorkerResponse.json(tx)
-    : WorkerResponse.json({ status_code: "404" });
+  return tx ? WorkerResponse.json(tx) : WorkerResponse.json({ status_code: "404" });
 }
 
 before(async () => {
@@ -647,9 +645,22 @@ test("adult QA restricts checkout and webhook entitlement to the configured sign
   const adult = await token(uid);
   const forbidden = await token("adult-sandbox-other");
   const options = workerOptions();
-  Object.assign(options.bindings, { FIREBASE_AUTH_MODE: "signed", PAYMENTS_QA_ADULT_UID: uid });
+  const notificationUrl =
+    "https://mathverse-payments-qa-phase14c.example.workers.dev/v1/webhooks/midtrans";
+  Object.assign(options.bindings, {
+    FIREBASE_AUTH_MODE: "signed",
+    PAYMENTS_QA_ADULT_UID: uid,
+    PAYMENTS_QA_WEBHOOK_URL: notificationUrl,
+    PAYMENTS_QA_EXPIRES_AT: String(Date.now() + 90_000),
+  });
+  const qaProvider = (req) => {
+    if (req.method === "POST" && new URL(req.url).pathname === "/v2/charge") {
+      assert.equal(req.headers.get("X-Override-Notification"), notificationUrl);
+    }
+    return provider(req);
+  };
   const isolated = new Miniflare(
-    convertV4MiniflareOptions({ ...options, outboundService: provider }),
+    convertV4MiniflareOptions({ ...options, outboundService: qaProvider }),
   );
   t.after(() => isolated.dispose());
   const db = await isolated.getD1Database("DB");

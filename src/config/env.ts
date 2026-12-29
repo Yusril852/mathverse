@@ -50,7 +50,7 @@ export const sandboxWorkerOrigin = showPaymentsSandbox
     ? !workerOrigin || workerOrigin === "http://127.0.0.1:8787"
       ? "http://127.0.0.1:8787"
       : null
-    : /^mathverse-payments-qa-[a-z0-9]+$/.test(firebaseConfig.projectId) &&
+    : /^mathverse-payments-qa(?:-[a-z0-9]+)?$/.test(firebaseConfig.projectId) &&
         /^https:\/\/mathverse-payments-qa-[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(workerOrigin)
       ? workerOrigin
       : null

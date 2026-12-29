@@ -27,13 +27,14 @@ function amountOf(value: unknown) {
   return typeof value === "string" && AMOUNT.test(value) ? Number(value) : NaN;
 }
 
-async function callProvider(path: string, key: string, body?: object) {
+async function callProvider(path: string, key: string, body?: object, notifyUrl?: string) {
   try {
     const reply = await fetch(SANDBOX + path, {
       method: body ? "POST" : "GET",
       headers: {
         Authorization: "Basic " + btoa(key + ":"),
         Accept: "application/json",
+        ...(notifyUrl ? { "X-Override-Notification": notifyUrl } : {}),
         "Content-Type": "application/json",
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -77,12 +78,17 @@ export async function getStatus(order: ProviderOrder, key: string) {
   return payload ? validated(payload, order) : null;
 }
 
-export async function charge(order: ProviderOrder, key: string) {
-  const payload = await callProvider("/v2/charge", key, {
-    payment_type: "qris",
-    qris: { acquirer: "gopay" },
-    transaction_details: { order_id: order.order_id, gross_amount: order.amount_idr },
-  });
+export async function charge(order: ProviderOrder, key: string, notifyUrl?: string) {
+  const payload = await callProvider(
+    "/v2/charge",
+    key,
+    {
+      payment_type: "qris",
+      qris: { acquirer: "gopay" },
+      transaction_details: { order_id: order.order_id, gross_amount: order.amount_idr },
+    },
+    notifyUrl,
+  );
   if (!payload) throw new ApiError(502, "midtrans_unavailable");
   return validated(payload, order);
 }
