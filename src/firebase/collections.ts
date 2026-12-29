@@ -4,6 +4,8 @@ export const COLLECTIONS = {
   users: "users",
   publicProfiles: "publicProfiles",
   schoolRosters: "schoolRosters",
+  pilotInvitations: "pilotInvitations",
+  pilotStudents: "pilotStudents",
   classes: "classes",
   worlds: "worlds",
   kingdoms: "kingdoms",

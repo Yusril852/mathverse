@@ -1,35 +1,25 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { FirebaseError } from "firebase/app";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "@/app/authContext";
 import { Brand } from "@/components/Brand";
 import { validateOnboarding, type OnboardingInput } from "@/auth/onboarding";
 import { resolveHome } from "@/auth/permissions";
-import { CLASS_IDS, SMPN3, classLabel, isClassId } from "@/school/constants";
+import { CLASS_IDS, SMPN3, classLabel } from "@/school/constants";
 import { errorMessage } from "@/services/errors";
-import { getRoster } from "@/services/roster";
 import { completeOnboarding } from "@/services/users";
-import type { RosterDoc, SchoolType } from "@/types";
+import type { SchoolType } from "@/types";
 
 export function OnboardingPage() {
   const { user, profile, isAdmin, loading } = useAuth();
   const nav = useNavigate();
-  const [roster, setRoster] = useState<RosterDoc | null>(null);
   const [schoolType, setSchoolType] = useState<SchoolType | "">("");
   const [otherSchool, setOtherSchool] = useState("");
   const [classId, setClassId] = useState("");
   const [fullName, setFullName] = useState("");
-  const [unlisted, setUnlisted] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [doneName, setDoneName] = useState<string | null>(null);
-  const uid = user?.uid;
-
-  useEffect(() => {
-    if (uid)
-      getRoster()
-        .then(setRoster)
-        .catch(() => setRoster(null));
-  }, [uid]);
 
   if (loading) return <p className="notice">Memuat...</p>;
   if (!user) return <Navigate to="/login" replace />;
@@ -57,15 +47,13 @@ export function OnboardingPage() {
   }
 
   const isSmpn3 = schoolType === "smpn3kaliwungu";
-  const names = isSmpn3 && isClassId(classId) ? (roster?.classes[classId] ?? []) : [];
-  const manual = isSmpn3 ? unlisted || names.length === 0 : true;
 
   const input = (): OnboardingInput => ({
     schoolType: schoolType || "other",
     schoolName: otherSchool,
     classId,
     fullName,
-    isUnlistedName: isSmpn3 ? manual : false,
+    isUnlistedName: true,
   });
 
   const submit = async (e: FormEvent) => {
@@ -78,7 +66,11 @@ export function OnboardingPage() {
     try {
       setDoneName(await completeOnboarding(user, input()));
     } catch (ex) {
-      setErr(errorMessage(ex));
+      setErr(
+        ex instanceof FirebaseError && ex.code === "permission-denied"
+          ? "Undangan tidak dapat diklaim. Pastikan email sesuai atau hubungi admin sekolah."
+          : errorMessage(ex),
+      );
     } finally {
       setBusy(false);
     }
@@ -88,7 +80,10 @@ export function OnboardingPage() {
     <main className="page narrow">
       <Brand size={40} />
       <h1>Kenalan dulu</h1>
-      <p className="muted">Isi sekali saja. Data ini hanya bisa dilihat olehmu dan admin.</p>
+      <p className="muted">
+        Gunakan akun dengan email terverifikasi yang sudah disetujui admin. Isi identitas sesuai
+        catatan sekolah agar admin dapat memeriksanya.
+      </p>
       <form className="card" onSubmit={(e) => void submit(e)}>
         <label>
           Sekolah
@@ -99,7 +94,6 @@ export function OnboardingPage() {
               setSchoolType(e.target.value as SchoolType | "");
               setClassId("");
               setFullName("");
-              setUnlisted(false);
             }}
           >
             <option value="">Pilih sekolah</option>
@@ -128,43 +122,7 @@ export function OnboardingPage() {
                 ))}
               </select>
             </label>
-            {classId && names.length === 0 && (
-              <p className="muted small">
-                Daftar nama kelas ini belum tersedia. Ketik namamu di bawah; admin akan
-                memeriksanya.
-              </p>
-            )}
-            {classId && names.length > 0 && !unlisted && (
-              <label>
-                Nama lengkap
-                <select
-                  className="field"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                >
-                  <option value="">Pilih namamu</option>
-                  {names.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {classId && names.length > 0 && (
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={unlisted}
-                  onChange={(e) => {
-                    setUnlisted(e.target.checked);
-                    setFullName("");
-                  }}
-                />
-                Nama saya tidak ada di daftar
-              </label>
-            )}
-            {classId && manual && (
+            {classId && (
               <label>
                 Nama lengkap (ketik)
                 <input

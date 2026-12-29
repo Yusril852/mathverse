@@ -4,7 +4,7 @@ import { questionBank, BANK_VERSION } from "@/learning/questionBank/all";
 import { TOPICS } from "@/learning/questionBank/types";
 import { PRACTICE_SIZE } from "./practice";
 
-const rules = readFileSync("firestore.rules", "utf8");
+const rules = readFileSync("pilot/firestore.rules", "utf8");
 const block = rules.slice(rules.indexOf("match /submissions/"));
 const mapMatch = rules.match(/function SUBTOPIC_CODES\(\) \{\s*return \{([^}]+)\};\s*\}/);
 const codes = Object.fromEntries(

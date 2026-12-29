@@ -59,9 +59,15 @@ const publicDoc = (uid: string, name = "Aljabar-7K4M2") => ({
 });
 
 beforeAll(async () => {
+  const config = JSON.parse(readFileSync("firebase.json", "utf8"));
+  expect(config.firestore.rules).toBe("pilot/firestore.rules");
   env = await initializeTestEnvironment({
     projectId: "mathverse-rules-test",
-    firestore: { rules: readFileSync("firestore.rules", "utf8"), host: "127.0.0.1", port: 8080 },
+    firestore: {
+      rules: readFileSync(config.firestore.rules, "utf8"),
+      host: "127.0.0.1",
+      port: 8080,
+    },
   });
 });
 afterAll(() => env.cleanup());
@@ -92,11 +98,26 @@ describe("tanpa login", () => {
 });
 
 describe("onboarding siswa", () => {
-  const commit = (uid: string, user: Record<string, unknown>, pub: Record<string, unknown>) => {
+  const commit = async (
+    uid: string,
+    user: Record<string, unknown>,
+    pub: Record<string, unknown>,
+  ) => {
+    const email = `${uid}@gmail.com`;
+    const admin = asUser("master", ADMIN);
+    const issue = writeBatch(admin);
+    issue.set(doc(admin, "pilotStudents", `uji-${uid}`), { email });
+    issue.set(doc(admin, "pilotInvitations", email), {
+      studentKey: `uji-${uid}`,
+      claimedUid: null,
+      createdAt: serverTimestamp(),
+    });
+    await assertSucceeds(issue.commit());
     const db = asUser(uid);
     const b = writeBatch(db);
     b.set(doc(db, `users/${uid}`), user);
     b.set(doc(db, `publicProfiles/${uid}`), pub);
+    b.update(doc(db, "pilotInvitations", email), { claimedUid: uid });
     return b.commit();
   };
   it("membuat users dan publicProfiles miliknya dengan publicUsername cocok", async () => {
@@ -228,9 +249,9 @@ describe("master admin", () => {
 });
 
 describe("schoolRosters", () => {
-  it("siswa boleh membaca, tidak boleh menulis", async () => {
+  it("siswa tidak boleh membaca atau menulis", async () => {
     const db = asUser("s1");
-    await assertSucceeds(getDoc(doc(db, "schoolRosters/smpn3kaliwungu")));
+    await assertFails(getDoc(doc(db, "schoolRosters/smpn3kaliwungu")));
     await assertFails(setDoc(doc(db, "schoolRosters/smpn3kaliwungu"), { classes: {} }));
     await assertFails(updateDoc(doc(db, "schoolRosters/smpn3kaliwungu"), { schoolName: "x" }));
   });
@@ -760,40 +781,4 @@ it("remedial hanya diterbitkan admin dan hasil terbatas ke siswa pemilik dalam u
   );
   await assertFails(setDoc(doc(own, key + "-pengayaan/attempts/awal"), result));
   await assertSucceeds(setDoc(doc(own, key + "-pengayaan/attempts/pengayaan"), result));
-});
-
-it("hanya admin terverifikasi dapat mengunci dan melanjutkan penghapusan siswa", async () => {
-  const admin = asUser("master", ADMIN),
-    owner = asUser("s1");
-  const mark = "privacyDeletions/s1",
-    profile = "publicProfiles/s1",
-    user = "users/s1";
-  const record = { status: "locked", updatedAt: serverTimestamp() };
-  await assertFails(getDoc(doc(owner, mark)));
-  await assertFails(setDoc(doc(asUser("fake", ADMIN, false), mark), record));
-  await assertFails(setDoc(doc(admin, mark), record));
-  await assertFails(deleteDoc(doc(admin, profile)));
-  const b = writeBatch(admin);
-  b.update(doc(admin, user), { isActive: false });
-  b.set(doc(admin, mark), record);
-  await assertSucceeds(b.commit());
-  await assertFails(deleteDoc(doc(owner, profile)));
-  await assertFails(updateDoc(doc(admin, user), { isActive: true }));
-  await assertFails(updateDoc(doc(owner, profile), { updatedAt: serverTimestamp() }));
-  await assertFails(
-    updateDoc(doc(admin, mark), { status: "firestore_done", updatedAt: serverTimestamp() }),
-  );
-  await assertSucceeds(deleteDoc(doc(admin, profile)));
-  // Simulasi jeda setelah batch pertama. Penanda tetap tersimpan.
-  await assertSucceeds(getDoc(doc(admin, mark)));
-  await assertSucceeds(deleteDoc(doc(admin, user)));
-  await assertFails(setDoc(doc(owner, user), studentDoc("s1")));
-  await assertFails(setDoc(doc(admin, user), studentDoc("s1")));
-  await assertSucceeds(
-    updateDoc(doc(admin, mark), { status: "firestore_done", updatedAt: serverTimestamp() }),
-  );
-  await assertSucceeds(
-    updateDoc(doc(admin, mark), { status: "closed", updatedAt: serverTimestamp() }),
-  );
-  await assertFails(deleteDoc(doc(admin, mark)));
 });

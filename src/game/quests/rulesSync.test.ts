@@ -9,7 +9,7 @@ import {
   QUESTS,
 } from "@/content/quests";
 
-const rules = readFileSync("firestore.rules", "utf8");
+const rules = readFileSync("pilot/firestore.rules", "utf8");
 
 const body = (name: string) => {
   const m = rules.match(new RegExp(`function ${name}\\(\\) \\{\\s*return ([^;]+);`));

@@ -1,5 +1,7 @@
 # QRIS sandbox di Creator Shop
 
+Catatan gateway di bawah mendokumentasikan Fase 14. Build pilot memakai simulasi lokal dan tidak menampilkan Payment Link.
+
 Pilih item berbayar, buka Keranjang, lalu coba simulasi lokal. Hasil simulasi hanya berlaku pada keranjang yang sedang terbuka. Alur ini tidak meminta persetujuan wali atau mengirim data siswa.
 
 Untuk menguji gateway resmi, buat Payment Link di dashboard **Midtrans Sandbox**, aktifkan QRIS dan tetapkan nominal sesuai isi keranjang. Isi VITE_QRIS_SANDBOX_LINKS di .env.local kemudian jalankan ulang Vite atau build. Contoh struktur untuk satu item seharga Rp1.500:

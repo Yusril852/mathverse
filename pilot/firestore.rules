@@ -1,0 +1,493 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+
+    function shopper(uid) {
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      return isOwner(uid) && u.role == 'student' && u.isActive && u.onboardingCompleted;
+    }
+    match /inventory/{uid} {
+      allow get: if shopper(uid) || isAdmin();
+      allow delete: if false;
+    }
+    match /outfits/{uid} {
+      function validLook() {
+        let d = request.resource.data;
+        let path = /databases/$(database)/documents/inventory/$(uid);
+        let owned = exists(path) ? get(path).data.items : [];
+        return d.keys().hasOnly(['head', 'body', 'armor', 'costume', 'weapon', 'effect', 'mount', 'shoes'])
+          && !('costume' in d && ('armor' in d || 'body' in d))
+          && ( !('head' in d) || d.head == 'head_free' || (d.head == 'head_prism' && d.head in owned))
+          && ( !('body' in d) || d.body == 'body_free' || (d.body == 'body_prism' && d.body in owned))
+          && ( !('armor' in d) || d.armor == 'armor_free' || (d.armor == 'armor_prism' && d.armor in owned))
+          && ( !('costume' in d) || d.costume == 'costume_free' || (d.costume == 'costume_prism' && d.costume in owned))
+          && ( !('weapon' in d) || d.weapon == 'weapon_free' || (d.weapon == 'weapon_prism' && d.weapon in owned))
+          && ( !('effect' in d) || d.effect == 'effect_free' || (d.effect == 'effect_prism' && d.effect in owned))
+          && ( !('mount' in d) || d.mount == 'mount_free' || (d.mount == 'mount_prism' && d.mount in owned))
+          && ( !('shoes' in d) || d.shoes == 'shoes_free' || (d.shoes == 'shoes_prism' && d.shoes in owned))
+          ;
+      }
+      allow get: if shopper(uid) || isAdmin();
+      allow delete: if false;
+      allow create, update: if shopper(uid) && validLook();
+    }
+    // ---------- helper ----------
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+
+    // Master admin tunggal: email Google terverifikasi. Samakan dengan ADMIN_EMAIL di src/school/constants.ts.
+    // Semua pembacaan token memakai get() berdefault, jadi token tanpa email atau email_verified tidak memicu galat.
+    function tokenEmail() { return request.auth.token.get('email', ''); }
+    function isAdmin() {
+      return isSignedIn()
+        && tokenEmail() is string
+        && tokenEmail().lower() == 'ysril852@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function isText(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function studentFields() {
+      return ['uid','email','role','school','schoolType','classId','fullName','isUnlistedName','publicUsername','isActive','onboardingCompleted','createdAt','updatedAt'];
+    }
+
+    // Dokumen onboarding siswa yang sah. Field dibaca dengan get() agar field hilang tidak memicu galat.
+    function validStudentDoc(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(studentFields())
+        && d.keys().hasAll(studentFields())
+        && d.get('uid', '') == uid
+        && d.get('email', '') == tokenEmail()
+        && d.get('role', '') == 'student'
+        && d.get('isActive', false) == true
+        && d.get('onboardingCompleted', false) == true
+        && d.get('schoolType', '') in ['smpn3kaliwungu', 'other']
+        && isText(d.get('school', null), 2, 80)
+        && isText(d.get('classId', null), 1, 20)
+        && isText(d.get('fullName', null), 2, 80)
+        && d.get('isUnlistedName', null) is bool
+        && isText(d.get('publicUsername', null), 5, 30)
+        && d.get('createdAt', null) is timestamp
+        && d.get('updatedAt', null) is timestamp;
+    }
+
+    function publicFields() { return ['uid','publicUsername','avatarConfig','updatedAt']; }
+
+    function validPublicProfile(uid) {
+      let d = request.resource.data;
+      let userPath = /databases/$(database)/documents/users/$(uid);
+      return d.keys().hasOnly(publicFields())
+        && d.keys().hasAll(publicFields())
+        && d.get('uid', '') == uid
+        && isText(d.get('publicUsername', null), 5, 30)
+        && existsAfter(userPath)
+        && getAfter(userPath).data.get('publicUsername', '') == d.get('publicUsername', null);
+    }
+
+    function privacyPath(uid) {
+      return /databases/$(database)/documents/privacyDeletions/$(uid);
+    }
+    function locked(uid) { return exists(privacyPath(uid)); }
+    // Pilot: blokir penguncian baru dan kelanjutan penghapusan dari klien.
+    match /privacyDeletions/{uid} {
+      allow get: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    function verifiedEmail(email) {
+      return member()
+        && request.auth.token.get('email_verified', false) == true
+        && tokenEmail() is string && tokenEmail().lower() == email;
+    }
+    function invitationPath(email) {
+      return /databases/$(database)/documents/pilotInvitations/$(email);
+    }
+    function pilotStudentPath(studentKey) {
+      return /databases/$(database)/documents/pilotStudents/$(studentKey);
+    }
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+    function publicProfilePath(uid) {
+      return /databases/$(database)/documents/publicProfiles/$(uid);
+    }
+    function claimsOwnInvitation(uid) {
+      let email = tokenEmail().lower();
+      let path = invitationPath(email);
+      return verifiedEmail(email)
+        && get(path).data.claimedUid == null
+        && getAfter(path).data.claimedUid == uid
+        && existsAfter(publicProfilePath(uid));
+    }
+    match /pilotInvitations/{email} {
+      allow get: if isAdmin() || verifiedEmail(email);
+      allow create: if isAdmin()
+        && email.size() <= 254 && email == email.lower()
+        && email.matches('^[^ /@]+@[^ /@]+[.][^ /@]+$')
+        && request.resource.data.keys().hasOnly(['studentKey', 'claimedUid', 'createdAt'])
+        && request.resource.data.studentKey is string
+        && request.resource.data.studentKey.matches('^[a-z0-9][a-z0-9_-]{2,63}$')
+        && request.resource.data.claimedUid == null
+        && request.resource.data.createdAt == request.time
+        && !exists(pilotStudentPath(request.resource.data.studentKey))
+        && getAfter(pilotStudentPath(request.resource.data.studentKey)).data.email == email;
+      allow update: if verifiedEmail(email)
+        && resource.data.claimedUid == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedUid'])
+        && request.resource.data.claimedUid == request.auth.uid
+        && !exists(userPath(request.auth.uid)) && !exists(publicProfilePath(request.auth.uid))
+        && getAfter(userPath(request.auth.uid)).data.email == tokenEmail()
+        && existsAfter(publicProfilePath(request.auth.uid));
+    }
+    match /pilotStudents/{studentKey} {
+      allow get: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['email'])
+        && request.resource.data.email is string
+        && !exists(invitationPath(request.resource.data.email))
+        && getAfter(invitationPath(request.resource.data.email)).data.studentKey == studentKey;
+    }
+
+    // ---------- identitas privat ----------
+    match /users/{uid} {
+      allow read: if isAdmin();
+      allow read: if isOwner(uid);
+
+      allow create: if isAdmin() && isOwner(uid) && !locked(uid)
+        && request.resource.data.role == 'admin';
+      allow create: if isOwner(uid) && !locked(uid) && validStudentDoc(uid)
+        && claimsOwnInvitation(uid);
+
+      // Setelah onboarding, siswa tidak bisa mengubah apa pun. Koreksi hanya lewat admin.
+      allow update: if isAdmin() && !locked(uid)
+        && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+
+    // ---------- identitas publik (aman dibaca sesama pemain) ----------
+    match /publicProfiles/{uid} {
+      allow read: if isSignedIn();
+
+      allow create: if isAdmin() && !locked(uid);
+      allow create: if isOwner(uid) && !locked(uid) && validPublicProfile(uid);
+
+      allow update: if isAdmin() && !locked(uid);
+      allow update: if isOwner(uid) && !locked(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatarConfig', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ---------- roster sekolah: diimpor admin dari file di perangkatnya ----------
+    match /schoolRosters/{schoolId} {
+      allow read, create, update: if isAdmin();
+    }
+
+    // Progres Spark. Dokumen playerProgress lama hanya boleh dibaca.
+    // Daftar dan batas di blok ini disalin dari src/content/quests; rulesSync.test.ts menjaga kesamaannya.
+    function member() {
+      return isSignedIn() && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous';
+    }
+    function active(uid) {
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      return u.role == 'student' && u.isActive == true && u.onboardingCompleted == true;
+    }
+    function student(uid) { return member() && isOwner(uid) && active(uid); }
+
+    match /playerProgress/{uid} {
+      allow get: if isAdmin() || (member() && isOwner(uid));
+      allow delete: if false;
+    }
+
+    match /progressSummaries/{uid} {
+      function QUEST_IDS() { return ['hub-selamat-datang', 'hub-jelajah', 'hub-kristal-angka']; }
+      function MAX_QUEST_XP() { return 30; }
+      function MAX_TOTAL_XP() { return 60; }
+      function WORLD_BOUND() { return 34; }
+      function AREA_IDS() { return ['plaza-utama', 'plaza-komunitas', 'depan-aula-prestasi', 'depan-toko-item']; }
+      function CRYSTAL_IDS() {
+        return ['kristal-angka-1', 'kristal-angka-2', 'kristal-angka-3', 'kristal-angka-4', 'kristal-angka-5'];
+      }
+
+      // Hitungan tujuan: tidak ada, atau bilangan bulat 1..max.
+      function isCount(objectives, id, max) {
+        return !(id in objectives) || (objectives[id] is int && objectives[id] >= 1 && objectives[id] <= max);
+      }
+      function activeShape(a) {
+        return a is map
+          && a.keys().hasOnly(['startedAt', 'objectives', 'found'])
+          && a.keys().hasAll(['startedAt', 'objectives', 'found'])
+          && a.startedAt is int
+          && a.objectives is map
+          && a.found is map;
+      }
+      function validWelcome(a) {
+        return activeShape(a)
+          && a.objectives.keys().hasOnly(['sapa-guru', 'baca-papan'])
+          && isCount(a.objectives, 'sapa-guru', 1)
+          && isCount(a.objectives, 'baca-papan', 1)
+          && a.found.size() == 0;
+      }
+      function validExplore(a) {
+        return activeShape(a)
+          && a.objectives.keys().hasOnly(['ke-plaza', 'baca-aturan', 'ke-toko', 'baca-kios'])
+          && isCount(a.objectives, 'ke-plaza', 1)
+          && isCount(a.objectives, 'baca-aturan', 1)
+          && isCount(a.objectives, 'ke-toko', 1)
+          && isCount(a.objectives, 'baca-kios', 1)
+          && a.found.size() == 0;
+      }
+      function validCrystals(a) {
+        return activeShape(a)
+          && a.objectives.keys().hasOnly(['kumpul-kristal'])
+          && isCount(a.objectives, 'kumpul-kristal', 5)
+          && a.found.keys().hasOnly(['kumpul-kristal'])
+          && (!('kumpul-kristal' in a.found)
+            || (a.found['kumpul-kristal'] is list
+              && a.found['kumpul-kristal'].size() <= 5
+              && a.found['kumpul-kristal'].hasOnly(CRYSTAL_IDS())));
+      }
+      function validActive(active, completed) {
+        return active is map
+          && (active.size() == 0 || (active.size() == 1 && (
+            completed.size() == 0 ? ('hub-selamat-datang' in active && validWelcome(active['hub-selamat-datang'])) :
+            completed.size() == 1 ? ('hub-jelajah' in active && validExplore(active['hub-jelajah'])) :
+            (completed.size() == 2 && 'hub-kristal-angka' in active && validCrystals(active['hub-kristal-angka']))
+          )));
+      }
+
+      function isTime(completed, id) { return !(id in completed) || completed[id] is int; }
+      function validCompleted(completed) {
+        return completed is map
+          && completed.keys().hasOnly(QUEST_IDS())
+          && (!('hub-jelajah' in completed) || 'hub-selamat-datang' in completed)
+          && (!('hub-kristal-angka' in completed) || 'hub-jelajah' in completed)
+          && isTime(completed, 'hub-selamat-datang')
+          && isTime(completed, 'hub-jelajah')
+          && isTime(completed, 'hub-kristal-angka');
+      }
+
+      // Bagian quests.rewards hanya berisi XP misi.
+      function validRewards(r) {
+        let total = r.xp.total;
+        return total is int && total >= 0 && total <= MAX_TOTAL_XP()
+          && r == {'xp': {'total': total, 'bySource': total == 0 ? {} : {'quest': total}},
+                   'items': [], 'badges': []};
+      }
+
+      function validCheckpoint(c) {
+        return c == null
+          || (c is map
+            && c.keys().hasOnly(['x', 'z', 'areaId'])
+            && c.keys().hasAll(['x', 'z', 'areaId'])
+            && c.x is number && c.x >= -WORLD_BOUND() && c.x <= WORLD_BOUND()
+            && c.z is number && c.z >= -WORLD_BOUND() && c.z <= WORLD_BOUND()
+            && (c.areaId == null || c.areaId in AREA_IDS()));
+      }
+
+      function validProgress(d) {
+        let fields = ['version', 'active', 'completed', 'unlockedAreas', 'rewards', 'checkpoint'];
+        return d.keys().hasOnly(fields)
+          && d.keys().hasAll(fields)
+          && d.version == 1
+          && d.unlockedAreas == []
+          && validCompleted(d.completed)
+          && validActive(d.active, d.completed)
+          && validRewards(d.rewards)
+          && validCheckpoint(d.checkpoint);
+      }
+
+      function level1Ids() { return 'alj-unsur-1-01,alj-unsur-1-02,alj-unsur-1-03,alj-unsur-1-04,alj-unsur-1-05,alj-unsur-1-06,alj-unsur-1-07,alj-unsur-1-08,alj-unsur-1-09,alj-unsur-1-10,alj-unsur-1-11,alj-unsur-1-12,alj-unsur-1-13,alj-unsur-1-14,alj-unsur-1-15,alj-unsur-1-16,alj-unsur-1-17,alj-unsur-1-18,alj-unsur-1-19,alj-unsur-1-20,alj-unsur-1-21,alj-unsur-1-22,alj-unsur-1-23,alj-unsur-1-24,alj-unsur-1-25,alj-operasi-1-01,alj-operasi-1-02,alj-operasi-1-03,alj-operasi-1-04,alj-operasi-1-05,alj-operasi-1-06,alj-operasi-1-07,alj-operasi-1-08,alj-operasi-1-09,alj-operasi-1-10,alj-operasi-1-11,alj-operasi-1-12,alj-operasi-1-13,alj-operasi-1-14,alj-operasi-1-15,alj-operasi-1-16,alj-operasi-1-17,alj-operasi-1-18,alj-operasi-1-19,alj-operasi-1-20,alj-operasi-1-21,alj-operasi-1-22,alj-operasi-1-23,alj-operasi-1-24,alj-operasi-1-25,alj-model-1-01,alj-model-1-02,alj-model-1-03,alj-model-1-04,alj-model-1-05,alj-model-1-06,alj-model-1-07,alj-model-1-08,alj-model-1-09,alj-model-1-10,alj-model-1-11,alj-model-1-12,alj-model-1-13,alj-model-1-14,alj-model-1-15,alj-model-1-16,alj-model-1-17,alj-model-1-18,alj-model-1-19,alj-model-1-20,alj-model-1-21,alj-model-1-22,alj-model-1-23,alj-model-1-24,alj-model-1-25,geo-angle-1-01,geo-angle-1-02,geo-angle-1-03,geo-angle-1-04,geo-angle-1-05,geo-angle-1-06,geo-angle-1-07,geo-angle-1-08,geo-angle-1-09,geo-angle-1-10,geo-angle-1-11,geo-angle-1-12,geo-angle-1-13,geo-angle-1-14,geo-angle-1-15,geo-angle-1-16,geo-angle-1-17,geo-angle-1-18,geo-angle-1-19,geo-angle-1-20,geo-angle-1-21,geo-angle-1-22,geo-angle-1-23,geo-angle-1-24,geo-angle-1-25,geo-scale-1-01,geo-scale-1-02,geo-scale-1-03,geo-scale-1-04,geo-scale-1-05,geo-scale-1-06,geo-scale-1-07,geo-scale-1-08,geo-scale-1-09,geo-scale-1-10,geo-scale-1-11,geo-scale-1-12,geo-scale-1-13,geo-scale-1-14,geo-scale-1-15,geo-scale-1-16,geo-scale-1-17,geo-scale-1-18,geo-scale-1-19,geo-scale-1-20,geo-scale-1-21,geo-scale-1-22,geo-scale-1-23,geo-scale-1-24,geo-scale-1-25,geo-triangle-1-01,geo-triangle-1-02,geo-triangle-1-03,geo-triangle-1-04,geo-triangle-1-05,geo-triangle-1-06,geo-triangle-1-07,geo-triangle-1-08,geo-triangle-1-09,geo-triangle-1-10,geo-triangle-1-11,geo-triangle-1-12,geo-triangle-1-13,geo-triangle-1-14,geo-triangle-1-15,geo-triangle-1-16,geo-triangle-1-17,geo-triangle-1-18,geo-triangle-1-19,geo-triangle-1-20,geo-triangle-1-21,geo-triangle-1-22,geo-triangle-1-23,geo-triangle-1-24,geo-triangle-1-25,stat-investigasi-1-01,stat-investigasi-1-02,stat-investigasi-1-03,stat-investigasi-1-04,stat-investigasi-1-05,stat-investigasi-1-06,stat-investigasi-1-07,stat-investigasi-1-08,stat-investigasi-1-09,stat-investigasi-1-10,stat-investigasi-1-11,stat-investigasi-1-12,stat-investigasi-1-13,stat-investigasi-1-14,stat-investigasi-1-15,stat-investigasi-1-16,stat-investigasi-1-17,stat-investigasi-1-18,stat-investigasi-1-19,stat-investigasi-1-20,stat-investigasi-1-21,stat-investigasi-1-22,stat-investigasi-1-23,stat-investigasi-1-24,stat-investigasi-1-25,stat-jenis-data-1-01,stat-jenis-data-1-02,stat-jenis-data-1-03,stat-jenis-data-1-04,stat-jenis-data-1-05,stat-jenis-data-1-06,stat-jenis-data-1-07,stat-jenis-data-1-08,stat-jenis-data-1-09,stat-jenis-data-1-10,stat-jenis-data-1-11,stat-jenis-data-1-12,stat-jenis-data-1-13,stat-jenis-data-1-14,stat-jenis-data-1-15,stat-jenis-data-1-16,stat-jenis-data-1-17,stat-jenis-data-1-18,stat-jenis-data-1-19,stat-jenis-data-1-20,stat-jenis-data-1-21,stat-jenis-data-1-22,stat-jenis-data-1-23,stat-jenis-data-1-24,stat-jenis-data-1-25,stat-diagram-data-1-01,stat-diagram-data-1-02,stat-diagram-data-1-03,stat-diagram-data-1-04,stat-diagram-data-1-05,stat-diagram-data-1-06,stat-diagram-data-1-07,stat-diagram-data-1-08,stat-diagram-data-1-09,stat-diagram-data-1-10,stat-diagram-data-1-11,stat-diagram-data-1-12,stat-diagram-data-1-13,stat-diagram-data-1-14,stat-diagram-data-1-15,stat-diagram-data-1-16,stat-diagram-data-1-17,stat-diagram-data-1-18,stat-diagram-data-1-19,stat-diagram-data-1-20,stat-diagram-data-1-21,stat-diagram-data-1-22,stat-diagram-data-1-23,stat-diagram-data-1-24,stat-diagram-data-1-25,stat-batang-1-01,stat-batang-1-02,stat-batang-1-03,stat-batang-1-04,stat-batang-1-05,stat-batang-1-06,stat-batang-1-07,stat-batang-1-08,stat-batang-1-09,stat-batang-1-10,stat-batang-1-11,stat-batang-1-12,stat-batang-1-13,stat-batang-1-14,stat-batang-1-15,stat-batang-1-16,stat-batang-1-17,stat-batang-1-18,stat-batang-1-19,stat-batang-1-20,stat-batang-1-21,stat-batang-1-22,stat-batang-1-23,stat-batang-1-24,stat-batang-1-25,stat-lingkaran-1-01,stat-lingkaran-1-02,stat-lingkaran-1-03,stat-lingkaran-1-04,stat-lingkaran-1-05,stat-lingkaran-1-06,stat-lingkaran-1-07,stat-lingkaran-1-08,stat-lingkaran-1-09,stat-lingkaran-1-10,stat-lingkaran-1-11,stat-lingkaran-1-12,stat-lingkaran-1-13,stat-lingkaran-1-14,stat-lingkaran-1-15,stat-lingkaran-1-16,stat-lingkaran-1-17,stat-lingkaran-1-18,stat-lingkaran-1-19,stat-lingkaran-1-20,stat-lingkaran-1-21,stat-lingkaran-1-22,stat-lingkaran-1-23,stat-lingkaran-1-24,stat-lingkaran-1-25,stat-pilih-diagram-1-01,stat-pilih-diagram-1-02,stat-pilih-diagram-1-03,stat-pilih-diagram-1-04,stat-pilih-diagram-1-05,stat-pilih-diagram-1-06,stat-pilih-diagram-1-07,stat-pilih-diagram-1-08,stat-pilih-diagram-1-09,stat-pilih-diagram-1-10,stat-pilih-diagram-1-11,stat-pilih-diagram-1-12,stat-pilih-diagram-1-13,stat-pilih-diagram-1-14,stat-pilih-diagram-1-15,stat-pilih-diagram-1-16,stat-pilih-diagram-1-17,stat-pilih-diagram-1-18,stat-pilih-diagram-1-19,stat-pilih-diagram-1-20,stat-pilih-diagram-1-21,stat-pilih-diagram-1-22,stat-pilih-diagram-1-23,stat-pilih-diagram-1-24,stat-pilih-diagram-1-25'.split(','); }
+      function level2Ids() { return 'alj-unsur-2-01,alj-unsur-2-02,alj-unsur-2-03,alj-unsur-2-04,alj-unsur-2-05,alj-unsur-2-06,alj-unsur-2-07,alj-unsur-2-08,alj-unsur-2-09,alj-unsur-2-10,alj-unsur-2-11,alj-unsur-2-12,alj-unsur-2-13,alj-unsur-2-14,alj-unsur-2-15,alj-unsur-2-16,alj-unsur-2-17,alj-unsur-2-18,alj-unsur-2-19,alj-unsur-2-20,alj-unsur-2-21,alj-unsur-2-22,alj-unsur-2-23,alj-unsur-2-24,alj-unsur-2-25,alj-operasi-2-01,alj-operasi-2-02,alj-operasi-2-03,alj-operasi-2-04,alj-operasi-2-05,alj-operasi-2-06,alj-operasi-2-07,alj-operasi-2-08,alj-operasi-2-09,alj-operasi-2-10,alj-operasi-2-11,alj-operasi-2-12,alj-operasi-2-13,alj-operasi-2-14,alj-operasi-2-15,alj-operasi-2-16,alj-operasi-2-17,alj-operasi-2-18,alj-operasi-2-19,alj-operasi-2-20,alj-operasi-2-21,alj-operasi-2-22,alj-operasi-2-23,alj-operasi-2-24,alj-operasi-2-25,alj-model-2-01,alj-model-2-02,alj-model-2-03,alj-model-2-04,alj-model-2-05,alj-model-2-06,alj-model-2-07,alj-model-2-08,alj-model-2-09,alj-model-2-10,alj-model-2-11,alj-model-2-12,alj-model-2-13,alj-model-2-14,alj-model-2-15,alj-model-2-16,alj-model-2-17,alj-model-2-18,alj-model-2-19,alj-model-2-20,alj-model-2-21,alj-model-2-22,alj-model-2-23,alj-model-2-24,alj-model-2-25,geo-angle-2-01,geo-angle-2-02,geo-angle-2-03,geo-angle-2-04,geo-angle-2-05,geo-angle-2-06,geo-angle-2-07,geo-angle-2-08,geo-angle-2-09,geo-angle-2-10,geo-angle-2-11,geo-angle-2-12,geo-angle-2-13,geo-angle-2-14,geo-angle-2-15,geo-angle-2-16,geo-angle-2-17,geo-angle-2-18,geo-angle-2-19,geo-angle-2-20,geo-angle-2-21,geo-angle-2-22,geo-angle-2-23,geo-angle-2-24,geo-angle-2-25,geo-scale-2-01,geo-scale-2-02,geo-scale-2-03,geo-scale-2-04,geo-scale-2-05,geo-scale-2-06,geo-scale-2-07,geo-scale-2-08,geo-scale-2-09,geo-scale-2-10,geo-scale-2-11,geo-scale-2-12,geo-scale-2-13,geo-scale-2-14,geo-scale-2-15,geo-scale-2-16,geo-scale-2-17,geo-scale-2-18,geo-scale-2-19,geo-scale-2-20,geo-scale-2-21,geo-scale-2-22,geo-scale-2-23,geo-scale-2-24,geo-scale-2-25,geo-triangle-2-01,geo-triangle-2-02,geo-triangle-2-03,geo-triangle-2-04,geo-triangle-2-05,geo-triangle-2-06,geo-triangle-2-07,geo-triangle-2-08,geo-triangle-2-09,geo-triangle-2-10,geo-triangle-2-11,geo-triangle-2-12,geo-triangle-2-13,geo-triangle-2-14,geo-triangle-2-15,geo-triangle-2-16,geo-triangle-2-17,geo-triangle-2-18,geo-triangle-2-19,geo-triangle-2-20,geo-triangle-2-21,geo-triangle-2-22,geo-triangle-2-23,geo-triangle-2-24,geo-triangle-2-25,stat-investigasi-2-01,stat-investigasi-2-02,stat-investigasi-2-03,stat-investigasi-2-04,stat-investigasi-2-05,stat-investigasi-2-06,stat-investigasi-2-07,stat-investigasi-2-08,stat-investigasi-2-09,stat-investigasi-2-10,stat-investigasi-2-11,stat-investigasi-2-12,stat-investigasi-2-13,stat-investigasi-2-14,stat-investigasi-2-15,stat-investigasi-2-16,stat-investigasi-2-17,stat-investigasi-2-18,stat-investigasi-2-19,stat-investigasi-2-20,stat-investigasi-2-21,stat-investigasi-2-22,stat-investigasi-2-23,stat-investigasi-2-24,stat-investigasi-2-25,stat-jenis-data-2-01,stat-jenis-data-2-02,stat-jenis-data-2-03,stat-jenis-data-2-04,stat-jenis-data-2-05,stat-jenis-data-2-06,stat-jenis-data-2-07,stat-jenis-data-2-08,stat-jenis-data-2-09,stat-jenis-data-2-10,stat-jenis-data-2-11,stat-jenis-data-2-12,stat-jenis-data-2-13,stat-jenis-data-2-14,stat-jenis-data-2-15,stat-jenis-data-2-16,stat-jenis-data-2-17,stat-jenis-data-2-18,stat-jenis-data-2-19,stat-jenis-data-2-20,stat-jenis-data-2-21,stat-jenis-data-2-22,stat-jenis-data-2-23,stat-jenis-data-2-24,stat-jenis-data-2-25,stat-diagram-data-2-01,stat-diagram-data-2-02,stat-diagram-data-2-03,stat-diagram-data-2-04,stat-diagram-data-2-05,stat-diagram-data-2-06,stat-diagram-data-2-07,stat-diagram-data-2-08,stat-diagram-data-2-09,stat-diagram-data-2-10,stat-diagram-data-2-11,stat-diagram-data-2-12,stat-diagram-data-2-13,stat-diagram-data-2-14,stat-diagram-data-2-15,stat-diagram-data-2-16,stat-diagram-data-2-17,stat-diagram-data-2-18,stat-diagram-data-2-19,stat-diagram-data-2-20,stat-diagram-data-2-21,stat-diagram-data-2-22,stat-diagram-data-2-23,stat-diagram-data-2-24,stat-diagram-data-2-25,stat-batang-2-01,stat-batang-2-02,stat-batang-2-03,stat-batang-2-04,stat-batang-2-05,stat-batang-2-06,stat-batang-2-07,stat-batang-2-08,stat-batang-2-09,stat-batang-2-10,stat-batang-2-11,stat-batang-2-12,stat-batang-2-13,stat-batang-2-14,stat-batang-2-15,stat-batang-2-16,stat-batang-2-17,stat-batang-2-18,stat-batang-2-19,stat-batang-2-20,stat-batang-2-21,stat-batang-2-22,stat-batang-2-23,stat-batang-2-24,stat-batang-2-25,stat-lingkaran-2-01,stat-lingkaran-2-02,stat-lingkaran-2-03,stat-lingkaran-2-04,stat-lingkaran-2-05,stat-lingkaran-2-06,stat-lingkaran-2-07,stat-lingkaran-2-08,stat-lingkaran-2-09,stat-lingkaran-2-10,stat-lingkaran-2-11,stat-lingkaran-2-12,stat-lingkaran-2-13,stat-lingkaran-2-14,stat-lingkaran-2-15,stat-lingkaran-2-16,stat-lingkaran-2-17,stat-lingkaran-2-18,stat-lingkaran-2-19,stat-lingkaran-2-20,stat-lingkaran-2-21,stat-lingkaran-2-22,stat-lingkaran-2-23,stat-lingkaran-2-24,stat-lingkaran-2-25,stat-pilih-diagram-2-01,stat-pilih-diagram-2-02,stat-pilih-diagram-2-03,stat-pilih-diagram-2-04,stat-pilih-diagram-2-05,stat-pilih-diagram-2-06,stat-pilih-diagram-2-07,stat-pilih-diagram-2-08,stat-pilih-diagram-2-09,stat-pilih-diagram-2-10,stat-pilih-diagram-2-11,stat-pilih-diagram-2-12,stat-pilih-diagram-2-13,stat-pilih-diagram-2-14,stat-pilih-diagram-2-15,stat-pilih-diagram-2-16,stat-pilih-diagram-2-17,stat-pilih-diagram-2-18,stat-pilih-diagram-2-19,stat-pilih-diagram-2-20,stat-pilih-diagram-2-21,stat-pilih-diagram-2-22,stat-pilih-diagram-2-23,stat-pilih-diagram-2-24,stat-pilih-diagram-2-25'.split(','); }
+      function level3Ids() { return 'alj-unsur-3-01,alj-unsur-3-02,alj-unsur-3-03,alj-unsur-3-04,alj-unsur-3-05,alj-unsur-3-06,alj-unsur-3-07,alj-unsur-3-08,alj-unsur-3-09,alj-unsur-3-10,alj-unsur-3-11,alj-unsur-3-12,alj-unsur-3-13,alj-unsur-3-14,alj-unsur-3-15,alj-unsur-3-16,alj-unsur-3-17,alj-unsur-3-18,alj-unsur-3-19,alj-unsur-3-20,alj-unsur-3-21,alj-unsur-3-22,alj-unsur-3-23,alj-unsur-3-24,alj-unsur-3-25,alj-operasi-3-01,alj-operasi-3-02,alj-operasi-3-03,alj-operasi-3-04,alj-operasi-3-05,alj-operasi-3-06,alj-operasi-3-07,alj-operasi-3-08,alj-operasi-3-09,alj-operasi-3-10,alj-operasi-3-11,alj-operasi-3-12,alj-operasi-3-13,alj-operasi-3-14,alj-operasi-3-15,alj-operasi-3-16,alj-operasi-3-17,alj-operasi-3-18,alj-operasi-3-19,alj-operasi-3-20,alj-operasi-3-21,alj-operasi-3-22,alj-operasi-3-23,alj-operasi-3-24,alj-operasi-3-25,alj-model-3-01,alj-model-3-02,alj-model-3-03,alj-model-3-04,alj-model-3-05,alj-model-3-06,alj-model-3-07,alj-model-3-08,alj-model-3-09,alj-model-3-10,alj-model-3-11,alj-model-3-12,alj-model-3-13,alj-model-3-14,alj-model-3-15,alj-model-3-16,alj-model-3-17,alj-model-3-18,alj-model-3-19,alj-model-3-20,alj-model-3-21,alj-model-3-22,alj-model-3-23,alj-model-3-24,alj-model-3-25,geo-angle-3-01,geo-angle-3-02,geo-angle-3-03,geo-angle-3-04,geo-angle-3-05,geo-angle-3-06,geo-angle-3-07,geo-angle-3-08,geo-angle-3-09,geo-angle-3-10,geo-angle-3-11,geo-angle-3-12,geo-angle-3-13,geo-angle-3-14,geo-angle-3-15,geo-angle-3-16,geo-angle-3-17,geo-angle-3-18,geo-angle-3-19,geo-angle-3-20,geo-angle-3-21,geo-angle-3-22,geo-angle-3-23,geo-angle-3-24,geo-angle-3-25,geo-scale-3-01,geo-scale-3-02,geo-scale-3-03,geo-scale-3-04,geo-scale-3-05,geo-scale-3-06,geo-scale-3-07,geo-scale-3-08,geo-scale-3-09,geo-scale-3-10,geo-scale-3-11,geo-scale-3-12,geo-scale-3-13,geo-scale-3-14,geo-scale-3-15,geo-scale-3-16,geo-scale-3-17,geo-scale-3-18,geo-scale-3-19,geo-scale-3-20,geo-scale-3-21,geo-scale-3-22,geo-scale-3-23,geo-scale-3-24,geo-scale-3-25,geo-triangle-3-01,geo-triangle-3-02,geo-triangle-3-03,geo-triangle-3-04,geo-triangle-3-05,geo-triangle-3-06,geo-triangle-3-07,geo-triangle-3-08,geo-triangle-3-09,geo-triangle-3-10,geo-triangle-3-11,geo-triangle-3-12,geo-triangle-3-13,geo-triangle-3-14,geo-triangle-3-15,geo-triangle-3-16,geo-triangle-3-17,geo-triangle-3-18,geo-triangle-3-19,geo-triangle-3-20,geo-triangle-3-21,geo-triangle-3-22,geo-triangle-3-23,geo-triangle-3-24,geo-triangle-3-25,stat-investigasi-3-01,stat-investigasi-3-02,stat-investigasi-3-03,stat-investigasi-3-04,stat-investigasi-3-05,stat-investigasi-3-06,stat-investigasi-3-07,stat-investigasi-3-08,stat-investigasi-3-09,stat-investigasi-3-10,stat-investigasi-3-11,stat-investigasi-3-12,stat-investigasi-3-13,stat-investigasi-3-14,stat-investigasi-3-15,stat-investigasi-3-16,stat-investigasi-3-17,stat-investigasi-3-18,stat-investigasi-3-19,stat-investigasi-3-20,stat-investigasi-3-21,stat-investigasi-3-22,stat-investigasi-3-23,stat-investigasi-3-24,stat-investigasi-3-25,stat-jenis-data-3-01,stat-jenis-data-3-02,stat-jenis-data-3-03,stat-jenis-data-3-04,stat-jenis-data-3-05,stat-jenis-data-3-06,stat-jenis-data-3-07,stat-jenis-data-3-08,stat-jenis-data-3-09,stat-jenis-data-3-10,stat-jenis-data-3-11,stat-jenis-data-3-12,stat-jenis-data-3-13,stat-jenis-data-3-14,stat-jenis-data-3-15,stat-jenis-data-3-16,stat-jenis-data-3-17,stat-jenis-data-3-18,stat-jenis-data-3-19,stat-jenis-data-3-20,stat-jenis-data-3-21,stat-jenis-data-3-22,stat-jenis-data-3-23,stat-jenis-data-3-24,stat-jenis-data-3-25,stat-diagram-data-3-01,stat-diagram-data-3-02,stat-diagram-data-3-03,stat-diagram-data-3-04,stat-diagram-data-3-05,stat-diagram-data-3-06,stat-diagram-data-3-07,stat-diagram-data-3-08,stat-diagram-data-3-09,stat-diagram-data-3-10,stat-diagram-data-3-11,stat-diagram-data-3-12,stat-diagram-data-3-13,stat-diagram-data-3-14,stat-diagram-data-3-15,stat-diagram-data-3-16,stat-diagram-data-3-17,stat-diagram-data-3-18,stat-diagram-data-3-19,stat-diagram-data-3-20,stat-diagram-data-3-21,stat-diagram-data-3-22,stat-diagram-data-3-23,stat-diagram-data-3-24,stat-diagram-data-3-25,stat-batang-3-01,stat-batang-3-02,stat-batang-3-03,stat-batang-3-04,stat-batang-3-05,stat-batang-3-06,stat-batang-3-07,stat-batang-3-08,stat-batang-3-09,stat-batang-3-10,stat-batang-3-11,stat-batang-3-12,stat-batang-3-13,stat-batang-3-14,stat-batang-3-15,stat-batang-3-16,stat-batang-3-17,stat-batang-3-18,stat-batang-3-19,stat-batang-3-20,stat-batang-3-21,stat-batang-3-22,stat-batang-3-23,stat-batang-3-24,stat-batang-3-25,stat-lingkaran-3-01,stat-lingkaran-3-02,stat-lingkaran-3-03,stat-lingkaran-3-04,stat-lingkaran-3-05,stat-lingkaran-3-06,stat-lingkaran-3-07,stat-lingkaran-3-08,stat-lingkaran-3-09,stat-lingkaran-3-10,stat-lingkaran-3-11,stat-lingkaran-3-12,stat-lingkaran-3-13,stat-lingkaran-3-14,stat-lingkaran-3-15,stat-lingkaran-3-16,stat-lingkaran-3-17,stat-lingkaran-3-18,stat-lingkaran-3-19,stat-lingkaran-3-20,stat-lingkaran-3-21,stat-lingkaran-3-22,stat-lingkaran-3-23,stat-lingkaran-3-24,stat-lingkaran-3-25,stat-pilih-diagram-3-01,stat-pilih-diagram-3-02,stat-pilih-diagram-3-03,stat-pilih-diagram-3-04,stat-pilih-diagram-3-05,stat-pilih-diagram-3-06,stat-pilih-diagram-3-07,stat-pilih-diagram-3-08,stat-pilih-diagram-3-09,stat-pilih-diagram-3-10,stat-pilih-diagram-3-11,stat-pilih-diagram-3-12,stat-pilih-diagram-3-13,stat-pilih-diagram-3-14,stat-pilih-diagram-3-15,stat-pilih-diagram-3-16,stat-pilih-diagram-3-17,stat-pilih-diagram-3-18,stat-pilih-diagram-3-19,stat-pilih-diagram-3-20,stat-pilih-diagram-3-21,stat-pilih-diagram-3-22,stat-pilih-diagram-3-23,stat-pilih-diagram-3-24,stat-pilih-diagram-3-25'.split(','); }
+
+      function validXp(d) {
+        let m = d.mastered.toSet();
+        let easy = m.intersection(level1Ids().toSet()).size();
+        let medium = m.intersection(level2Ids().toSet()).size();
+        let hard = m.intersection(level3Ids().toSet()).size();
+        let c = d.quests.completed;
+        let q = ('hub-selamat-datang' in c ? 10 : 0) + ('hub-jelajah' in c ? 20 : 0)
+          + ('hub-kristal-angka' in c ? 30 : 0);
+        return m.size() == d.mastered.size() && m.size() == easy + medium + hard
+          && d.xp.keys().hasOnly(['quest','practice','total'])
+          && d.xp.quest is int && d.xp.quest == q && d.quests.rewards.xp.total == q
+          && q <= c.size() * MAX_QUEST_XP()
+          && d.xp.practice is int && d.xp.practice == 5 * easy + 10 * medium + 15 * hard
+          && d.xp.total >= 0 && d.xp.total == q + d.xp.practice;
+      }
+      function validSummary(d) {
+        return d.keys().hasOnly(['quests','mastered','xp','updatedAt'])
+          && d.updatedAt == request.time && d.xp is map && d.xp.total is int
+          && getAfter(/databases/$(database)/documents/leaderboard/$(uid)).data.xp == d.xp.total
+          && d.quests is map && validProgress(d.quests)
+          && d.mastered is list && d.mastered.size() <= 900 && validXp(d);
+      }
+      allow get: if student(uid) || isAdmin();
+      allow delete: if false;
+      function grows(d, old) {
+        let delta = d.quests.completed.diff(old.quests.completed);
+        return d.mastered.hasAll(old.mastered) && delta.affectedKeys().hasOnly(delta.addedKeys());
+      }
+      allow create, update: if student(uid) && validSummary(request.resource.data)
+        && (resource == null || grows(request.resource.data, resource.data));
+    }
+
+    function SUBTOPIC_CODES() {
+      return {'unsur-aljabar': 'unsur', 'operasi-aljabar': 'operasi', 'pemodelan-aljabar': 'model', 'sudut': 'angle', 'sebangun': 'scale', 'segitiga': 'triangle', 'investigasi': 'investigasi', 'jenis-data': 'jenis-data', 'diagram-data': 'diagram-data', 'batang': 'batang', 'lingkaran': 'lingkaran', 'pilih-diagram': 'pilih-diagram'};
+    }
+
+    function validQuestions(d) {
+      let prefix = (d.subtopic in ['sudut', 'sebangun', 'segitiga'] ? 'geo-' : (d.subtopic in ['investigasi', 'jenis-data', 'diagram-data', 'batang', 'lingkaran', 'pilih-diagram'] ? 'stat-' : 'alj-')) + SUBTOPIC_CODES()[d.subtopic] + '-' + string(d.difficulty) + '-';
+      return d.questionIds is list
+        && d.questionIds.size() == 5
+        && d.questionIds.toSet().size() == 5
+        && d.questionIds.hasOnly([prefix + '01', prefix + '02', prefix + '03', prefix + '04', prefix + '05', prefix + '06', prefix + '07', prefix + '08', prefix + '09', prefix + '10', prefix + '11', prefix + '12', prefix + '13', prefix + '14', prefix + '15', prefix + '16', prefix + '17', prefix + '18', prefix + '19', prefix + '20', prefix + '21', prefix + '22', prefix + '23', prefix + '24', prefix + '25']);
+    }
+
+    match /schoolAssignments/{uid}/tasks/{taskId} {
+      function packageValid(d, ids) {
+        return validQuestions({'subtopic': d.subtopic, 'difficulty': d.difficulty, 'questionIds': ids});
+      }
+      function validTask() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['kind','subtopic','difficulty','before','after','due','status','bankVersion','createdAt'])
+          && d.subtopic in SUBTOPIC_CODES()
+          && d.difficulty in [1,2,3] && d.difficulty is int
+          && d.bankVersion == 1 && d.status == 'open' && d.createdAt == request.time
+          && d.due is timestamp && d.due > request.time
+          && packageValid(d, d.after)
+          && ((d.kind == 'pengayaan' && d.before == [])
+              || (d.kind == 'remedial' && packageValid(d, d.before) && !d.before.hasAny(d.after)));
+      }
+      allow read: if isAdmin() || student(uid);
+      allow delete: if false;
+      allow create: if isAdmin() && active(uid) && validTask();
+      allow update: if isAdmin() && !locked(uid) && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'closed';
+
+      match /attempts/{stage} {
+        function validAttempt() {
+          let root = /databases/$(database)/documents/schoolAssignments/$(uid)/tasks/$(taskId);
+          let t = get(root).data;
+          let d = request.resource.data;
+          return t.status == 'open' && request.time <= t.due
+            && ((t.kind == 'remedial' && (stage == 'awal'
+                || (stage == 'akhir' && exists(/databases/$(database)/documents/schoolAssignments/$(uid)/tasks/$(taskId)/attempts/awal))))
+                || (t.kind == 'pengayaan' && stage == 'pengayaan'))
+            && d.keys().hasOnly(['outcomes','createdAt','source'])
+            && d.outcomes is list && d.outcomes.size() == 5
+            && d.outcomes.hasOnly(['correct','incorrect','skipped']) && !d.outcomes.hasOnly(['skipped'])
+            && d.createdAt == request.time && d.source == 'client-spark';
+        }
+        allow read: if isAdmin() || student(uid);
+        allow delete: if false;
+        allow create: if student(uid) && validAttempt();
+      }
+    }
+
+    // ---------- riwayat latihan mandiri (Fase 8 Langkah 4), hanya-tambah, bukan nilai akademik ----------
+    // Id soal dan versi bank disalin dari kode; submissionRules.test.ts menjaga kesamaannya.
+    match /submissions/{submissionId} {
+      function BANK_VERSION() { return 1; }
+      function point(outcome) { return outcome == 'correct' ? 1 : 0; }
+
+      // Satu sesi = 5 soal berbeda dari satu kelompok (subbab + tingkat).
+      // Minimal satu soal dijawab; skor = banyaknya 'correct'.
+      function validOutcomes(d) {
+        let o = d.outcomes;
+        return o is list
+          && o.size() == 5
+          && o.hasOnly(['correct', 'incorrect', 'skipped'])
+          && !o.hasOnly(['skipped'])
+          && d.score is int
+          && d.score == point(o[0]) + point(o[1]) + point(o[2]) + point(o[3]) + point(o[4]);
+      }
+      function validSubmission() {
+        let d = request.resource.data;
+        let fields = ['uid', 'kind', 'subtopic', 'difficulty', 'bankVersion', 'questionIds', 'outcomes', 'score', 'createdAt', 'attempt', 'verificationMode'];
+        return d.keys().hasOnly(fields)
+          && d.keys().hasAll(fields)
+          && d.uid == request.auth.uid
+          && d.kind == 'latihan-mandiri'
+          && d.subtopic is string
+          && d.subtopic in SUBTOPIC_CODES()
+          && d.difficulty is int
+          && d.difficulty in [1, 2, 3]
+          && d.bankVersion == BANK_VERSION()
+          && d.createdAt == request.time
+          && validQuestions(d)
+          && validOutcomes(d);
+      }
+
+      allow read: if isAdmin();
+
+      function slot(d, n) {
+        return 'spark_' + d.subtopic + '_' + string(d.difficulty) + '_' + string(n) + '_' + request.auth.uid;
+      }
+      function validSlot(d) {
+        let first = slot(d, 1);
+        return d.verificationMode == 'client-spark' && d.attempt is int && d.attempt in [1,2]
+          && submissionId == slot(d, d.attempt)
+          && (d.attempt == 1 || request.time >=
+            get(/databases/$(database)/documents/submissions/$(first)).data.createdAt + duration.value(3,'s'));
+      }
+      allow get: if member() && (resource == null
+        ? submissionId.replace('^spark_((unsur|operasi|pemodelan)-aljabar|sudut|sebangun|segitiga|investigasi|jenis-data|diagram-data|batang|lingkaran|pilih-diagram)_[123]_[12]_', '') == request.auth.uid
+        : resource.data.uid == request.auth.uid);
+      allow list: if member() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn() && student(request.auth.uid) && validSubmission() && validSlot(request.resource.data);
+      allow delete: if false;
+    }
+
+    function canViewBoard() {
+      return member() && (isAdmin() || active(request.auth.uid));
+    }
+
+    match /settings/leaderboard {
+      allow get: if canViewBoard();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['enabled'])
+        && request.resource.data.enabled is bool;
+    }
+
+    match /leaderboard/{uid} {
+      function digest(s) { return hashing.sha256(s.toUtf8()); }
+      function validGroups(d, u) {
+        let school = u.school.upper();
+        let room = u.classId.upper().replace('^KELAS +', '').replace(' ', '');
+        let grade = room.matches('^(8|VIII).*') ? '8' : (room.matches('^(9|IX).*') ? '9' : '7');
+        return d.school == digest(school) && d.grade == digest(school + ':' + grade)
+          && d.room == digest(school + ':' + room);
+      }
+      function validRow(d) {
+        let u = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+        let profile = getAfter(/databases/$(database)/documents/publicProfiles/$(uid)).data;
+        return d.keys().hasOnly(['publicUsername','avatar','xp','visible','school','grade','room'])
+          && u.role == 'student' && u.onboardingCompleted == true
+          && d.publicUsername == u.publicUsername && d.publicUsername == profile.publicUsername
+          && d.publicUsername.matches('^[A-Za-z]+-[A-Z0-9]{5}$')
+          && d.avatar is map && d.avatar.keys().hasOnly(['preset','skin','shirt'])
+          && d.avatar.preset == 'explorer' && d.avatar.skin.matches('^#[a-fA-F0-9]{6}$')
+          && d.avatar.shirt.matches('^#[a-fA-F0-9]{6}$')
+          && d.xp is int && d.xp >= 0 && d.visible == (u.isActive && d.xp > 0)
+          && d.xp == getAfter(/databases/$(database)/documents/progressSummaries/$(uid)).data.xp.total
+          && validGroups(d,u);
+      }
+      allow get: if isAdmin() && member();
+      allow delete: if false;
+      allow list: if canViewBoard() && request.query.limit <= 10 && resource.data.visible == true
+        && (!exists(/databases/$(database)/documents/settings/leaderboard)
+          || get(/databases/$(database)/documents/settings/leaderboard).data.enabled == true);
+      allow create, update: if (student(uid) || (member() && isAdmin())) && !locked(uid) && validRow(request.resource.data);
+    }
+
+    // Default: tolak semua. Koleksi lain dibuka bertahap di fase berikutnya.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

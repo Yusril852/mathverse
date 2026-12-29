@@ -31,7 +31,7 @@ describe("Spark", () => {
     expect(a.school.isEqual((await group("SMP B", "7A")).school)).toBe(false);
   });
   it("daftar penguasaan di rules mengikuti seluruh bank per tingkat", () => {
-    const rules = readFileSync("firestore.rules", "utf8");
+    const rules = readFileSync("pilot/firestore.rules", "utf8");
     for (const n of [1, 2, 3]) {
       const line = rules.split("\n").find((l) => l.includes("function level" + n + "Ids()"))!;
       const ids = line.split("'")[1]!.split(",").sort();

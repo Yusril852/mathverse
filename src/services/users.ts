@@ -23,6 +23,7 @@ import { COLLECTIONS } from "@/firebase/collections";
 import type { SchoolType, UserProfile } from "@/types";
 
 import { boardRow } from "./boardData";
+import { getPendingPilotInvitation } from "./pilotInvitations";
 
 const db = () => requireFirebase().db;
 
@@ -30,7 +31,9 @@ const db = () => requireFirebase().db;
 export async function completeOnboarding(user: User, input: OnboardingInput): Promise<string> {
   const err = validateOnboarding(input);
   if (err) throw new Error(err);
-  if (!user.email) throw new Error("Akun Google tidak memiliki email.");
+  if (!user.email || !user.emailVerified)
+    throw new Error("Masuk dengan akun Google beremail terverifikasi yang disetujui admin.");
+  const invitation = await getPendingPilotInvitation(user.email);
   const publicUsername = generatePublicUsername(user.uid);
   const batch = writeBatch(db());
   batch.set(doc(db(), COLLECTIONS.users, user.uid), {
@@ -54,6 +57,7 @@ export async function completeOnboarding(user: User, input: OnboardingInput): Pr
     avatarConfig: DEFAULT_AVATAR_CONFIG,
     updatedAt: serverTimestamp(),
   });
+  batch.update(invitation, { claimedUid: user.uid });
   await batch.commit();
   return publicUsername;
 }

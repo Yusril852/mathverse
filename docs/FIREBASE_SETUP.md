@@ -33,6 +33,6 @@ npm run test:rules             # tes Security Rules Firestore + RTDB (emulator d
 Di emulator Auth, login Google memakai akun tiruan; atur email dan centang terverifikasi di jendela emulator untuk menguji peran admin.
 
 ## Catatan keamanan
-- Nilai `VITE_*` terlihat di browser; ini normal untuk Firebase. Keamanan ada di `firestore.rules`.
+- Nilai `VITE_*` terlihat di browser; ini normal untuk Firebase. Rules rilis pilot ada di `pilot/firestore.rules`, sesuai `firebase.json`.
 - Jangan commit `service-account*.json`, `.env*`, atau file `*daftar_nama*` (sudah di `.gitignore`).
 - Siswa membuka dari browser WhatsApp kadang gagal login Google. Arahkan: titik tiga, Buka di Chrome.

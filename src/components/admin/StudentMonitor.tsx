@@ -79,6 +79,12 @@ export function StudentMonitor({
   return (
     <section className="card">
       <h3>Monitoring siswa ({rows.length})</h3>
+      {filter === "check" && (
+        <p>
+          Cocokkan siswa dengan catatan sekolah dan akun yang dipakai. Simpan koreksi pada akun yang
+          dipertahankan, lalu nonaktifkan akun ganda yang sudah dikonfirmasi.
+        </p>
+      )}
       <div className="tabs">
         {FILTERS.map((f) => (
           <button

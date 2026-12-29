@@ -1,4 +1,4 @@
-import { StudentPrivacy } from "@/components/admin/StudentPrivacy";
+import { PilotInvitations } from "@/components/admin/PilotInvitations";
 import { AssignmentsAdmin } from "@/components/SchoolTasks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -13,7 +13,7 @@ import { getRoster } from "@/services/roster";
 import { listStudents } from "@/services/users";
 import type { RosterDoc, UserProfile } from "@/types";
 
-type Tab = "privasi" | "tugas" | "ringkasan" | "roster" | "siswa" | "latihan";
+type Tab = "undangan" | "tugas" | "ringkasan" | "roster" | "siswa" | "latihan";
 
 export function AdminPage() {
   const [tab, setTab] = useState<Tab>("ringkasan");
@@ -69,7 +69,7 @@ export function AdminPage() {
             ["siswa", `Siswa (${students.length})${checkCount ? ` · ${checkCount} dicek` : ""}`],
             ["latihan", "Latihan"],
             ["tugas", "Tugas"],
-            ["privasi", "Privasi"],
+            ["undangan", "Undangan"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -99,7 +99,7 @@ export function AdminPage() {
         <StudentMonitor students={students} duplicates={duplicates} onChanged={() => void load()} />
       )}
       {tab === "tugas" && <AssignmentsAdmin students={students} />}
-      {tab === "privasi" && <StudentPrivacy students={students} />}
+      {tab === "undangan" && !loading && !err && <PilotInvitations students={students} />}
       {resultsOpened && (
         <div hidden={tab !== "latihan"}>
           <PracticeResults students={students} />
