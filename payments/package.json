@@ -11,6 +11,7 @@
     "build": "cf build --mode development",
     "dev": "cf dev --mode development",
     "migrate:local": "cf d1 migrations apply 716cfba7-9791-4c2b-8ddf-1dd11205dc97 --local --mode development",
+    "seed:local": "node seed-local-qa.mjs",
     "pretest": "npm run build",
     "test": "node --test test/payments.test.mjs"
   },

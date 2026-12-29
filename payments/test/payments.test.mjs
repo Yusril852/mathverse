@@ -5,15 +5,27 @@ import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { exportJWK, generateKeyPair, SignJWT, UnsecuredJWT } from "jose";
+import { decodeJwt, exportJWK, generateKeyPair, SignJWT, UnsecuredJWT } from "jose";
 import { convertV4MiniflareOptions, Miniflare, Response as WorkerResponse } from "miniflare";
 
 const bundle = fileURLToPath(
   new URL("../.cloudflare/output/v1/workers/default/bundle/index.js", import.meta.url),
 );
-const sql = await readFile(new URL("../migrations/0001_payments.sql", import.meta.url), "utf8");
+const migrations = ["0001_payments", "0002_guardian_consent"];
+async function migrate(target) {
+  for (const name of migrations) {
+    const sql = await readFile(new URL("../migrations/" + name + ".sql", import.meta.url), "utf8");
+    await target.batch(
+      sql
+        .trim()
+        .split(/;\r?\n(?:\r?\n)*(?=CREATE |ALTER )/)
+        .map((statement) => target.prepare(statement)),
+    );
+  }
+}
 const key = "SB-Mid-server-synthetic-fixture";
-const project = "payments-signed-fixture";
+const qaGuardian = "synthetic-guardian";
+const project = "mathverse-payments-qa-fixture";
 const origin = "http://127.0.0.1:5100";
 const api = "https://payments.example.test";
 const sandbox = "https://api.sandbox.midtrans.com";
@@ -21,7 +33,7 @@ const fakeMidtrans = new Map();
 const timings = [];
 const { publicKey, privateKey } = await generateKeyPair("RS256");
 const publicJwk = { ...(await exportJWK(publicKey)), alg: "RS256", kid: "fixture" };
-let mf, db, alice, bob;
+let mf, db, alice, bob, guardian;
 let charges = 0;
 let statusQueries = 0;
 let lostResponse = false;
@@ -59,7 +71,12 @@ function workerOptions(overrides = {}) {
     scriptPath: bundle,
     compatibilityDate: "2026-12-29",
     d1Databases: { DB: "payments-test" },
-    bindings: { APP_ORIGIN: origin, MIDTRANS_SERVER_KEY: key, FIREBASE_PROJECT_ID: project },
+    bindings: {
+      APP_ORIGIN: origin,
+      MIDTRANS_SERVER_KEY: key,
+      FIREBASE_PROJECT_ID: project,
+      PAYMENTS_SANDBOX_ENABLED: "true",
+    },
     ...overrides,
   };
 }
@@ -130,14 +147,10 @@ before(async () => {
   );
   db = await mf.getD1Database("DB", "payments");
   await db.prepare("SELECT 1").first();
-  // Execute the migration as a single D1 batch with complete SQLite trigger statements.
-  const statements = sql
-    .trim()
-    .split(/;\r?\n\r?\n/)
-    .map((statement) => db.prepare(statement));
-  await db.batch(statements);
+  await migrate(db);
   alice = await token("synthetic-alice");
   bob = await token("synthetic-bob");
+  guardian = await token(qaGuardian);
 });
 
 after(async () => {
@@ -161,14 +174,40 @@ async function request(
   return { status: response.status, headers: response.headers, data: await response.json() };
 }
 
-const checkout = (sku, idempotency = randomUUID(), auth = alice, metric) =>
-  request("/v1/checkout", {
-    method: "POST",
-    auth,
-    idempotency,
-    metric,
-    body: { sku },
-  });
+const openCheckout = (sku, idempotency, auth = guardian, metric) =>
+  request("/v1/checkout", { method: "POST", auth, idempotency, metric, body: { sku } });
+async function pair(uid) {
+  await db
+    .prepare(
+      `INSERT INTO qa_guardian_pairs (recipient_uid, guardian_uid) VALUES (?, ?)
+    ON CONFLICT(recipient_uid) DO NOTHING`,
+    )
+    .bind(uid, qaGuardian)
+    .run();
+}
+async function checkout(sku, idempotency = randomUUID(), auth = alice, metric) {
+  const uid = decodeJwt(auth).sub;
+  const amount = {
+    head_prism: 1500,
+    body_prism: 1500,
+    armor_prism: 2000,
+    costume_prism: 2000,
+    effect_prism: 1000,
+    shoes_prism: 1500,
+    weapon_prism: 1000,
+  }[sku];
+  await pair(uid);
+  await db
+    .prepare(
+      `INSERT INTO guardian_consents
+    (consent_id, recipient_uid, guardian_uid, sku, amount_idr, terms_version, expires_at, approved_at)
+    VALUES (?, ?, ?, ?, ?, 'sandbox-14c-v1', ?, ?)
+    ON CONFLICT(consent_id) DO NOTHING`,
+    )
+    .bind(idempotency, uid, qaGuardian, sku, amount, Date.now() + 3600000, Date.now())
+    .run();
+  return openCheckout(sku, idempotency, guardian, metric);
+}
 const inventory = async (auth = alice, metric) =>
   (await request("/v1/entitlements", { auth, metric })).data.skus;
 const order = (id, auth = alice) => request("/v1/orders/" + id, { auth });
@@ -204,7 +243,11 @@ test("token validation and isolation between users and products", async () => {
   );
   assert.equal((await request("/v1/roster", { auth: alice })).status, 404);
   assert.equal((await request("/v1/grades", { auth: alice })).status, 404);
-  assert.equal((await checkout("head_free")).status, 400);
+  assert.equal(
+    (await request("/v1/consents", { auth: alice, method: "POST", body: { sku: "head_free" } }))
+      .status,
+    400,
+  );
   const tampered = await request("/v1/checkout", {
     auth: alice,
     method: "POST",
@@ -213,6 +256,65 @@ test("token validation and isolation between users and products", async () => {
   });
   assert.equal(tampered.status, 400);
   assert.equal(charges, 0);
+});
+
+test("guardians and prices are verified server-side, with expiry and revocation", async (t) => {
+  const beforeCharges = charges;
+  const sku = "mount_prism";
+  const submit = (auth = alice) => request("/v1/consents", { method: "POST", auth, body: { sku } });
+  assert.equal((await submit(bob)).status, 403);
+  await pair("synthetic-alice");
+  const submissions = await Promise.all(Array.from({ length: 5 }, () => submit()));
+  const consent = submissions[0].data;
+  assert.ok(submissions.every((response) => response.data.consentId === consent.consentId));
+  assert.equal(consent.status, "requested");
+  assert.equal(consent.amountIdr, 2000);
+  assert.equal((await submit()).data.consentId, consent.consentId);
+  const decide = (id, action, auth = guardian, amount = consent.amountIdr) =>
+    request(`/v1/consents/${id}/${action}`, {
+      method: "POST",
+      auth,
+      body: { sku, amountIdr: amount, termsVersion: consent.termsVersion },
+    });
+  assert.equal((await openCheckout(sku, consent.consentId)).status, 403);
+  assert.equal((await decide(consent.consentId, "approve", alice)).status, 409);
+  assert.equal((await decide(consent.consentId, "approve", bob)).status, 409);
+  assert.equal((await decide(consent.consentId, "approve", guardian, 1)).status, 409);
+  assert.equal((await decide(consent.consentId, "approve")).data.status, "approved");
+  assert.equal((await openCheckout(sku, consent.consentId, alice)).status, 403);
+  assert.equal((await decide(consent.consentId, "revoke")).data.status, "revoked");
+  assert.equal((await openCheckout(sku, consent.consentId)).status, 403);
+
+  const expired = (await submit()).data.consentId;
+  assert.equal((await decide(expired, "approve")).status, 200);
+  await db
+    .prepare("UPDATE guardian_consents SET expires_at = 0 WHERE consent_id = ?")
+    .bind(expired)
+    .run();
+  assert.equal((await openCheckout(sku, expired)).status, 409);
+  assert.equal(charges, beforeCharges);
+
+  const disabled = new Miniflare(
+    convertV4MiniflareOptions(
+      workerOptions({
+        bindings: { FIREBASE_PROJECT_ID: "school-pilot", PAYMENTS_SANDBOX_ENABLED: "true" },
+      }),
+    ),
+  );
+  t.after(() => disabled.dispose());
+  assert.equal((await disabled.dispatchFetch(api + "/v1/entitlements")).status, 404);
+
+  const fresh = (await submit()).data.consentId;
+  assert.equal((await decide(fresh, "approve")).status, 200);
+  const paid = await openCheckout(sku, fresh);
+  assert.equal(paid.data.state, "pending");
+  assert.equal((await openCheckout(sku, fresh)).data.orderId, paid.data.orderId);
+  assert.equal((await decide(fresh, "revoke")).status, 409);
+  const recipientList = await request("/v1/consents", { auth: alice });
+  assert.equal(recipientList.data.consents.find((entry) => entry.consentId === fresh).qrUrl, null);
+  const guardianList = await request("/v1/consents", { auth: guardian });
+  assert.ok(guardianList.data.consents.find((entry) => entry.consentId === fresh).qrUrl);
+  assert.equal(charges, beforeCharges + 1);
 });
 
 test("successful checkout, concurrent duplicates, and ownership", async () => {
@@ -225,11 +327,12 @@ test("successful checkout, concurrent duplicates, and ownership", async () => {
   const id = responses[0].data.orderId;
   for (const response of responses) assert.equal(response.data.orderId, id);
   assert.equal(charges - previousCharges, 1);
-  const pending = await order(id);
+  const pending = await order(id, guardian);
   assert.equal(pending.data.state, "pending");
   assert.equal(pending.data.amountIdr, 1500);
   assert.ok(pending.data.qrUrl.startsWith(sandbox + "/v2/qris/"));
   assert.equal((await order(id, bob)).status, 404);
+  assert.equal((await order(id)).data.qrUrl, null);
   assert.equal((await checkout("head_prism")).data.error, "checkout_in_progress");
   assert.equal((await checkout("shoes_prism", idempotency)).data.error, "idempotency_key_reused");
   assert.deepEqual(await inventory(), []);
@@ -341,7 +444,12 @@ test("accepts real demo Auth emulator tokens on loopback only", async (t) => {
   const local = new Miniflare(
     convertV4MiniflareOptions(
       workerOptions({
-        bindings: { APP_ORIGIN: origin, FIREBASE_PROJECT_ID: demo, FIREBASE_AUTH_MODE: "emulator" },
+        bindings: {
+          APP_ORIGIN: origin,
+          FIREBASE_PROJECT_ID: demo,
+          FIREBASE_AUTH_MODE: "emulator",
+          PAYMENTS_SANDBOX_ENABLED: "true",
+        },
         outboundService: async (req) => {
           assert.equal(req.url, lookup);
           const result = await fetch(lookup, {
@@ -356,12 +464,7 @@ test("accepts real demo Auth emulator tokens on loopback only", async (t) => {
   );
   t.after(() => local.dispose());
   const localDb = await local.getD1Database("DB");
-  await localDb.batch(
-    sql
-      .trim()
-      .split(/;\r?\n\r?\n/)
-      .map((statement) => localDb.prepare(statement)),
-  );
+  await migrate(localDb);
   const getLocal = (host, auth) =>
     local.dispatchFetch(host + "/v1/entitlements", {
       headers: { Authorization: "Bearer " + auth },

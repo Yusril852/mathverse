@@ -41,3 +41,17 @@ export const firebaseConfig = emulatorsEnabled
       appId: required.VITE_FIREBASE_APP_ID ?? "",
       ...(databaseURL ? { databaseURL } : {}),
     };
+
+const paymentMode = import.meta.env.MODE === "payments" || import.meta.env.MODE === "payments-qa";
+export const showPaymentsSandbox = paymentMode && import.meta.env.VITE_PAYMENTS_SANDBOX === "true";
+const workerOrigin = import.meta.env.VITE_PAYMENTS_WORKER_ORIGIN?.trim() ?? "";
+export const sandboxWorkerOrigin = showPaymentsSandbox
+  ? emulatorsEnabled && import.meta.env.MODE === "payments"
+    ? !workerOrigin || workerOrigin === "http://127.0.0.1:8787"
+      ? "http://127.0.0.1:8787"
+      : null
+    : /^mathverse-payments-qa-[a-z0-9]+$/.test(firebaseConfig.projectId) &&
+        /^https:\/\/mathverse-payments-qa-[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(workerOrigin)
+      ? workerOrigin
+      : null
+  : null;

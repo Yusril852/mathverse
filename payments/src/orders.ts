@@ -7,6 +7,7 @@ type Order = ProviderOrder & {
   sku: string;
   state: "creating" | ProviderState;
   qr_url: string | null;
+  consent_id: string | null;
 };
 
 const prices = new Map(
@@ -23,14 +24,36 @@ export async function ownOrder(db: D1Database, id: string, uid: string) {
   return order;
 }
 
-export function publicOrder(order: Order) {
+export async function viewableOrder(db: D1Database, id: string, uid: string) {
+  const order = await db
+    .prepare(
+      `
+    SELECT o.*, CASE WHEN c.guardian_uid = ? THEN 1 ELSE 0 END AS is_guardian
+    FROM orders o JOIN guardian_consents c ON c.consent_id = o.consent_id
+    JOIN qa_guardian_pairs p ON p.recipient_uid = c.recipient_uid
+      AND p.guardian_uid = c.guardian_uid AND p.active = 1
+    WHERE o.order_id = ? AND (o.uid = ? OR c.guardian_uid = ?)
+  `,
+    )
+    .bind(uid, id, uid, uid)
+    .first<Order & { is_guardian: number }>();
+  if (!order) throw new ApiError(404, "order_not_found");
+  return order;
+}
+export function priceFor(sku: string) {
+  const amount = prices.get(sku);
+  if (!amount) throw new ApiError(400, "unknown_sku");
+  return amount;
+}
+
+export function publicOrder(order: Order, showQr: boolean) {
   return {
     orderId: order.order_id,
     sku: order.sku,
     amountIdr: order.amount_idr,
     currency: "IDR",
     state: order.state,
-    qrUrl: order.qr_url,
+    qrUrl: showQr ? order.qr_url : null,
     sandbox: true,
   };
 }
@@ -84,31 +107,42 @@ export async function refreshOrder(
 
 export async function checkout(
   db: D1Database,
-  uid: string,
-  sku: string,
-  idempotencyKey: string,
+  consent: {
+    recipient_uid: string;
+    guardian_uid: string;
+    sku: string;
+    consent_id: string;
+    amount_idr: number;
+    terms_version: string;
+    expires_at: number;
+  },
   key: string,
 ) {
-  const amount = prices.get(sku);
-  if (!amount) throw new ApiError(400, "unknown_sku");
+  const { recipient_uid: uid, guardian_uid: guardian, sku, consent_id: id } = consent;
+  const amount = priceFor(sku);
   const proposedId = "mv14-" + crypto.randomUUID().replaceAll("-", "");
   const now = Date.now();
   const inserted = await db
     .prepare(
       `
-    INSERT INTO orders (order_id, uid, sku, idempotency_key, amount_idr, charge_after)
-    SELECT ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM entitlements WHERE uid = ? AND sku = ?)
+    INSERT INTO orders (order_id, uid, sku, idempotency_key, amount_idr, charge_after, consent_id)
+    SELECT ?, c.recipient_uid, c.sku, c.consent_id, c.amount_idr, ?, c.consent_id
+    FROM guardian_consents c JOIN qa_guardian_pairs p ON p.recipient_uid = c.recipient_uid
+      AND p.guardian_uid = c.guardian_uid AND p.active = 1
+    WHERE c.consent_id = ? AND c.guardian_uid = ? AND c.approved_at IS NOT NULL
+      AND c.revoked_at IS NULL AND c.expires_at > ? AND c.amount_idr = ? AND c.terms_version = ?
+      AND NOT EXISTS (SELECT 1 FROM entitlements WHERE uid = c.recipient_uid AND sku = c.sku)
     ON CONFLICT DO NOTHING
     RETURNING *
   `,
     )
-    .bind(proposedId, uid, sku, idempotencyKey, amount, now + 15000, uid, sku)
+    .bind(proposedId, now + 15000, id, guardian, now, amount, consent.terms_version)
     .first<Order>();
   const order =
     inserted ??
     (await db
-      .prepare("SELECT * FROM orders WHERE uid = ? AND idempotency_key = ?")
-      .bind(uid, idempotencyKey)
+      .prepare("SELECT * FROM orders WHERE uid = ? AND consent_id = ?")
+      .bind(uid, id)
       .first<Order>());
   if (!order) {
     const conflict = await db
@@ -123,7 +157,7 @@ export async function checkout(
       )
       .bind(uid, sku, uid, sku)
       .first<{ order_id: string; owned: number }>();
-    if (!conflict) throw new ApiError(409, "checkout_retry");
+    if (!conflict) throw new ApiError(409, "consent_unavailable");
     return {
       conflict: conflict.owned ? "already_owned" : "checkout_in_progress",
       orderId: conflict.owned ? null : conflict.order_id,
@@ -147,7 +181,10 @@ export async function checkout(
 
   // A retry first looks up the same provider order, including after a lost charge response.
   let status = inserted ? null : await getStatus(order, key);
-  status ??= await charge(order, key);
+  if (!status) {
+    if (Date.now() >= consent.expires_at) throw new ApiError(409, "consent_unavailable");
+    status = await charge(order, key);
+  }
   if (status.state === "settled") {
     status = await getStatus(order, key);
     if (!status) throw new ApiError(503, "midtrans_status_pending");

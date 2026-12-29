@@ -22,6 +22,11 @@ function buildRevision() {
 export default defineConfig({
   define: { __MATHVERSE_BUILD__: JSON.stringify(buildRevision()) },
   plugins: [react()],
+  server: {
+    fs: {
+      deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.dev.vars*", "**/.cloudflare/**"],
+    },
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
