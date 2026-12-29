@@ -25,10 +25,8 @@ type Firestore = ReturnType<RulesTestContext["firestore"]>;
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-mathverse-pilot",
+    projectId: "demo-mathverse-payments",
     firestore: {
-      host: "127.0.0.1",
-      port: 8080,
       rules: readFileSync("pilot/firestore.rules", "utf8"),
     },
   });

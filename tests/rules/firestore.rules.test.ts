@@ -62,11 +62,9 @@ beforeAll(async () => {
   const config = JSON.parse(readFileSync("firebase.json", "utf8"));
   expect(config.firestore.rules).toBe("pilot/firestore.rules");
   env = await initializeTestEnvironment({
-    projectId: "mathverse-rules-test",
+    projectId: "demo-mathverse-payments",
     firestore: {
       rules: readFileSync(config.firestore.rules, "utf8"),
-      host: "127.0.0.1",
-      port: 8080,
     },
   });
 });
@@ -717,6 +715,7 @@ describe("Creator Shop", () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "inventory/s1"), data);
     });
+    await assertFails(setDoc(ref, { items: ["head_prism", "shoes_prism"] }));
     await assertSucceeds(getDoc(ref));
     await assertFails(getDoc(doc(asUser("s2"), "inventory/s1")));
     await assertSucceeds(setDoc(doc(db, "outfits/s1"), { head: "head_prism" }));

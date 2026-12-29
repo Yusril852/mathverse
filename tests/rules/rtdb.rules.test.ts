@@ -15,7 +15,7 @@ const node = (uid: string, world = "hub") => `presence/${world}/${uid}`;
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
-    projectId: "mathverse-rules-test",
+    projectId: "demo-mathverse-payments",
     database: { rules: readFileSync("database.rules.json", "utf8") },
   });
 });

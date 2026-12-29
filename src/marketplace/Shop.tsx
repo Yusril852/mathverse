@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useAuth } from "@/app/authContext";
 import { AppShell } from "@/components/AppShell";
 import { wardrobe, save } from "./store";
-import { catalog, basket, dress, slots, owns, type Item } from "./catalog";
+import { catalog, dress, slots, owns, sanitize, type Item, type Look } from "./catalog";
 import { Preview } from "./Preview";
 import "./shop.css";
 
@@ -49,29 +49,42 @@ function Load({ uid }: { uid: string }) {
   );
 }
 
-function Studio({ uid, data }: { uid: string; data: Data }) {
-  const [look, wear] = useState(data.look);
+export function Studio({
+  uid,
+  data,
+  sandbox,
+  saveLook = (look) => save(uid, look),
+}: {
+  uid: string;
+  data: Data;
+  saveLook?: (look: Look) => Promise<void>;
+  sandbox?: {
+    adult?: boolean;
+    busy: boolean;
+    canRequest?: (item: Item) => boolean;
+    request: (item: Item) => Promise<void>;
+    panel: ReactNode;
+  };
+}) {
+  const [savedLook, wear] = useState(data.look);
+  const look = sanitize(savedLook, data.owned);
   const [trial, preview] = useState<Item>();
   const [page, open] = useState("Katalog");
   const [category, filter] = useState("");
   const [order, sort] = useState("Kategori");
   const [group, choose] = useState("Semua");
-  const [ids, update] = useState<string[]>([]);
   const [busy, lock] = useState(false);
   const [notice, tell] = useState("");
-  const cart = basket(ids, data.owned);
   const inventory = page === "Inventaris";
-  const items = (
-    page === "Keranjang"
-      ? cart
-      : catalog.filter(
-          (i) =>
-            (!category || category === i.slot) &&
-            (!inventory ||
-              (owns(i, data.owned) &&
-                (group === "Semua" || (group === "Bawaan" ? i.price === 0 : i.price > 0)))),
-        )
-  ).slice();
+  const items = catalog
+    .filter(
+      (i) =>
+        (!category || category === i.slot) &&
+        (!inventory ||
+          (owns(i, data.owned) &&
+            (group === "Semua" || (group === "Bawaan" ? i.price === 0 : i.price > 0)))),
+    )
+    .slice();
   if (order === "Nama") items.sort((a, b) => a.name.localeCompare(b.name, "id"));
   if (order === "Harga") items.sort((a, b) => a.price - b.price);
   if (order === "Terpasang")
@@ -84,7 +97,7 @@ function Studio({ uid, data }: { uid: string; data: Data }) {
     lock(true);
     tell("Menyimpan…");
     try {
-      await save(uid, next);
+      await saveLook(next);
       wear(next);
       preview(undefined);
       tell(item.name + (remove ? " dilepas." : " dipakai."));
@@ -98,10 +111,12 @@ function Studio({ uid, data }: { uid: string; data: Data }) {
     <div className="studio">
       <h1>Creator Shop</h1>
       <p>
-        Hanya untuk penampilan. XP, nilai dan kecepatan tetap sama. Pembayaran dinonaktifkan selama pilot.
+        {sandbox
+          ? "Uji kosmetik dengan QRIS Sandbox."
+          : "Pembelian dinonaktifkan di pilot sekolah."}
       </p>
       <div className="tools">
-        {["Katalog", "Inventaris", "Keranjang"].map((tab) => (
+        {["Katalog", "Inventaris"].map((tab) => (
           <button
             key={tab}
             aria-pressed={page === tab}
@@ -114,7 +129,6 @@ function Studio({ uid, data }: { uid: string; data: Data }) {
             }}
           >
             {tab}
-            {tab === "Keranjang" ? " (" + cart.length + ")" : ""}
           </button>
         ))}
       </div>
@@ -126,50 +140,36 @@ function Studio({ uid, data }: { uid: string; data: Data }) {
           <span role="status">{notice}</span>
         </aside>
         <section>
-          {page === "Keranjang" ? (
-            <>
-              <h2>Total simulasi {money(cart.reduce((n, i) => n + i.price, 0))}</h2>
-              <p>Pembayaran dinonaktifkan selama pilot.</p>
-            </>
-          ) : (
-            <div className="tools">
+          <div className="tools">
+            <select aria-label="Kategori" value={category} onChange={(e) => filter(e.target.value)}>
+              <option value="">Semua kategori</option>
+              {Object.entries(slots).map(([id, label]) => (
+                <option value={id} key={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <select aria-label="Urutan" value={order} onChange={(e) => sort(e.target.value)}>
+              {["Kategori", "Nama", "Harga", "Terpasang"].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            {inventory && (
               <select
-                aria-label="Kategori"
-                value={category}
-                onChange={(e) => filter(e.target.value)}
+                aria-label="Kepemilikan"
+                value={group}
+                onChange={(e) => choose(e.target.value)}
               >
-                <option value="">Semua kategori</option>
-                {Object.entries(slots).map(([id, label]) => (
-                  <option value={id} key={id}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <select aria-label="Urutan" value={order} onChange={(e) => sort(e.target.value)}>
-                {["Kategori", "Nama", "Harga", "Terpasang"].map((s) => (
+                {["Semua", "Bawaan", "Diperoleh"].map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>
-              {inventory && (
-                <select
-                  aria-label="Kepemilikan"
-                  value={group}
-                  onChange={(e) => choose(e.target.value)}
-                >
-                  {["Semua", "Bawaan", "Diperoleh"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              )}
-            </div>
-          )}
-          {!items.length && (
-            <p>{page === "Keranjang" ? "Keranjang kosong." : "Belum ada item di sini."}</p>
-          )}
+            )}
+          </div>
+          {!items.length && <p>Belum ada item di sini.</p>}
           {items.map((i) => {
             const mine = owns(i, data.owned),
-              on = look[i.slot] === i.id,
-              inCart = ids.includes(i.id);
+              on = look[i.slot] === i.id;
             return (
               <article key={i.id} className="card" data-rare={i.rare}>
                 <small>
@@ -194,14 +194,15 @@ function Studio({ uid, data }: { uid: string; data: Data }) {
                       {on ? "Lepas" : "Pakai"}
                     </button>
                   ) : (
-                    <button
-                      disabled={!i.available}
-                      onClick={() =>
-                        update(inCart ? ids.filter((id) => id !== i.id) : [...ids, i.id])
-                      }
-                    >
-                      {inCart ? "Hapus dari keranjang" : "+ Keranjang"}
-                    </button>
+                    sandbox &&
+                    (sandbox.canRequest?.(i) ?? true) && (
+                      <button
+                        disabled={sandbox.busy || !i.available}
+                        onClick={() => void sandbox.request(i)}
+                      >
+                        {sandbox.adult ? "Buat checkout QRIS Sandbox" : "Minta persetujuan wali"}
+                      </button>
+                    )
                   )}
                 </div>
               </article>
@@ -209,6 +210,7 @@ function Studio({ uid, data }: { uid: string; data: Data }) {
           })}
         </section>
       </div>
+      {sandbox?.panel}
     </div>
   );
 }

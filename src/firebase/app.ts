@@ -19,8 +19,8 @@ export function getFirebase(): FirebaseServices | null {
   const auth = getAuth(app);
   const db = getFirestore(app);
   if (emulatorsEnabled) {
-    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-    connectFirestoreEmulator(db, "127.0.0.1", 8080);
+    connectAuthEmulator(auth, "http://127.0.0.1:9199", { disableWarnings: true });
+    connectFirestoreEmulator(db, "127.0.0.1", 8180);
   }
   cached = { app, auth, db };
   return cached;

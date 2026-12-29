@@ -1,0 +1,29 @@
+{
+  "name": "mathverse-payments",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "cf build --mode development",
+    "dev": "cf dev --mode development",
+    "migrate:local": "cf d1 migrations apply 716cfba7-9791-4c2b-8ddf-1dd11205dc97 --local --mode development",
+    "seed:local": "node seed-local-qa.mjs",
+    "pretest": "npm run build",
+    "test": "node --test test/payments.test.mjs"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@cloudflare/workers-types": "5.20261225.1",
+    "cf": "1.4.0",
+    "miniflare": "5.20261217.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  }
+}

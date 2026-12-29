@@ -37,7 +37,7 @@ export async function connectPresence(uid: string): Promise<PresenceSink | null>
     const db = rtdb.getDatabase(fb.app, emulatorsEnabled && !databaseURL ? undefined : databaseURL);
     if (emulatorsEnabled) {
       try {
-        rtdb.connectDatabaseEmulator(db, "127.0.0.1", 9000);
+        rtdb.connectDatabaseEmulator(db, "127.0.0.1", 9100);
       } catch {
         /* sudah tersambung ke emulator */
       }
