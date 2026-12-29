@@ -16,7 +16,9 @@ const consent: Consent = {
 };
 
 it("mengirim ID token serta SKU, nominal dan versi yang dilihat wali saat menyetujui", async () => {
-  const http = vi.fn(async (_url: string, _options: RequestInit) => Response.json(consent));
+  const http = vi.fn<(url: string, options: RequestInit) => Promise<Response>>(async () =>
+    Response.json(consent),
+  );
   vi.stubGlobal("fetch", http);
   const client = paymentClient("http://127.0.0.1:8787", {
     getIdToken: async () => "fixture-token",
@@ -33,7 +35,7 @@ it("mengirim ID token serta SKU, nominal dan versi yang dilihat wali saat menyet
 });
 
 it("menggunakan persetujuan yang sama sebagai kunci checkout saat retry", async () => {
-  const http = vi.fn(async (_url: string, _options: RequestInit) =>
+  const http = vi.fn<(url: string, options: RequestInit) => Promise<Response>>(async () =>
     Response.json({ orderId: "test" }),
   );
   vi.stubGlobal("fetch", http);

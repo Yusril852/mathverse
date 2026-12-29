@@ -18,8 +18,16 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["xp-server/**/*.mjs"],
+    files: ["xp-server/**/*.mjs", "payments/**/*.mjs", "scripts/**/*.cjs"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["scripts/**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+  {
+    files: ["payments/test/avatar.browser.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
     files: ["**/*.{ts,tsx}"],

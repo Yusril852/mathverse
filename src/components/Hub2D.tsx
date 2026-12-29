@@ -38,6 +38,8 @@ export function Hub2D({
   sync,
   loaded,
   onSavePractice,
+  storyJournal,
+  onOpenNexus,
 }: {
   reason: Hub2DReason;
   onUse3D?: () => void;
@@ -47,6 +49,8 @@ export function Hub2D({
   /** Progres sudah selesai dimuat (atau gagal dimuat). */
   loaded: boolean;
   onSavePractice?: PracticeSaver;
+  storyJournal?: React.ReactNode;
+  onOpenNexus?: () => void;
 }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -65,6 +69,11 @@ export function Hub2D({
             Latihan soal
           </button>
 
+          {onOpenNexus && (
+            <button type="button" className="btn alt" onClick={onOpenNexus}>
+              Monumen Nexus
+            </button>
+          )}
           <section className="card">
             <h3>Misi pengantar</h3>
             {!loaded ? (
@@ -136,7 +145,13 @@ export function Hub2D({
 
       {panel === "practice" && <PracticePanel onClose={close} onSave={onSavePractice} />}
       {panel === "journal" && (
-        <QuestJournal journal={journal(progress)} progress={progress} sync={sync} onClose={close} />
+        <QuestJournal
+          story={storyJournal}
+          journal={journal(progress)}
+          progress={progress}
+          sync={sync}
+          onClose={close}
+        />
       )}
       {panel === "guardian" && (
         <GuardianDialog

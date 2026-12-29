@@ -154,6 +154,7 @@ export function coast(scene: T.Scene): WorldData {
     );
   }
   for (const s of spans) pier(zone((s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2), s);
+  const researchMarkers: T.Object3D[][] = [];
   const people: ReturnType<typeof person>[] = [];
   const flags: T.Mesh[] = [];
   const instruments = new Map<number, T.Mesh>();
@@ -177,6 +178,20 @@ export function coast(scene: T.Scene): WorldData {
       const ax = x + (index === 0 ? -5 : index === 3 ? 5 : 0),
         az = z - (index === 2 ? 9 : 7);
       landmark(k, index, ax, y, az);
+      researchMarkers[index] = Array.from({ length: index < 2 ? 2 : 1 }, (_, segment) => {
+        const indicator = kit();
+        indicator.box(0, 0.15, 0, 0.8, 0.8, 0.43, site.color, Math.PI / 4);
+        indicator.box(0, -0.37, 0, 0.94, 0.105, 0.47, white);
+        const panel = indicator.finish(
+          scene,
+          site.code + "-restored-" + segment,
+          ax - 91.1 + 2.2 * segment,
+          y + 3.38,
+          az - 84.7,
+        );
+        panel.visible = false;
+        return panel;
+      });
       ground(k, ax, y - 0.04, az, 7, lime);
       colliders.push({
         kind: "box",
@@ -366,6 +381,11 @@ export function coast(scene: T.Scene): WorldData {
         }
         return lastY;
       },
+    },
+    setResearch(completed) {
+      let i = 0;
+      for (const markers of researchMarkers)
+        for (const marker of markers) marker.visible = completed[i++] === true;
     },
     setQuality(q) {
       scene.fog = new T.Fog("#ade5ff", 31, q === "low" ? 76 : 103);

@@ -18,6 +18,8 @@ import { gates, NEXUS_BOUND, NEXUS_SPAWN } from "./nexus/plan";
 import { block, gold, night, sign, stone, stoneDark } from "./nexus/props";
 
 export interface WorldData {
+  setResearch?: (completed: readonly boolean[]) => void;
+  setNexus?: (stage: number, cores: readonly boolean[]) => void;
   coast?: { land: (p: PlayerState) => number };
   prism?: PrismControls;
   forge?: ForgeControls;
@@ -78,6 +80,34 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     info(gate.id, `Masuk Kerajaan ${gate.name}`, point, point, 3.3);
   }
 
+  interactables.push({
+    id: "nexus-monument",
+    x: 0,
+    z: 3.1,
+    range: 2.8,
+    prompt: "Buka panel Monumen Nexus",
+    action: { type: "nexus" },
+  });
+  let restoration = 0;
+  let collected: readonly boolean[] = [];
+  const nexusGems = ["#53e5ac", "#b667f4", "#43d7ef"].map((color, i) => {
+    const gem = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.42),
+      new THREE.MeshLambertMaterial({ color: "#657180", emissive: color, emissiveIntensity: 0 }),
+    );
+    const angle = (2 * Math.PI * i) / 3;
+    gem.position.set(Math.cos(angle) * 1.6, 1.62, Math.sin(angle) * 1.6);
+    scene.add(gem);
+    const gate = gates.find((g) => g.color === color)!;
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.12, 6, 32),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 }),
+    );
+    halo.position.set(gate.at[0], 2.75, gate.at[1] + 0.22);
+    halo.visible = false;
+    scene.add(halo);
+    return { gem, halo, color };
+  });
   // Tangga latihan opsional di taman selatan, jauh dari tiga jalur gerbang.
   for (const [i, h] of [0.8, 1.6, 2.4].entries()) {
     solid(-13.5, 21 + i * 2.6, 2.4, 2.4, h, stoneDark);
@@ -219,6 +249,14 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     interactables,
     spawn: NEXUS_SPAWN,
     bound: NEXUS_BOUND,
+    setNexus: (stage, cores) => {
+      restoration = stage;
+      collected = cores;
+      nexusGems.forEach(({ gem, halo, color }, i) => {
+        gem.material.color.set(cores[i] ? color : "#657180");
+        halo.visible = stage === 3;
+      });
+    },
     update: (dt, px, pz) => {
       time += dt;
       teacher.update(dt, time, px, pz);
@@ -227,6 +265,12 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
       const ambience = reduced ? 0 : time;
       animateDistricts(ambience);
       animatePlaza(ambience);
+      nexusGems.forEach(({ gem, halo }, i) => {
+        gem.rotation.y = ambience * 0.65 + i;
+        gem.material.emissiveIntensity =
+          restoration > i ? 0.95 + Math.sin(ambience * 2 - i) * 0.22 : collected[i] ? 0.23 : 0;
+        if (halo.visible) halo.rotation.z = ambience * 0.1;
+      });
       citizens.forEach((update) => update(ambience, px, pz));
     },
     setQuality: (q) => {

@@ -201,6 +201,38 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /nexusStories/{uid} {
+      function earnedCores() {
+        let progress = get(/databases/$(database)/documents/progressSummaries/$(uid)).data;
+        return 'hub-kristal-angka' in progress.quests.completed && progress.mastered.hasAll([
+          'alj-unsur-1-01', 'alj-unsur-1-02', 'alj-unsur-1-03', 'alj-unsur-1-04', 'alj-unsur-1-05',
+          'alj-operasi-1-01', 'alj-operasi-1-02', 'alj-operasi-1-03', 'alj-operasi-1-04', 'alj-operasi-1-05',
+          'alj-model-1-01', 'alj-model-1-02', 'alj-model-1-03', 'alj-model-1-04', 'alj-model-1-05',
+          'geo-angle-1-01', 'geo-angle-1-02', 'geo-angle-1-03', 'geo-angle-1-04', 'geo-angle-1-05',
+          'geo-scale-1-01', 'geo-scale-1-02', 'geo-scale-1-03', 'geo-scale-1-04', 'geo-scale-1-05',
+          'geo-triangle-1-01', 'geo-triangle-1-02', 'geo-triangle-1-03', 'geo-triangle-1-04', 'geo-triangle-1-05',
+          'stat-investigasi-1-01', 'stat-investigasi-1-02', 'stat-investigasi-1-03', 'stat-investigasi-1-04', 'stat-investigasi-1-05',
+          'stat-jenis-data-1-01', 'stat-jenis-data-1-02', 'stat-jenis-data-1-03', 'stat-jenis-data-1-04', 'stat-jenis-data-1-05',
+          'stat-diagram-data-1-01', 'stat-diagram-data-1-02', 'stat-diagram-data-1-03', 'stat-diagram-data-1-04', 'stat-diagram-data-1-05',
+          'stat-batang-1-01', 'stat-batang-1-02', 'stat-batang-1-03', 'stat-batang-1-04', 'stat-batang-1-05',
+          'stat-lingkaran-1-01', 'stat-lingkaran-1-02', 'stat-lingkaran-1-03', 'stat-lingkaran-1-04', 'stat-lingkaran-1-05',
+          'stat-pilih-diagram-1-01', 'stat-pilih-diagram-1-02', 'stat-pilih-diagram-1-03', 'stat-pilih-diagram-1-04', 'stat-pilih-diagram-1-05'
+        ]);
+      }
+      function validSolution(stage) {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['stage', 'answers', 'updatedAt'])
+          && d.stage == stage && d.updatedAt == request.time
+          && ((stage == 1 && d.answers == [8])
+            || (stage == 2 && d.answers == [16, 20])
+            || (stage == 3 && d.answers == [10, 6, 4, 1]));
+      }
+      allow get: if (student(uid)) || isAdmin();
+      allow create: if (student(uid)) && validSolution(1) && earnedCores();
+      allow update: if (student(uid)) && validSolution(resource.data.stage + 1) && earnedCores();
+      allow delete: if false;
+    }
+
     match /progressSummaries/{uid} {
       function QUEST_IDS() { return ['hub-selamat-datang', 'hub-jelajah', 'hub-kristal-angka']; }
       function MAX_QUEST_XP() { return 30; }

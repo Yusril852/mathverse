@@ -25,6 +25,7 @@ const roots = [
   "users",
   "publicProfiles",
   "progressSummaries",
+  "nexusStories",
   "playerProgress",
   "leaderboard",
   "inventory",

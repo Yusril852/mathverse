@@ -3,6 +3,7 @@ import type { TeacherPlaceId } from "@/game/npc/teacherData";
 export type InteractAction =
   | { type: "message"; text: string }
   | { type: "celebrate"; text: string }
+  | { type: "nexus" }
   /** Math Guardian: pemberi misi. */
   | { type: "guardian" }
   /** Pak Yusril di dekat titik awal. */

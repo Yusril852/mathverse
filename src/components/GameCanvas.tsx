@@ -1,3 +1,5 @@
+import { NexusStory } from "@/components/NexusStory";
+import { useNexusStory } from "@/game/story/useNexusStory";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { QAControls } from "@/components/QAControls";
 import { closestArea, qaBuild, useQaTester } from "@/game/qa/report";
@@ -89,6 +91,36 @@ export function GameCanvas() {
   const sync = useSyncExternalStore(session.subscribe, session.status);
   /** Dunia baru dibuat setelah progres selesai dimuat (atau gagal), agar checkpoint terpakai. */
   const [loaded, setLoaded] = useState(false);
+  const story = useNexusStory(uid);
+  const { stage, cores } = story;
+  const coreCode = cores.reduce((mask, lit, index) => (lit ? mask | (1 << index) : mask), 0);
+  const [storyOpen, setStoryOpen] = useState(false);
+  useEffect(() => {
+    gameRef.current?.setNexus(
+      stage,
+      [1, 2, 4].map((bit) => !!(coreCode & bit)),
+    );
+  }, [stage, coreCode, status]);
+  const storyJournal = <NexusStory uid={uid} progress={progress} story={story} />;
+  const closeStory = useCallback(() => setStoryOpen(false), []);
+  const storyDialog = storyOpen && (
+    <div className="journal-backdrop" onClick={closeStory}>
+      <section
+        className="journal"
+        role="dialog"
+        aria-label="Monumen Nexus"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="journal-title">
+          <h2>Monumen Nexus</h2>
+          <button className="btn alt slim" onClick={closeStory}>
+            Tutup
+          </button>
+        </div>
+        <div className="dialog-body">{storyJournal}</div>
+      </section>
+    </div>
+  );
   const [guardian, setGuardian] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -108,6 +140,7 @@ export function GameCanvas() {
       try {
         game = createGame(el, {
           quality: qualityRef.current,
+          onNexus: () => setStoryOpen(true),
           avatar: avatarRef.current,
           checkpoint: session.get().checkpoint,
           touch: touch ? touchInput : undefined,
@@ -257,12 +290,12 @@ export function GameCanvas() {
   }, [presence, tabVisible, status]);
 
   useEffect(() => {
-    const open = talk !== null || guardian || journalOpen || practiceOpen || qaOpen;
+    const open = talk !== null || guardian || journalOpen || practiceOpen || qaOpen || storyOpen;
     gameRef.current?.setPaused(open);
     if (open) touchInput.releaseAll();
-  }, [talk, guardian, journalOpen, practiceOpen, touchInput, qaOpen]);
+  }, [talk, guardian, journalOpen, practiceOpen, touchInput, qaOpen, storyOpen]);
 
-  const dialogOpen = talk !== null || guardian;
+  const dialogOpen = talk !== null || guardian || storyOpen;
 
   // J membuka dan menutup Jurnal Misi (desktop).
   useEffect(() => {
@@ -338,7 +371,10 @@ export function GameCanvas() {
           sync={sync}
           loaded={loaded}
           onSavePractice={savePractice}
+          storyJournal={storyJournal}
+          onOpenNexus={() => setStoryOpen(true)}
         />
+        {storyDialog}
         {qaControls}
       </>
     );
@@ -384,8 +420,10 @@ export function GameCanvas() {
       {status === "ready" && !dialogOpen && !journalOpen && !practiceOpen && (
         <QuestTracker tracker={tracker(progress)} onOpen={() => setJournalOpen(true)} />
       )}
+      {storyDialog}
       {journalOpen && (
         <QuestJournal
+          story={storyJournal}
           journal={journal(progress)}
           progress={progress}
           sync={sync}

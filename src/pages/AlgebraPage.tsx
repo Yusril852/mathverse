@@ -1,3 +1,4 @@
+import { chapters, missionCount } from "@/game/story/chapters";
 import { avatarStyle } from "@/game/avatar/style";
 import { QAControls } from "@/components/QAControls";
 import { closestArea, qaBuild, useQaTester } from "@/game/qa/report";
@@ -161,6 +162,8 @@ export function AlgebraPage({
   geometry?: boolean;
   statistics?: boolean;
 }) {
+  const chapter = chapters[statistics ? 2 : geometry ? 1 : 0];
+  const [missionTopic, setMissionTopic] = useState("");
   const stations: readonly Station[] = statistics ? dataSites : geometry ? sites : algebraSites;
   const { user, isAdmin } = useAuth();
   const uid = user?.uid;
@@ -172,6 +175,12 @@ export function AlgebraPage({
   const [quiz, setQuiz] = useState<"mission" | "free">();
   const [summary, setSummary] = useState<{ uid: string; ids: string[]; quest: string | null }>();
   const ids = summary?.uid === uid && !isAdmin ? summary?.ids : undefined;
+  const knownQuestions = new Set(ids);
+  const completedMissions = chapter.missions.filter(
+    (m) => missionCount(knownQuestions, m) === m.questions.length,
+  ).length;
+  const stationMissions = chapter.missions.filter((m) => m.code === station?.code);
+  const selectedMission = stationMissions.find((m) => m.topic === missionTopic);
   const projection = useRef<Shape | null>(null);
   const queued = useRef<Experiment>(null);
   const [error, setError] = useState("");
@@ -255,6 +264,10 @@ export function AlgebraPage({
     }
   }, [mode, input, touch, geometry, statistics, stations, uid, isAdmin, qaTester]);
   useEffect(() => {
+    if (statistics)
+      game.current?.setResearch(
+        chapters[2].missions.map((m) => m.questions.every((q) => ids?.includes(q.id))),
+      );
     if (geometry)
       game.current?.prism?.setMastery(sites.map((s) => tasks(s).every((q) => ids?.includes(q.id))));
     if (mode === "3d" && !geometry && !statistics)
@@ -336,6 +349,12 @@ export function AlgebraPage({
           <Link to={ROUTES.hub}>← Central Hub</Link>
           <h1>Kerajaan {statistics ? "Statistika" : geometry ? "Geometri" : "Aljabar"}</h1>
           <section className="card">
+            <h2>{chapter.title}</h2>
+            <p>
+              {completedMissions === chapter.missions.length
+                ? `Core of ${chapter.core} pulih. Bawa hasilmu ke Monumen Nexus.`
+                : `Pemulihan kerajaan · ${completedMissions}/${chapter.missions.length} misi cerita`}
+            </p>
             <h3>
               {statistics
                 ? "Investigasi Kota Data"
@@ -379,7 +398,15 @@ export function AlgebraPage({
               </strong>
               <b>{progress.counts[i]}/5</b>
               <small>
-                {s.npc} · {s.hint}
+                {s.npc} ·{" "}
+                {chapter.missions
+                  .filter((m) => m.code === s.code)
+                  .map((m) =>
+                    missionCount(knownQuestions, m) === m.questions.length
+                      ? m.episode[2]
+                      : m.episode[0],
+                  )
+                  .join(" · ")}
               </small>
             </button>
           ))}
@@ -428,9 +455,13 @@ export function AlgebraPage({
       {station &&
         (quiz ? (
           <PracticePanel
-            key={station.code + quiz}
-            initialTopic={station.topic}
-            mission={quiz === "mission" ? tasks(station) : undefined}
+            key={station.code + quiz + missionTopic}
+            initialTopic={
+              quiz === "mission" && selectedMission ? selectedMission.topic : station.topic
+            }
+            mission={
+              quiz === "mission" ? (selectedMission?.questions ?? tasks(station)) : undefined
+            }
             onClose={() => setQuiz(undefined)}
             onSave={uid && !isAdmin ? practiceSaver(uid) : undefined}
           />
@@ -464,9 +495,35 @@ export function AlgebraPage({
                     <Workshop key={station.code} station={station} onTest={queueTest} />
                   )}
                 </section>
-                <button className="btn" onClick={() => setQuiz("mission")}>
-                  Kerjakan misi · {progress.counts[stations.indexOf(station)]}/5
-                </button>
+                {stationMissions.map((mission) => {
+                  const count = missionCount(knownQuestions, mission);
+                  return (
+                    <section className="card" key={mission.topic}>
+                      <h3>{mission.episode[0]}</h3>
+                      <p>
+                        <strong>{mission.npc}</strong> ·{" "}
+                        {count === mission.questions.length
+                          ? mission.episode[2]
+                          : mission.episode[1]}
+                      </p>
+                      <progress
+                        value={count}
+                        max={mission.questions.length}
+                        aria-label={mission.episode[0]}
+                      />
+                      <button
+                        className="btn"
+                        onClick={() => {
+                          setMissionTopic(mission.topic);
+                          setQuiz("mission");
+                        }}
+                      >
+                        {count === mission.questions.length ? "Ulangi misi" : "Kerjakan misi"} ·{" "}
+                        {count}/{mission.questions.length}
+                      </button>
+                    </section>
+                  );
+                })}
                 <button className="btn alt" onClick={() => setQuiz("free")}>
                   Latihan tiga tingkat
                 </button>

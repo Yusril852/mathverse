@@ -17,12 +17,14 @@ type TabId = (typeof TABS)[number]["id"];
 
 export function QuestJournal({
   journal,
+  story,
   progress,
   sync,
   onClose,
 }: {
   sync: SyncStatus;
   journal: Journal;
+  story?: React.ReactNode;
   progress: PlayerProgress;
   onClose: () => void;
 }) {
@@ -69,6 +71,7 @@ export function QuestJournal({
           </div>
         </header>
         <div className="dialog-body">
+          {story}
           <ProgressPanel />
           {quests.length === 0 && <p>{current.empty}</p>}
           {quests.map((q) => (

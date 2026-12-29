@@ -41,6 +41,7 @@ export interface GameOptions {
   geometry?: boolean;
   onInspection?: (id: string) => void;
   onStation?: (index: number) => void;
+  onNexus?: () => void;
   quality: QualityLevel;
   avatar: AvatarAppearance;
   /** Titik mulai tersimpan; diabaikan bila tidak aman. */
@@ -77,6 +78,8 @@ export interface Game {
   captureQaScreenshot: () => string | null;
   heading?: () => number;
   travel?: (index: number) => void;
+  setResearch: (completed: readonly boolean[]) => void;
+  setNexus: (stage: number, cores: readonly boolean[]) => void;
   setCrystals: (state: CrystalState) => void;
   /** Kirim ulang `visit` untuk area yang sedang diinjak (dipanggil setelah misi diambil). */
   resendAreas: () => void;
@@ -108,6 +111,13 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   let hint: number | null = null;
   const rig = createAvatarRig(opts.avatar);
   engine.scene.add(rig.object);
+  const pin = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.072, 0.072, 0.029, 6).rotateX(Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: "#ffcc62", emissive: "#775316" }),
+  );
+  pin.position.set(-0.36, 0.25, 0.37);
+  rig.slots.body.add(pin);
+  pin.visible = false;
 
   // Bayangan bulat murah (tanpa shadow map); mengecil saat pemain melompat.
   const shadow = new THREE.Mesh(
@@ -190,6 +200,11 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   crowd.setQuality(opts.quality);
   engine.scene.add(crowd.object);
   const act = (it: Interactable) => {
+    if (it.action.type === "nexus") {
+      anim.play("interact");
+      opts.onNexus?.();
+      return;
+    }
     if (it.action.type === "teacher" || it.action.type === "info") {
       anim.play("interact");
       opts.onQuestEvent({
@@ -353,6 +368,11 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
         crowd.object.visible = visible;
       }
     },
+    setResearch: (completed) => world.setResearch?.(completed),
+    setNexus: (stage, cores) => {
+      pin.visible = stage === 3;
+      world.setNexus?.(stage, cores);
+    },
     setCrystals: (state) => crystals.setState(state),
     resendAreas: () => areas.reset(),
     resetPresence: () => publisher.reset(),
@@ -372,6 +392,8 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       el.removeEventListener("pointercancel", onUp);
       el.removeEventListener("contextmenu", onMenu);
       crowd.dispose();
+      pin.geometry.dispose();
+      pin.material.dispose();
       rig.dispose();
       engine.dispose();
     },

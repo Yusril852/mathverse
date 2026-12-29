@@ -34,7 +34,8 @@ export const TEACHER_TOPICS: Record<TeacherPlaceId, TeacherTopic> = {
   spawn: {
     place: "Titik Awal",
     greeting:
-      "Selamat datang di MathVerse VII! Pak Guru, gurumu di sini. Oh ya, hampiri orb cahaya di sebelah Papan Misi. Itu Math Guardian, penjaga yang akan memberimu misi. Mau tanya apa?",
+      "Selamat datang di MathVerse VII! Pak Guru, gurumu di sini. Oh ya, hampiri orb cahaya di sebelah Papan Misi. Itu Math Guardian, penjaga yang akan memberimu misi. Mau tanya apa?" +
+      " Sejak Nexus padam, tiga kerajaan kehilangan keseimbangan. Kita perlu penjelajah yang mau berpikir dan mencari solusi.",
     questions: [
       {
         id: "gerak",

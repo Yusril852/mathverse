@@ -47,7 +47,10 @@ export function GuardianDialog({
           {thanks && <p>{thanks}</p>}
           {state.kind === "done" ? (
             !thanks && (
-              <p>Semua misi pengantar sudah selesai. Sampai jumpa di petualangan berikutnya!</p>
+              <p>
+                Kristal Angka sudah terkumpul. Mulailah di The Equation Forge atau pilih kerajaan
+                lain. Bawa ketiga Core kembali ke Monumen Nexus.
+              </p>
             )
           ) : (
             <div className="quest-note">
@@ -59,7 +62,9 @@ export function GuardianDialog({
               <p className="muted">Hadiah: {state.quest.rewards.xp} XP</p>
             </div>
           )}
-          <p className="muted">Semua misi tercatat di Jurnal Misi.</p>
+          <p className="muted">
+            Tiga Core padam saat Nexus terganggu. Periksa monumen dan ikuti petunjuk di Jurnal Misi.
+          </p>
           <SyncNote status={sync} />
         </div>
         <div className="dialog-actions">
