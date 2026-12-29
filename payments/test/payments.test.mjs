@@ -113,7 +113,7 @@ async function provider(request) {
   statusQueries++;
   return tx
     ? WorkerResponse.json(tx)
-    : WorkerResponse.json({ status_code: "404" }, { status: 404 });
+    : WorkerResponse.json({ status_code: "404" });
 }
 
 before(async () => {
@@ -640,4 +640,78 @@ test("measure local Worker CPU across checkout, webhook, and inventory", async (
       assert.ok(max < 10, `${path} exceeded the Workers Free CPU budget in local tail`);
     }
   }
+});
+
+test("adult QA restricts checkout and webhook entitlement to the configured signed UID", async (t) => {
+  const uid = "adult-sandbox-only";
+  const adult = await token(uid);
+  const forbidden = await token("adult-sandbox-other");
+  const options = workerOptions();
+  Object.assign(options.bindings, { FIREBASE_AUTH_MODE: "signed", PAYMENTS_QA_ADULT_UID: uid });
+  const isolated = new Miniflare(
+    convertV4MiniflareOptions({ ...options, outboundService: provider }),
+  );
+  t.after(() => isolated.dispose());
+  const db = await isolated.getD1Database("DB");
+  await migrate(db);
+  const retry = randomUUID();
+  const dispatch = (path, bearer, body, idempotencyKey) =>
+    isolated.dispatchFetch(api + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(bearer ? { Authorization: "Bearer " + bearer } : {}),
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  assert.equal((await dispatch("/v1/entitlements", forbidden)).status, 403);
+  assert.equal(
+    (await dispatch("/v1/checkout", forbidden, { sku: "head_prism" }, retry)).status,
+    403,
+  );
+  assert.equal((await dispatch("/v1/consents", adult, { sku: "head_prism" })).status, 404);
+  const reserved = "mv14-" + randomUUID().replaceAll("-", "");
+  await db
+    .prepare(
+      `
+    INSERT INTO orders (order_id, uid, sku, idempotency_key, amount_idr)
+    VALUES (?, ?, 'head_prism', ?, 1500)
+  `,
+    )
+    .bind(reserved, uid, "adult-" + retry)
+    .run();
+  const before = charges;
+  const first = await dispatch("/v1/checkout", adult, { sku: "head_prism" }, retry);
+  assert.equal(first.status, 200);
+  const { orderId, amountIdr, qrUrl } = await first.json();
+  assert.equal(orderId, reserved);
+  assert.equal(amountIdr, 1500);
+  assert.ok(qrUrl);
+  const again = await dispatch("/v1/checkout", adult, { sku: "head_prism" }, retry);
+  assert.equal((await again.json()).orderId, orderId);
+  assert.equal(charges, before + 1);
+  const list = await (await dispatch("/v1/consents", adult)).json();
+  assert.equal(list.consents[0].consentId, retry);
+  assert.equal((await dispatch("/v1/orders/" + orderId, adult)).status, 200);
+  const skus = async () => (await (await dispatch("/v1/entitlements", adult)).json()).skus;
+  assert.deepEqual(await skus(), []);
+  const payment = fakeMidtrans.get(orderId);
+  const notify = () =>
+    dispatch("/v1/webhooks/midtrans", null, {
+      ...payment,
+      signature_key: createHash("sha512")
+        .update(orderId + payment.status_code + payment.gross_amount + notificationKey)
+        .digest("hex"),
+    });
+  Object.assign(payment, { transaction_status: "settlement", status_code: "200" });
+  assert.deepEqual(
+    (await Promise.all([notify(), notify()])).map((r) => r.status),
+    [200, 200],
+  );
+  assert.deepEqual(await skus(), ["head_prism"]);
+  assert.equal(await db.prepare("SELECT count(*) AS n FROM entitlements").first("n"), 1);
+  payment.transaction_status = "refund";
+  assert.equal((await notify()).status, 200);
+  assert.deepEqual(await skus(), []);
 });

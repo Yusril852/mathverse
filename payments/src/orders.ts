@@ -8,6 +8,7 @@ type Order = ProviderOrder & {
   state: "creating" | ProviderState;
   qr_url: string | null;
   consent_id: string | null;
+  idempotency_key: string;
 };
 
 const prices = new Map(
@@ -109,22 +110,35 @@ export async function checkout(
   db: D1Database,
   consent: {
     recipient_uid: string;
-    guardian_uid: string;
     sku: string;
-    consent_id: string;
-    amount_idr: number;
-    terms_version: string;
-    expires_at: number;
-  },
+  } & (
+    | { adultRetryKey: string }
+    | { guardian_uid: string; consent_id: string; terms_version: string; expires_at: number }
+  ),
   key: string,
 ) {
-  const { recipient_uid: uid, guardian_uid: guardian, sku, consent_id: id } = consent;
+  const { recipient_uid: uid, sku } = consent;
+  const retryKey =
+    "adultRetryKey" in consent ? "adult-" + consent.adultRetryKey : consent.consent_id;
   const amount = priceFor(sku);
   const proposedId = "mv14-" + crypto.randomUUID().replaceAll("-", "");
   const now = Date.now();
-  const inserted = await db
-    .prepare(
-      `
+  const inserted =
+    "adultRetryKey" in consent
+      ? await db
+          .prepare(
+            `
+      INSERT INTO orders (order_id, uid, sku, idempotency_key, amount_idr, charge_after)
+      SELECT ?, ?, ?, ?, ?, ?
+      WHERE NOT EXISTS (SELECT 1 FROM entitlements WHERE uid = ? AND sku = ?)
+      ON CONFLICT DO NOTHING RETURNING *
+    `,
+          )
+          .bind(proposedId, uid, sku, retryKey, amount, now + 15000, uid, sku)
+          .first<Order>()
+      : await db
+          .prepare(
+            `
     INSERT INTO orders (order_id, uid, sku, idempotency_key, amount_idr, charge_after, consent_id)
     SELECT ?, c.recipient_uid, c.sku, c.consent_id, c.amount_idr, ?, c.consent_id
     FROM guardian_consents c JOIN qa_guardian_pairs p ON p.recipient_uid = c.recipient_uid
@@ -135,14 +149,22 @@ export async function checkout(
     ON CONFLICT DO NOTHING
     RETURNING *
   `,
-    )
-    .bind(proposedId, now + 15000, id, guardian, now, amount, consent.terms_version)
-    .first<Order>();
+          )
+          .bind(
+            proposedId,
+            now + 15000,
+            consent.consent_id,
+            consent.guardian_uid,
+            now,
+            amount,
+            consent.terms_version,
+          )
+          .first<Order>();
   const order =
     inserted ??
     (await db
-      .prepare("SELECT * FROM orders WHERE uid = ? AND consent_id = ?")
-      .bind(uid, id)
+      .prepare("SELECT * FROM orders WHERE uid = ? AND idempotency_key = ?")
+      .bind(uid, retryKey)
       .first<Order>());
   if (!order) {
     const conflict = await db
@@ -182,7 +204,8 @@ export async function checkout(
   // A retry first looks up the same provider order, including after a lost charge response.
   let status = inserted ? null : await getStatus(order, key);
   if (!status) {
-    if (Date.now() >= consent.expires_at) throw new ApiError(409, "consent_unavailable");
+    if ("expires_at" in consent && Date.now() >= consent.expires_at)
+      throw new ApiError(409, "consent_unavailable");
     status = await charge(order, key);
   }
   if (status.state === "settled") {
@@ -198,4 +221,30 @@ export async function entitlements(db: D1Database, uid: string) {
     .bind(uid)
     .all<{ sku: string }>();
   return results.map((row) => row.sku);
+}
+
+export function isAdultOrder(order: Order, uid: string | undefined) {
+  return (
+    !!uid && order.uid === uid && !order.consent_id && order.idempotency_key.startsWith("adult-")
+  );
+}
+
+export async function adultOrders(db: D1Database, uid: string) {
+  const { results } = await db
+    .prepare(
+      `
+    SELECT * FROM orders WHERE uid = ? AND consent_id IS NULL
+      AND idempotency_key LIKE 'adult-%' ORDER BY rowid DESC LIMIT 30
+  `,
+    )
+    .bind(uid)
+    .all<Order>();
+  return results.map((order) => ({
+    ...publicOrder(order, true),
+    consentId: order.idempotency_key.slice("adult-".length),
+    role: "guardian",
+    termsVersion: "adult-qa",
+    status: "used",
+    orderState: order.state,
+  }));
 }

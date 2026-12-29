@@ -58,7 +58,12 @@ export function Studio({
   uid: string;
   data: Data;
   saveLook?: (look: Look) => Promise<void>;
-  sandbox?: { busy: boolean; request: (item: Item) => Promise<void>; panel: ReactNode };
+  sandbox?: {
+    adult?: boolean;
+    busy: boolean;
+    request: (item: Item) => Promise<void>;
+    panel: ReactNode;
+  };
 }) {
   const [savedLook, wear] = useState(data.look);
   const look = sanitize(savedLook, data.owned);
@@ -193,7 +198,7 @@ export function Studio({
                         disabled={sandbox.busy || !i.available}
                         onClick={() => void sandbox.request(i)}
                       >
-                        Minta persetujuan wali
+                        {sandbox.adult ? "Buat checkout QRIS Sandbox" : "Minta persetujuan wali"}
                       </button>
                     )
                   )}

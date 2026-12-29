@@ -2,7 +2,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } fr
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { DEFAULT_AVATAR_CONFIG } from "@/auth/onboarding";
 import { requireFirebase } from "@/firebase/app";
-import { sandboxWorkerOrigin } from "@/config/env";
+import { adultPaymentsQa, sandboxWorkerOrigin } from "@/config/env";
 import { catalog, type Item, type Look } from "./catalog";
 import { PaymentError, paymentClient, qrImageUrl, type Consent } from "./paymentClient";
 import { Studio } from "./Shop";
@@ -23,6 +23,7 @@ const orderLabel = {
   refunded: "Pembayaran dikembalikan",
 };
 const errorLabel: Record<string, string> = {
+  qa_not_allowlisted: "Akun ini tidak diizinkan untuk QA pembayaran.",
   qa_pair_required: "Akun QA ini belum dipasangkan dengan akun wali.",
   guardian_approval_required: "Akun wali yang terdaftar harus menyetujui permintaan ini.",
   terms_changed: "Harga atau ketentuan berubah. Buat permintaan baru.",
@@ -105,6 +106,7 @@ function Session({ user, worker }: { user: User; worker: string }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const active = useRef(false);
+  const retries = useRef(new Map<string, string>());
   const version = useRef(0);
   const mounted = useRef(false);
   const load = useCallback(async () => {
@@ -160,6 +162,15 @@ function Session({ user, worker }: { user: User; worker: string }) {
       setBusy(false);
     }
   }
+  function startAdult(sku: string) {
+    return action(async () => {
+      const consentId = retries.current.get(sku) ?? crypto.randomUUID();
+      retries.current.set(sku, consentId);
+      await client.checkout({ consentId, sku });
+      retries.current.delete(sku);
+    });
+  }
+
   return (
     <main className="studio">
       <div className="tools">
@@ -173,11 +184,14 @@ function Session({ user, worker }: { user: User; worker: string }) {
         }}
         sandbox={{
           busy,
+          adult: adultPaymentsQa,
           request: (item: Item) =>
-            action(() => client.request(item.id), "Permintaan dikirim ke akun wali QA."),
+            adultPaymentsQa
+              ? startAdult(item.id)
+              : action(() => client.request(item.id), "Permintaan dikirim ke akun wali QA."),
           panel: (
             <section aria-label="Persetujuan dan pembayaran Sandbox">
-              <h2>Persetujuan dan pembayaran</h2>
+              <h2>{adultPaymentsQa ? "Pembayaran QA dewasa" : "Persetujuan dan pembayaran"}</h2>
               <button disabled={busy} onClick={() => void action(async () => {})}>
                 Muat ulang
               </button>

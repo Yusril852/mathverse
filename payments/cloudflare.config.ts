@@ -8,9 +8,11 @@ export default defineConfig(({ mode }) => {
   const project = process.env.PAYMENTS_FIREBASE_PROJECT_ID ?? "";
   const origin = process.env.PAYMENTS_APP_ORIGIN ?? "";
   const d1Id = process.env.PAYMENTS_D1_DATABASE_ID ?? "";
+  const adultUid = process.env.PAYMENTS_QA_ADULT_UID ?? "";
   if (
     sandbox &&
-    (!/^mathverse-payments-qa-[a-z0-9]+$/.test(project) ||
+    (!/^[A-Za-z0-9_-]{1,128}$/.test(adultUid) ||
+      !/^mathverse-payments-qa-[a-z0-9]+$/.test(project) ||
       !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(d1Id) ||
       d1Id === LOCAL_D1 ||
       !/^https:\/\/[a-z0-9.-]+(?::\d+)?$|^http:\/\/127\.0\.0\.1:5100$/.test(origin))
@@ -44,6 +46,7 @@ export default defineConfig(({ mode }) => {
         PAYMENTS_SANDBOX_ENABLED: bindings.text(
           (local || sandbox) && process.env.PAYMENTS_SANDBOX_ENABLED === "true" ? "true" : "false",
         ),
+        PAYMENTS_QA_ADULT_UID: bindings.text(sandbox ? adultUid : ""),
         MIDTRANS_SERVER_KEY: bindings.secret(),
         MIDTRANS_SIGNATURE_SECRET_KEY: bindings.secret(),
       },

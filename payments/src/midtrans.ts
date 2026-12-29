@@ -41,7 +41,7 @@ async function callProvider(path: string, key: string, body?: object) {
       signal: AbortSignal.timeout(5000),
     });
     const payload = await readObject(reply, 32768);
-    if (reply.status === 404 && payload.status_code === "404" && !body) return null;
+    if (!body && payload.status_code === "404" && (reply.ok || reply.status === 404)) return null;
     if (!reply.ok) throw new Error("Provider unavailable");
     return payload;
   } catch {

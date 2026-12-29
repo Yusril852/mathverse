@@ -46,7 +46,7 @@ export function paymentClient(base: string, user: UserToken) {
       call<Consent>(`/v1/consents/${consentId}/${action}`, {
         body: { sku, amountIdr, termsVersion },
       }),
-    checkout: ({ consentId, sku }: Consent) =>
+    checkout: ({ consentId, sku }: Pick<Consent, "consentId" | "sku">) =>
       call<{ orderId: string }>("/v1/checkout", { body: { sku }, retryKey: consentId }),
     reconcile: (orderId: string) =>
       call<{ state: OrderState }>(`/v1/orders/${orderId}/refresh`, {}),

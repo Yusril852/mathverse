@@ -9,7 +9,10 @@ import {
 import { ApiError, readObject } from "./http";
 import { verifyNotification } from "./midtrans";
 import {
+  adultOrders,
   checkout,
+  isAdultOrder,
+  ownOrder,
   entitlements,
   orderById,
   publicOrder,
@@ -21,13 +24,14 @@ export interface Env extends AuthConfig {
   DB: D1Database;
   APP_ORIGIN: string;
   PAYMENTS_SANDBOX_ENABLED?: string;
+  PAYMENTS_QA_ADULT_UID?: string;
   MIDTRANS_SERVER_KEY?: string;
   MIDTRANS_SIGNATURE_SECRET_KEY?: string;
 }
 
 function sandboxKey(env: Env) {
   const key = env.MIDTRANS_SERVER_KEY;
-  if (!key || !/^SB-Mid-server-[A-Za-z0-9_-]+$/.test(key)) {
+  if (!key || !/^SB-Mid-server-[!-9;-~]+$/.test(key)) {
     throw new ApiError(503, "sandbox_unconfigured");
   }
   return key;
@@ -50,6 +54,12 @@ export default {
       }
       if (origin && origin !== env.APP_ORIGIN) throw new ApiError(403, "origin_not_allowed");
       if (origin) headers.set("Access-Control-Allow-Origin", origin);
+      const adultUid = env.FIREBASE_AUTH_MODE === "signed" ? env.PAYMENTS_QA_ADULT_UID : undefined;
+      const authorizedUid = async () => {
+        const uid = await requireUid(request, env);
+        if (adultUid && uid !== adultUid) throw new ApiError(403, "qa_not_allowlisted");
+        return uid;
+      };
       const checkoutPath = path === "/v1/checkout";
       const inventoryPath = path === "/v1/entitlements";
       const consentPath = path === "/v1/consents";
@@ -75,15 +85,19 @@ export default {
           signatureSecret,
         );
         const order = await orderById(env.DB, notification.orderId);
-        if (!order || !order.consent_id) throw new ApiError(404, "order_not_found");
+        if (!order || (adultUid ? !isAdultOrder(order, adultUid) : !order.consent_id))
+          throw new ApiError(404, "order_not_found");
         if (notification.amount !== order.amount_idr) throw new ApiError(409, "amount_mismatch");
         await refreshOrder(env.DB, order, key, true);
         return json({ received: true });
       }
       if (consentPath && method === "GET") {
-        return json({ consents: await listConsents(env.DB, await requireUid(request, env)) });
+        const uid = await authorizedUid();
+        return json({
+          consents: adultUid ? await adultOrders(env.DB, uid) : await listConsents(env.DB, uid),
+        });
       }
-      if (consentPath && method === "POST") {
+      if (!adultUid && consentPath && method === "POST") {
         const uid = await requireUid(request, env);
         const body = await readObject(request, 1024);
         if (Object.keys(body).length !== 1 || typeof body.sku !== "string") {
@@ -92,7 +106,7 @@ export default {
         return json(await requestConsent(env.DB, uid, body.sku), 201);
       }
       const consentId = decision?.[1];
-      if (consentId && CONSENT_ID.test(consentId) && method === "POST") {
+      if (!adultUid && consentId && CONSENT_ID.test(consentId) && method === "POST") {
         const guardian = await requireUid(request, env);
         const { sku, amountIdr, termsVersion } = await readObject(request, 1024);
         if (
@@ -115,29 +129,35 @@ export default {
         );
       }
       if (checkoutPath && method === "POST") {
-        const guardian = await requireUid(request, env);
+        const guardian = await authorizedUid();
         const id = request.headers.get("Idempotency-Key");
         if (!id || !CONSENT_ID.test(id)) throw new ApiError(400, "invalid_idempotency_key");
         const body = await readObject(request, 1024);
         if (Object.keys(body).length !== 1 || typeof body.sku !== "string") {
           throw new ApiError(400, "invalid_checkout");
         }
-        const consent = await guardianConsent(env.DB, id, guardian);
+        const consent = adultUid
+          ? { recipient_uid: guardian, sku: body.sku, adultRetryKey: id }
+          : await guardianConsent(env.DB, id, guardian);
         if (consent.sku !== body.sku) throw new ApiError(409, "idempotency_key_reused");
         const result = await checkout(env.DB, consent, sandboxKey(env));
         if (!result.order) return json({ error: result.conflict, orderId: result.orderId }, 409);
         return json(publicOrder(result.order, true), result.order.state === "creating" ? 202 : 200);
       }
       if (inventoryPath && method === "GET") {
-        return json({ skus: await entitlements(env.DB, await requireUid(request, env)) });
+        return json({ skus: await entitlements(env.DB, await authorizedUid()) });
       }
       const id = orderPath?.[1];
       if (id && method === (orderPath[2] ? "POST" : "GET")) {
-        const order = await viewableOrder(env.DB, id, await requireUid(request, env));
+        const uid = await authorizedUid();
+        const order = adultUid
+          ? await ownOrder(env.DB, id, uid)
+          : await viewableOrder(env.DB, id, uid);
+        if (adultUid && !isAdultOrder(order, adultUid)) throw new ApiError(404, "order_not_found");
         return json(
           publicOrder(
             orderPath[2] ? await refreshOrder(env.DB, order, sandboxKey(env), false) : order,
-            order.is_guardian === 1,
+            !!adultUid || ("is_guardian" in order && order.is_guardian === 1),
           ),
         );
       }

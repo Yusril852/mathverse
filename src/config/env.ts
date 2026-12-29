@@ -55,3 +55,5 @@ export const sandboxWorkerOrigin = showPaymentsSandbox
       ? workerOrigin
       : null
   : null;
+
+export const adultPaymentsQa = showPaymentsSandbox && import.meta.env.MODE === "payments-qa";
