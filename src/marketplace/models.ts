@@ -1,3 +1,4 @@
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as T from "three";
 import type { AvatarRig, AvatarSlot } from "@/game/avatar/createAvatar";
 import { catalog, type Look } from "./catalog";
@@ -5,8 +6,41 @@ export function decorate(slots: AvatarRig["slots"], look: Look) {
   const geo = new T.BoxGeometry();
   const materials = new Map<string, T.MeshLambertMaterial>();
   const parts: T.Mesh[] = [];
-  for (const { slot, id, rare } of catalog) {
+  let disposed = false;
+  const loaded: T.Object3D[] = [];
+  for (const { slot, id, rare, model } of catalog) {
     if (look[slot] !== id) continue;
+    if (model) {
+      const holder = new T.Group();
+      const parent = slot === "shoes" ? slots.costume : slots[slot];
+      parent.add(holder);
+      loaded.push(holder);
+      new GLTFLoader().load(model, (gltf) => {
+        if (disposed) {
+          disposeModel(gltf.scene);
+          return;
+        }
+        if (slot === "shoes") {
+          const left = gltf.scene.getObjectByName("shoe_left");
+          const right = gltf.scene.getObjectByName("shoe_right");
+          if (left && right) {
+            for (const [shoe, target] of [[left, slots.shoeL], [right, slots.shoeR]] as const) {
+              shoe.removeFromParent();
+              shoe.position.x = 0;
+              shoe.scale.multiplyScalar(1.8);
+              target.add(shoe);
+              loaded.push(shoe);
+            }
+            holder.add(gltf.scene);
+            return;
+          }
+        }
+        gltf.scene.scale.setScalar(1.8);
+        if (slot === "costume") gltf.scene.position.y = 1.55;
+        holder.add(gltf.scene);
+      }, undefined, (error) => console.error("Gagal memuat model avatar:", model, error));
+      continue;
+    }
     const main = rare ? "#ad68ff" : "#0085a5",
       trim = rare ? "#ffcb46" : "#76ffdf";
     function block(
@@ -94,8 +128,24 @@ export function decorate(slots: AvatarRig["slots"], look: Look) {
     }
   }
   return () => {
+    disposed = true;
+    loaded.forEach((p) => { disposeModel(p); p.removeFromParent(); });
     parts.forEach((p) => p.removeFromParent());
     geo.dispose();
     materials.forEach((m) => m.dispose());
   };
+}
+
+function disposeModel(root: T.Object3D) {
+  root.traverse((object) => {
+    if (!(object instanceof T.Mesh)) return;
+    object.geometry.dispose();
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of materials) {
+      for (const value of Object.values(material)) {
+        if (value instanceof T.Texture) value.dispose();
+      }
+      material.dispose();
+    }
+  });
 }

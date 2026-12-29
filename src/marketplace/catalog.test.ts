@@ -1,4 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { Group } from "three";
+vi.mock("three/examples/jsm/loaders/GLTFLoader.js", () => ({
+  GLTFLoader: class { load(_url: string, onLoad: (value: { scene: Group }) => void) { onLoad({ scene: new Group() }); } },
+}));
 import { basket, catalog, dress, sanitize, slots } from "./catalog";
 import { createAvatarRig } from "@/game/avatar/createAvatar";
 describe("Koleksi avatar", () => {
@@ -37,10 +41,10 @@ describe("Koleksi avatar", () => {
     const rig = createAvatarRig(base);
     for (const i of catalog) {
       rig.setAppearance({ ...base, look: dress({}, i) });
-      if (i.slot === "shoes") {
+      if (i.slot === "shoes" && !i.model) {
         expect(rig.slots.shoeL.children.length).toBeGreaterThan(0);
         expect(rig.slots.shoeR.children.length).toBeGreaterThan(0);
-      } else expect(rig.slots[i.slot].children.length).toBeGreaterThan(0);
+      } else expect(rig.slots[i.slot === "shoes" ? "costume" : i.slot].children.length).toBeGreaterThan(0);
       rig.setAppearance(base);
       expect(Object.values(rig.slots).flatMap((s) => s.children)).toHaveLength(0);
     }

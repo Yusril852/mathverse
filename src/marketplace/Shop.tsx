@@ -1,5 +1,3 @@
-import { SandboxCheckout } from "./SandboxCheckout";
-import { checkoutKey } from "./sandbox";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/app/authContext";
 import { AppShell } from "@/components/AppShell";
@@ -100,8 +98,7 @@ function Studio({ uid, data }: { uid: string; data: Data }) {
     <div className="studio">
       <h1>Creator Shop</h1>
       <p>
-        Hanya untuk penampilan. XP, nilai dan kecepatan tetap sama. Checkout tersedia dalam mode
-        sandbox.
+        Hanya untuk penampilan. XP, nilai dan kecepatan tetap sama. Pembayaran dinonaktifkan selama pilot.
       </p>
       <div className="tools">
         {["Katalog", "Inventaris", "Keranjang"].map((tab) => (
@@ -132,7 +129,7 @@ function Studio({ uid, data }: { uid: string; data: Data }) {
           {page === "Keranjang" ? (
             <>
               <h2>Total simulasi {money(cart.reduce((n, i) => n + i.price, 0))}</h2>
-              <SandboxCheckout key={checkoutKey(cart)} items={cart} />
+              <p>Pembayaran dinonaktifkan selama pilot.</p>
             </>
           ) : (
             <div className="tools">
