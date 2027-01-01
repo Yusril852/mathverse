@@ -2,9 +2,10 @@ import { Link } from "react-router-dom";
 import { chapters } from "@/game/story/chapters";
 
 /** Jalur langsung dari Hub ringan. Monumen dan jurnal tetap menampilkan rincian tiap misi. */
-export function NexusMap({ cores }: { cores: readonly boolean[] }) {
+export function NexusMap({ cores }: { cores?: readonly boolean[] }) {
+  const Container = cores ? "nav" : "section";
   return (
-    <nav className="route-map" aria-label="Peta kerajaan">
+    <Container className="route-map" aria-label="Peta kerajaan">
       <svg viewBox="0 0 312 99" aria-hidden="true">
         <defs>
           <linearGradient id="dusk" x2="0" y2="1">
@@ -80,12 +81,19 @@ export function NexusMap({ cores }: { cores: readonly boolean[] }) {
           d="M278 38q-13-14-23 3l17-2q-10 4-10 13l16-10 14 9q0-9-8-11l16 1q-9-14-20-5l-6-13Z"
         />
       </svg>
-      {chapters.map((c, i) => (
-        <Link to={c.route} key={c.core}>
-          {c.core}
-          <small>{cores[i] ? "✓ Pulih" : "Jelajahi →"}</small>
-        </Link>
-      ))}
-    </nav>
+      {chapters.map((c, i) =>
+        cores ? (
+          <Link to={c.route} key={c.core}>
+            {c.core}
+            <small>{cores[i] ? "✓ Pulih" : "Jelajahi →"}</small>
+          </Link>
+        ) : (
+          <div key={c.core}>
+            {c.core}
+            <small>{c.missions.length} misi</small>
+          </div>
+        ),
+      )}
+    </Container>
   );
 }

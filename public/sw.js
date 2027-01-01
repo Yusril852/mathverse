@@ -1,5 +1,5 @@
 /* global self, caches, fetch, URL */
-const version = "mathverse-shell-15";
+const version = "mathverse-shell-nexus-1";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {

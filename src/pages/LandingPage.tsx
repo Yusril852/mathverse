@@ -3,6 +3,7 @@ import { PracticePanel } from "@/components/practice/PracticePanel";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/app/authContext";
 import { resolveHome } from "@/auth/permissions";
+import { NexusMap } from "@/components/NexusMap";
 import { Brand } from "@/components/Brand";
 
 const KINGDOMS = [
@@ -12,9 +13,9 @@ const KINGDOMS = [
 ] as const;
 
 const STEPS = [
-  "Masuk dengan akun Google.",
+  "Masuk dengan akun Google yang diundang sekolah.",
   "Isi sekolah, kelas, dan namamu satu kali. Kamu mendapat nama samaran.",
-  "Jelajahi dunia 3D dan kerjakan misi matematika.",
+  "Buka Central Hub. Pilih mode 2D atau 3D dan temui Math Guardian.",
 ] as const;
 
 export function LandingPage() {
@@ -30,11 +31,9 @@ export function LandingPage() {
       </header>
       <main className="page">
         <section className="hero">
-          <h1>Explore, Solve, Build!</h1>
-          <p className="lead">
-            Dunia 3D tempat kamu menjelajah, menjawab tantangan, dan menguasai matematika SMP kelas
-            VII.
-          </p>
+          <h1>The Lost Nexus</h1>
+          <p className="lead">Nyalakan kembali tiga Core lewat 12 misi matematika kelas VII.</p>
+          <NexusMap />
           <Link className="btn" to={signedIn ? resolveHome({ isAdmin, profile }) : "/login"}>
             {signedIn ? "Lanjutkan" : "Masuk dengan Google"}
           </Link>
@@ -55,7 +54,6 @@ export function LandingPage() {
               <li key={k.name} style={{ borderColor: k.color }}>
                 <b>{k.name}</b>
                 <span className="muted small">{k.topic}</span>
-                <span className="tag">Segera hadir</span>
               </li>
             ))}
           </ul>
