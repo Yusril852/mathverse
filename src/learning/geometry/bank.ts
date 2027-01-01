@@ -124,7 +124,7 @@ function problems(n: number): Item[][] {
         "Kalikan 200 lalu bagi 100.",
       ],
       [
-        `Sisi bangun berubah dari 2 menjadi ${c} cm. Berapa kali luas semula?`,
+        `Sebuah bangun diperbesar secara sebangun. Panjang satu sisinya berubah dari 2 cm menjadi ${c} cm. Berapa kali luas semula?`,
         n * n,
         "Kuadratkan faktor panjang.",
       ],
@@ -230,7 +230,7 @@ function problems(n: number): Item[][] {
       [
         `Segitiga siku-siku dibagi oleh tinggi ke sisi miring menjadi dua segitiga sebangun. Proyeksinya ${n} dan ${4 * n} cm. Panjang tinggi dalam cm?`,
         c,
-        "Tinggi adalah akar hasil kali kedua proyeksi.",
+        "Kedua segitiga kecil sebangun. Jika proyeksi p dan q serta tinggi t, maka p : t = t : q. Jadi t adalah akar dari p × q.",
       ],
       [
         `Keliling dua segitiga sebangun berbeda ${12 * n} cm. Rasio kecil terhadap besar 2 banding 5. Keliling kecil dalam cm?`,

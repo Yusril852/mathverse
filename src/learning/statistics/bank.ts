@@ -152,7 +152,7 @@ function problems(n: number, i: number): Item[][] {
         "pilihan diagram",
         [
           "perubahan dari waktu ke waktu",
-          "persentase total",
+          "persentase tiap kategori sebagai bagian dari satu keseluruhan",
           "banding antarkelompok",
           "peringkat tiap kategori",
           "tren setiap bulan",
@@ -211,7 +211,7 @@ function problems(n: number, i: number): Item[][] {
           const context = [
             `Catatan ${place} memuat ${f} pengamatan.`,
             `Tim ${place} membandingkan hasil ${f} pengamatan.`,
-            `Untuk laporan ${place} dari ${f} pengamatan, angka rinci tersedia di tabel.`,
+            `Tim ${place} akan menyajikan laporan dari ${f} pengamatan.`,
           ][level - 1]!;
           if (topic === 0)
             return [

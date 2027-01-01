@@ -358,7 +358,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### geo-scale-2-03 (Isian singkat, C3)
 
-Sisi bangun berubah dari 2 menjadi 6 cm. Berapa kali luas semula?
+Sebuah bangun diperbesar secara sebangun. Panjang satu sisinya berubah dari 2 cm menjadi 6 cm. Berapa kali luas semula?
 
 **Kunci:** 9
 
@@ -682,7 +682,7 @@ Segitiga siku-siku dibagi oleh tinggi ke sisi miring menjadi dua segitiga sebang
 
 **Pembahasan:**
 
-1. Tinggi adalah akar hasil kali kedua proyeksi.
+1. Kedua segitiga kecil sebangun. Jika proyeksi p dan q serta tinggi t, maka p : t = t : q. Jadi t adalah akar dari p × q.
 2. Hasilnya 6.
 
 Tinjauan: [ ] setuju [ ] perlu diubah
@@ -1069,7 +1069,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### geo-scale-2-08 (Isian singkat, C3)
 
-Sisi bangun berubah dari 2 menjadi 8 cm. Berapa kali luas semula?
+Sebuah bangun diperbesar secara sebangun. Panjang satu sisinya berubah dari 2 cm menjadi 8 cm. Berapa kali luas semula?
 
 **Kunci:** 16
 
@@ -1393,7 +1393,7 @@ Segitiga siku-siku dibagi oleh tinggi ke sisi miring menjadi dua segitiga sebang
 
 **Pembahasan:**
 
-1. Tinggi adalah akar hasil kali kedua proyeksi.
+1. Kedua segitiga kecil sebangun. Jika proyeksi p dan q serta tinggi t, maka p : t = t : q. Jadi t adalah akar dari p × q.
 2. Hasilnya 8.
 
 Tinjauan: [ ] setuju [ ] perlu diubah
@@ -1780,7 +1780,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### geo-scale-2-13 (Isian singkat, C3)
 
-Sisi bangun berubah dari 2 menjadi 10 cm. Berapa kali luas semula?
+Sebuah bangun diperbesar secara sebangun. Panjang satu sisinya berubah dari 2 cm menjadi 10 cm. Berapa kali luas semula?
 
 **Kunci:** 25
 
@@ -2104,7 +2104,7 @@ Segitiga siku-siku dibagi oleh tinggi ke sisi miring menjadi dua segitiga sebang
 
 **Pembahasan:**
 
-1. Tinggi adalah akar hasil kali kedua proyeksi.
+1. Kedua segitiga kecil sebangun. Jika proyeksi p dan q serta tinggi t, maka p : t = t : q. Jadi t adalah akar dari p × q.
 2. Hasilnya 10.
 
 Tinjauan: [ ] setuju [ ] perlu diubah
@@ -2491,7 +2491,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### geo-scale-2-18 (Isian singkat, C3)
 
-Sisi bangun berubah dari 2 menjadi 12 cm. Berapa kali luas semula?
+Sebuah bangun diperbesar secara sebangun. Panjang satu sisinya berubah dari 2 cm menjadi 12 cm. Berapa kali luas semula?
 
 **Kunci:** 36
 
@@ -2815,7 +2815,7 @@ Segitiga siku-siku dibagi oleh tinggi ke sisi miring menjadi dua segitiga sebang
 
 **Pembahasan:**
 
-1. Tinggi adalah akar hasil kali kedua proyeksi.
+1. Kedua segitiga kecil sebangun. Jika proyeksi p dan q serta tinggi t, maka p : t = t : q. Jadi t adalah akar dari p × q.
 2. Hasilnya 12.
 
 Tinjauan: [ ] setuju [ ] perlu diubah
@@ -3202,7 +3202,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### geo-scale-2-23 (Isian singkat, C3)
 
-Sisi bangun berubah dari 2 menjadi 14 cm. Berapa kali luas semula?
+Sebuah bangun diperbesar secara sebangun. Panjang satu sisinya berubah dari 2 cm menjadi 14 cm. Berapa kali luas semula?
 
 **Kunci:** 49
 
@@ -3526,7 +3526,7 @@ Segitiga siku-siku dibagi oleh tinggi ke sisi miring menjadi dua segitiga sebang
 
 **Pembahasan:**
 
-1. Tinggi adalah akar hasil kali kedua proyeksi.
+1. Kedua segitiga kecil sebangun. Jika proyeksi p dan q serta tinggi t, maka p : t = t : q. Jadi t adalah akar dari p × q.
 2. Hasilnya 14.
 
 Tinjauan: [ ] setuju [ ] perlu diubah

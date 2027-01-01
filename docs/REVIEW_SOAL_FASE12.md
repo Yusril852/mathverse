@@ -407,7 +407,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-jenis-data-3-01 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 4 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
+Tim perpustakaan akan menyajikan laporan dari 4 pengamatan. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -422,7 +422,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-02 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 5 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
+Tim perpustakaan akan menyajikan laporan dari 5 pengamatan. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
 
 **Kunci:** diskret
 
@@ -437,7 +437,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-03 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 6 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
+Tim perpustakaan akan menyajikan laporan dari 6 pengamatan. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
 
 **Kunci:** kontinu
 
@@ -452,7 +452,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-04 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 7 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
+Tim perpustakaan akan menyajikan laporan dari 7 pengamatan. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -467,7 +467,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-05 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 8 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
+Tim perpustakaan akan menyajikan laporan dari 8 pengamatan. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -644,7 +644,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-diagram-data-3-01 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 4 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
+Tim perpustakaan akan menyajikan laporan dari 4 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
 
 **Kunci:** batang
 
@@ -659,7 +659,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-02 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 5 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
+Tim perpustakaan akan menyajikan laporan dari 5 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -674,7 +674,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-03 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 6 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
+Tim perpustakaan akan menyajikan laporan dari 6 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
 
 **Kunci:** garis
 
@@ -689,7 +689,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-04 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 7 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
+Tim perpustakaan akan menyajikan laporan dari 7 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
 
 **Kunci:** batang
 
@@ -704,7 +704,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-05 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
+Tim perpustakaan akan menyajikan laporan dari 8 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
 
 **Kunci:** garis
 
@@ -1212,7 +1212,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-1-02 (Isian singkat, C2)
 
-Catatan perpustakaan memuat 5 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Catatan perpustakaan memuat 5 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -1291,7 +1291,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-2-02 (Isian singkat, C3)
 
-Tim perpustakaan membandingkan hasil 5 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim perpustakaan membandingkan hasil 5 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -1355,7 +1355,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-pilih-diagram-3-01 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 4 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
+Tim perpustakaan akan menyajikan laporan dari 4 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
 
 **Kunci:** garis
 
@@ -1370,7 +1370,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-02 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 5 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim perpustakaan akan menyajikan laporan dari 5 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -1385,7 +1385,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-03 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 6 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
+Tim perpustakaan akan menyajikan laporan dari 6 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
 
 **Kunci:** batang
 
@@ -1400,7 +1400,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-04 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 7 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
+Tim perpustakaan akan menyajikan laporan dari 7 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
 
 **Kunci:** batang
 
@@ -1415,7 +1415,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-05 (Isian singkat, C4)
 
-Untuk laporan perpustakaan dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
+Tim perpustakaan akan menyajikan laporan dari 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
 
 **Kunci:** garis
 
@@ -1829,7 +1829,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-jenis-data-3-06 (Isian singkat, C4)
 
-Untuk laporan kantin dari 5 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
+Tim kantin akan menyajikan laporan dari 5 pengamatan. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -1844,7 +1844,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-07 (Isian singkat, C4)
 
-Untuk laporan kantin dari 6 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
+Tim kantin akan menyajikan laporan dari 6 pengamatan. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
 
 **Kunci:** diskret
 
@@ -1859,7 +1859,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-08 (Isian singkat, C4)
 
-Untuk laporan kantin dari 7 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
+Tim kantin akan menyajikan laporan dari 7 pengamatan. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
 
 **Kunci:** kontinu
 
@@ -1874,7 +1874,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-09 (Isian singkat, C4)
 
-Untuk laporan kantin dari 8 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
+Tim kantin akan menyajikan laporan dari 8 pengamatan. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -1889,7 +1889,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-10 (Isian singkat, C4)
 
-Untuk laporan kantin dari 9 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
+Tim kantin akan menyajikan laporan dari 9 pengamatan. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -2066,7 +2066,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-diagram-data-3-06 (Isian singkat, C4)
 
-Untuk laporan kantin dari 5 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
+Tim kantin akan menyajikan laporan dari 5 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
 
 **Kunci:** batang
 
@@ -2081,7 +2081,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-07 (Isian singkat, C4)
 
-Untuk laporan kantin dari 6 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
+Tim kantin akan menyajikan laporan dari 6 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -2096,7 +2096,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-08 (Isian singkat, C4)
 
-Untuk laporan kantin dari 7 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
+Tim kantin akan menyajikan laporan dari 7 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
 
 **Kunci:** garis
 
@@ -2111,7 +2111,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-09 (Isian singkat, C4)
 
-Untuk laporan kantin dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
+Tim kantin akan menyajikan laporan dari 8 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
 
 **Kunci:** batang
 
@@ -2126,7 +2126,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-10 (Isian singkat, C4)
 
-Untuk laporan kantin dari 9 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
+Tim kantin akan menyajikan laporan dari 9 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
 
 **Kunci:** garis
 
@@ -2634,7 +2634,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-1-07 (Isian singkat, C2)
 
-Catatan kantin memuat 6 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Catatan kantin memuat 6 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -2713,7 +2713,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-2-07 (Isian singkat, C3)
 
-Tim kantin membandingkan hasil 6 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim kantin membandingkan hasil 6 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -2777,7 +2777,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-pilih-diagram-3-06 (Isian singkat, C4)
 
-Untuk laporan kantin dari 5 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
+Tim kantin akan menyajikan laporan dari 5 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
 
 **Kunci:** garis
 
@@ -2792,7 +2792,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-07 (Isian singkat, C4)
 
-Untuk laporan kantin dari 6 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim kantin akan menyajikan laporan dari 6 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -2807,7 +2807,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-08 (Isian singkat, C4)
 
-Untuk laporan kantin dari 7 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
+Tim kantin akan menyajikan laporan dari 7 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
 
 **Kunci:** batang
 
@@ -2822,7 +2822,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-09 (Isian singkat, C4)
 
-Untuk laporan kantin dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
+Tim kantin akan menyajikan laporan dari 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
 
 **Kunci:** batang
 
@@ -2837,7 +2837,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-10 (Isian singkat, C4)
 
-Untuk laporan kantin dari 9 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
+Tim kantin akan menyajikan laporan dari 9 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
 
 **Kunci:** garis
 
@@ -3251,7 +3251,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-jenis-data-3-11 (Isian singkat, C4)
 
-Untuk laporan taman dari 6 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
+Tim taman akan menyajikan laporan dari 6 pengamatan. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -3266,7 +3266,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-12 (Isian singkat, C4)
 
-Untuk laporan taman dari 7 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
+Tim taman akan menyajikan laporan dari 7 pengamatan. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
 
 **Kunci:** diskret
 
@@ -3281,7 +3281,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-13 (Isian singkat, C4)
 
-Untuk laporan taman dari 8 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
+Tim taman akan menyajikan laporan dari 8 pengamatan. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
 
 **Kunci:** kontinu
 
@@ -3296,7 +3296,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-14 (Isian singkat, C4)
 
-Untuk laporan taman dari 9 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
+Tim taman akan menyajikan laporan dari 9 pengamatan. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -3311,7 +3311,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-15 (Isian singkat, C4)
 
-Untuk laporan taman dari 10 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
+Tim taman akan menyajikan laporan dari 10 pengamatan. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -3488,7 +3488,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-diagram-data-3-11 (Isian singkat, C4)
 
-Untuk laporan taman dari 6 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
+Tim taman akan menyajikan laporan dari 6 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
 
 **Kunci:** batang
 
@@ -3503,7 +3503,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-12 (Isian singkat, C4)
 
-Untuk laporan taman dari 7 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
+Tim taman akan menyajikan laporan dari 7 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -3518,7 +3518,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-13 (Isian singkat, C4)
 
-Untuk laporan taman dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
+Tim taman akan menyajikan laporan dari 8 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
 
 **Kunci:** garis
 
@@ -3533,7 +3533,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-14 (Isian singkat, C4)
 
-Untuk laporan taman dari 9 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
+Tim taman akan menyajikan laporan dari 9 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
 
 **Kunci:** batang
 
@@ -3548,7 +3548,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-15 (Isian singkat, C4)
 
-Untuk laporan taman dari 10 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
+Tim taman akan menyajikan laporan dari 10 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
 
 **Kunci:** garis
 
@@ -4056,7 +4056,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-1-12 (Isian singkat, C2)
 
-Catatan taman memuat 7 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Catatan taman memuat 7 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -4135,7 +4135,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-2-12 (Isian singkat, C3)
 
-Tim taman membandingkan hasil 7 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim taman membandingkan hasil 7 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -4199,7 +4199,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-pilih-diagram-3-11 (Isian singkat, C4)
 
-Untuk laporan taman dari 6 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
+Tim taman akan menyajikan laporan dari 6 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
 
 **Kunci:** garis
 
@@ -4214,7 +4214,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-12 (Isian singkat, C4)
 
-Untuk laporan taman dari 7 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim taman akan menyajikan laporan dari 7 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -4229,7 +4229,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-13 (Isian singkat, C4)
 
-Untuk laporan taman dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
+Tim taman akan menyajikan laporan dari 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
 
 **Kunci:** batang
 
@@ -4244,7 +4244,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-14 (Isian singkat, C4)
 
-Untuk laporan taman dari 9 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
+Tim taman akan menyajikan laporan dari 9 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
 
 **Kunci:** batang
 
@@ -4259,7 +4259,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-15 (Isian singkat, C4)
 
-Untuk laporan taman dari 10 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
+Tim taman akan menyajikan laporan dari 10 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
 
 **Kunci:** garis
 
@@ -4673,7 +4673,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-jenis-data-3-16 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 7 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
+Tim laboratorium akan menyajikan laporan dari 7 pengamatan. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -4688,7 +4688,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-17 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 8 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
+Tim laboratorium akan menyajikan laporan dari 8 pengamatan. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
 
 **Kunci:** diskret
 
@@ -4703,7 +4703,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-18 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 9 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
+Tim laboratorium akan menyajikan laporan dari 9 pengamatan. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
 
 **Kunci:** kontinu
 
@@ -4718,7 +4718,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-19 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 10 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
+Tim laboratorium akan menyajikan laporan dari 10 pengamatan. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -4733,7 +4733,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-20 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 11 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
+Tim laboratorium akan menyajikan laporan dari 11 pengamatan. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -4910,7 +4910,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-diagram-data-3-16 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 7 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
+Tim laboratorium akan menyajikan laporan dari 7 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
 
 **Kunci:** batang
 
@@ -4925,7 +4925,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-17 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
+Tim laboratorium akan menyajikan laporan dari 8 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -4940,7 +4940,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-18 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 9 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
+Tim laboratorium akan menyajikan laporan dari 9 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
 
 **Kunci:** garis
 
@@ -4955,7 +4955,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-19 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 10 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
+Tim laboratorium akan menyajikan laporan dari 10 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
 
 **Kunci:** batang
 
@@ -4970,7 +4970,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-20 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 11 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
+Tim laboratorium akan menyajikan laporan dari 11 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
 
 **Kunci:** garis
 
@@ -5478,7 +5478,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-1-17 (Isian singkat, C2)
 
-Catatan laboratorium memuat 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Catatan laboratorium memuat 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -5557,7 +5557,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-2-17 (Isian singkat, C3)
 
-Tim laboratorium membandingkan hasil 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim laboratorium membandingkan hasil 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -5621,7 +5621,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-pilih-diagram-3-16 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 7 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
+Tim laboratorium akan menyajikan laporan dari 7 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
 
 **Kunci:** garis
 
@@ -5636,7 +5636,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-17 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim laboratorium akan menyajikan laporan dari 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -5651,7 +5651,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-18 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 9 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
+Tim laboratorium akan menyajikan laporan dari 9 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
 
 **Kunci:** batang
 
@@ -5666,7 +5666,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-19 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 10 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
+Tim laboratorium akan menyajikan laporan dari 10 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
 
 **Kunci:** batang
 
@@ -5681,7 +5681,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-20 (Isian singkat, C4)
 
-Untuk laporan laboratorium dari 11 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
+Tim laboratorium akan menyajikan laporan dari 11 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
 
 **Kunci:** garis
 
@@ -6095,7 +6095,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-jenis-data-3-21 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 8 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
+Tim lapangan akan menyajikan laporan dari 8 pengamatan. Apa jenis variabel warna favorit: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -6110,7 +6110,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-22 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 9 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
+Tim lapangan akan menyajikan laporan dari 9 pengamatan. Apa jenis variabel jumlah buku: kategori, diskret, atau kontinu?
 
 **Kunci:** diskret
 
@@ -6125,7 +6125,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-23 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 10 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
+Tim lapangan akan menyajikan laporan dari 10 pengamatan. Apa jenis variabel tinggi badan: kategori, diskret, atau kontinu?
 
 **Kunci:** kontinu
 
@@ -6140,7 +6140,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-24 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 11 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
+Tim lapangan akan menyajikan laporan dari 11 pengamatan. Apa jenis variabel nomor induk: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -6155,7 +6155,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-jenis-data-3-25 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 12 pengamatan, angka rinci tersedia di tabel. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
+Tim lapangan akan menyajikan laporan dari 12 pengamatan. Apa jenis variabel jenis kendaraan: kategori, diskret, atau kontinu?
 
 **Kunci:** kategori
 
@@ -6332,7 +6332,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-diagram-data-3-21 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
+Tim lapangan akan menyajikan laporan dari 8 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk membandingkan kategori.
 
 **Kunci:** batang
 
@@ -6347,7 +6347,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-22 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 9 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
+Tim lapangan akan menyajikan laporan dari 9 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk bagian dari keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -6362,7 +6362,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-23 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 10 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
+Tim lapangan akan menyajikan laporan dari 10 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perubahan berkala.
 
 **Kunci:** garis
 
@@ -6377,7 +6377,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-24 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 11 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
+Tim lapangan akan menyajikan laporan dari 11 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk jumlah tiap kategori.
 
 **Kunci:** batang
 
@@ -6392,7 +6392,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-diagram-data-3-25 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 12 pengamatan, angka rinci tersedia di tabel. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
+Tim lapangan akan menyajikan laporan dari 12 pengamatan. Dalam latihan diagram, pilih batang, garis, atau lingkaran untuk perkembangan harian.
 
 **Kunci:** garis
 
@@ -6900,7 +6900,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-1-22 (Isian singkat, C2)
 
-Catatan lapangan memuat 9 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Catatan lapangan memuat 9 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -6979,7 +6979,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-2-22 (Isian singkat, C3)
 
-Tim lapangan membandingkan hasil 9 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim lapangan membandingkan hasil 9 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -7043,7 +7043,7 @@ Tujuan: Menafsirkan data dan memilih cara penyajian.
 
 ### stat-pilih-diagram-3-21 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 8 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
+Tim lapangan akan menyajikan laporan dari 8 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk perubahan dari waktu ke waktu.
 
 **Kunci:** garis
 
@@ -7058,7 +7058,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-22 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 9 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase total.
+Tim lapangan akan menyajikan laporan dari 9 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk persentase tiap kategori sebagai bagian dari satu keseluruhan.
 
 **Kunci:** lingkaran
 
@@ -7073,7 +7073,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-23 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 10 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
+Tim lapangan akan menyajikan laporan dari 10 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk banding antarkelompok.
 
 **Kunci:** batang
 
@@ -7088,7 +7088,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-24 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 11 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
+Tim lapangan akan menyajikan laporan dari 11 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk peringkat tiap kategori.
 
 **Kunci:** batang
 
@@ -7103,7 +7103,7 @@ Tinjauan: [ ] setuju [ ] perlu diubah
 
 ### stat-pilih-diagram-3-25 (Isian singkat, C4)
 
-Untuk laporan lapangan dari 12 pengamatan, angka rinci tersedia di tabel. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
+Tim lapangan akan menyajikan laporan dari 12 pengamatan. Dalam latihan pilihan diagram, pilih batang, garis, atau lingkaran untuk tren setiap bulan.
 
 **Kunci:** garis
 

@@ -56,10 +56,13 @@ export function GeometryLab({
         )}
       </svg>
       <label>
-        {angle ? "Sudut" : "Panjang alas"}
+        {angle ? "Sudut" : triangle ? "Faktor skala" : "Lebar persegi panjang kedua"}
         <input
           style={{ width: "100%" }}
           type="range"
+          aria-valuetext={
+            angle ? deg + " derajat" : triangle ? "Skala " + value : String(value * 4)
+          }
           min="1"
           max={angle ? 17 : 5}
           value={value}

@@ -10,7 +10,7 @@ export const finale = [
   {
     title: "Konstruksi",
     prompt:
-      "Model penyangga bersisi 3, 4, dan 5 satuan. Sisi pertama pada bangunan asli 12 satuan. Berapa panjang kedua sisi lainnya?",
+      "Model penyangga bersisi 3, 4, dan 5 satuan. Bangunan asli sebangun dengan model. Sisi yang bersesuaian dengan sisi 3 satuan panjangnya 12 satuan. Berapa panjang sisi yang bersesuaian dengan 4 lalu 5 satuan?",
     labels: ["Sisi kedua", "Sisi ketiga"],
     solution: [16, 20],
     hint: "Gunakan faktor skala 12 ÷ 3 pada kedua sisi.",
