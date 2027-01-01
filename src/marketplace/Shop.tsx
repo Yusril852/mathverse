@@ -1,3 +1,5 @@
+import { gameAudio } from "@/game/audio";
+import { AudioMenu } from "@/components/AudioMenu";
 import { useState, useEffect, type ReactNode } from "react";
 import { useAuth } from "@/app/authContext";
 import { AppShell } from "@/components/AppShell";
@@ -79,6 +81,7 @@ export function Studio({
   const items = catalog
     .filter(
       (i) =>
+        (sandbox || owns(i, data.owned)) &&
         (!category || category === i.slot) &&
         (!inventory ||
           (owns(i, data.owned) &&
@@ -98,6 +101,7 @@ export function Studio({
     tell("Menyimpan…");
     try {
       await saveLook(next);
+      gameAudio.play("equip");
       wear(next);
       preview(undefined);
       tell(item.name + (remove ? " dilepas." : " dipakai."));
@@ -109,6 +113,7 @@ export function Studio({
   }
   return (
     <div className="studio">
+      <AudioMenu />
       <h1>Creator Shop</h1>
       <p>
         {sandbox

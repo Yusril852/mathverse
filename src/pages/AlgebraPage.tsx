@@ -1,3 +1,5 @@
+import { gameAudio } from "@/game/audio";
+import { AudioMenu } from "@/components/AudioMenu";
 import { useNexusStage } from "@/game/story/useNexusStory";
 import { chapters, missionCount } from "@/game/story/chapters";
 import { avatarStyle } from "@/game/avatar/style";
@@ -182,6 +184,24 @@ export function AlgebraPage({
   const completedMissions = chapter.missions.filter(
     (m) => missionCount(knownQuestions, m) === m.questions.length,
   ).length;
+  const lastCount = useRef<number>();
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    if (uid) {
+      lastCount.current = undefined;
+      setRestored(false);
+    }
+  }, [uid]);
+  useEffect(() => {
+    if (!ids) return;
+    if (lastCount.current !== undefined && completedMissions > lastCount.current) {
+      const done = completedMissions === chapter.missions.length;
+      gameAudio.play(done ? "core" : "quest");
+      if (done) setRestored(true);
+      game.current?.celebrate();
+    }
+    lastCount.current = completedMissions;
+  }, [ids, completedMissions, chapter]);
   const stationMissions = chapter.missions.filter((m) => m.code === station?.code);
   const selectedMission = stationMissions.find((m) => m.topic === missionTopic);
   const projection = useRef<Shape | null>(null);
@@ -204,12 +224,16 @@ export function AlgebraPage({
   const queueTest = useCallback((experiment: Experiment) => {
     if (game.current?.forge) queued.current = experiment;
   }, []);
-  const counts = stations.map((s) => tasks(s).filter((q) => ids?.includes(q.id)).length);
-  const progress = { counts, done: counts.every((n) => n === 5) };
+  const areas = stations.map((s) =>
+    chapter.missions.filter((m) => m.code === s.code).flatMap((m) => m.questions),
+  );
+  const counts = areas.map((questions) => questions.filter((q) => knownQuestions.has(q.id)).length);
+  const progress = { counts, done: completedMissions === chapter.missions.length };
   useEffect(() => {
     if (!uid || isAdmin) return;
     return onSnapshot(
       doc(requireFirebase().db, "progressSummaries", uid),
+      { includeMetadataChanges: true },
       (snap) => {
         if (!snap.metadata.hasPendingWrites)
           setSummary({
@@ -304,6 +328,11 @@ export function AlgebraPage({
   }, [quiz, qaOpen]);
   return (
     <main className={`fill algebra${mode === "map" ? " qa-map" : ""}`}>
+      {restored && !station && !atlas && (
+        <button className="core-banner" onClick={() => setRestored(false)}>
+          ✦ Core of {chapter.core} pulih! · Tutup
+        </button>
+      )}
       {mode === "3d" ? (
         <>
           <div ref={ref} className="game-canvas" />
@@ -335,6 +364,7 @@ export function AlgebraPage({
           {touch && !station && !atlas && <TouchControls input={input} canInteract={!!prompt} />}
           <div className={geometry || statistics ? "factory-nav" : "factory-nav forge-nav"}>
             <button onClick={() => setMode("map")}>Peta 2D</button>
+            <AudioMenu />
             <span>
               {prompt
                 ? touch
@@ -352,6 +382,7 @@ export function AlgebraPage({
         </>
       ) : (
         <div className="page">
+          <AudioMenu />
           <Link to={ROUTES.hub}>← Central Hub</Link>
           <h1>Kerajaan {statistics ? "Statistika" : geometry ? "Geometri" : "Aljabar"}</h1>
           <section className="card">
@@ -399,11 +430,11 @@ export function AlgebraPage({
                   : geometry
                     ? "Kota Geometri pulih!"
                     : "Mesin kembali menyala! Medali Teknisi Aljabar diraih."
-                : "Selesaikan semua area. Jawab lima soal misi di setiap area dengan benar. Jawaban benar tetap dihitung saat mengulang."}
+                : "Selesaikan semua misi. Jawab lima soal dengan benar di setiap misi. Jawaban benar tetap dihitung saat mengulang."}
             </p>
             <progress
-              aria-label="Perbaikan mesin"
-              max={stations.length * 5}
+              aria-label={"Jawaban benar di " + chapter.title}
+              max={chapter.missions.length * 5}
               value={progress.counts.reduce((a, b) => a + b, 0)}
             />
             {isAdmin && <p>Pratinjau admin tanpa penyimpanan.</p>}
@@ -421,12 +452,17 @@ export function AlgebraPage({
               className="area"
               key={s.code}
               style={{ borderLeftColor: s.color }}
-              onClick={() => setStation(s)}
+              onClick={() => {
+                gameAudio.play("npc");
+                setStation(s);
+              }}
             >
               <strong>
                 {i + 1}. {s.name}
               </strong>
-              <b>{progress.counts[i]}/5</b>
+              <b>
+                {progress.counts[i]}/{areas[i]?.length}
+              </b>
               <small>
                 {s.npc} ·{" "}
                 {chapter.missions

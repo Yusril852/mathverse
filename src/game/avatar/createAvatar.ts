@@ -1,3 +1,4 @@
+import { catalog } from "@/marketplace/catalog";
 import { decorate } from "@/marketplace/models";
 import type { Look } from "@/marketplace/catalog";
 import * as THREE from "three";
@@ -41,6 +42,7 @@ const HAIR = "#3b2a1a";
 export function createAvatarRig(
   appearance: AvatarAppearance,
   visual: "classic" | "daily-uniform" = "daily-uniform",
+  onModelReady?: () => void,
 ): AvatarRig {
   const geos: THREE.BufferGeometry[] = [];
   const mats = {
@@ -126,21 +128,37 @@ export function createAvatarRig(
     shoeR: marker("shoeR", legR, 0, -1, 0),
   };
 
-  let cleanup = decorate(slots, appearance.look ?? {});
+  // Pertahankan seragam sampai pengganti GLB siap, termasuk ketika jaringan putus.
+  function dress(a: AvatarAppearance) {
+    const visible = { ...a.look };
+    const loaded = (slot: keyof Look) => {
+      visible[slot] = a.look?.[slot];
+      uniform?.setAppearance({ ...a, look: visible });
+      onModelReady?.();
+    };
+    for (const slot of ["costume", "body", "shoes"] as const) {
+      const id = visible[slot];
+      if (id && catalog.some((item) => item.id === id && item.model)) delete visible[slot];
+    }
+    uniform?.setAppearance({ ...a, look: visible });
+    return decorate(slots, a.look ?? {}, loaded);
+  }
+  let cleanup = dress(appearance);
   return {
     object: root,
     slots,
     setAppearance: (a) => {
       cleanup();
-      cleanup = decorate(slots, a.look ?? {});
+      cleanup = dress(a);
       if (longHair) longHair.visible = a.style === "female";
-      uniform?.setAppearance(a);
+
       mats.skin.color.set(a.skin);
       mats.shirt.color.set(a.shirt);
     },
     applyPose: (p) => {
       body.position.y = p.bodyY;
       body.rotation.x = p.lean;
+      head.rotation.x = -p.lean * 0.55;
       armL.rotation.set(p.armLX, 0, p.armLZ);
       armR.rotation.set(p.armRX, 0, p.armRZ);
       legL.rotation.x = p.legLX;

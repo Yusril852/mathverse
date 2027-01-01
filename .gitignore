@@ -16,3 +16,6 @@ xp-server/lib
 .dev.vars
 .dev.vars.*
 .cloudflare
+
+firebase.candidate.json
+firebase.rules-test.json

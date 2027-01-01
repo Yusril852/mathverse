@@ -1,6 +1,7 @@
 /** Satu-satunya tempat membaca import.meta.env. Modul lain wajib impor dari sini. */
 export const emulatorsEnabled =
   import.meta.env.MODE === "payments" || import.meta.env.VITE_USE_FIREBASE_EMULATORS === "true";
+export const emulatorOffset = import.meta.env.VITE_CANDIDATE_PORTS === "true" ? 10000 : 0;
 const demoProject = "demo-mathverse-payments";
 const required = {
   VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY,

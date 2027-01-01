@@ -86,9 +86,9 @@ export function poseFor(state: AnimState, t: number): Pose {
     case "interact":
       return {
         ...NEUTRAL_POSE,
-        armRX: -1.5 + Math.sin(t * 10) * 0.3,
+        armRX: -1.65 + Math.sin(t * 10) * 0.25,
         armLZ: -0.06,
-        armRZ: 0.1,
+        armRZ: 0.26 + Math.sin(t * 12) * 0.16,
         lean: 0.04,
       };
     case "victory": {

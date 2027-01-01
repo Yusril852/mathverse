@@ -1,3 +1,4 @@
+import { gameAudio } from "@/game/audio";
 import * as coast from "./world/coast/plan";
 import { stops as islands, heights } from "./world/prism/plan";
 import { heightAt, stops } from "./world/forge/plan";
@@ -99,7 +100,7 @@ export interface Game {
 export function createGame(container: HTMLElement, opts: GameOptions): Game {
   const isForge = !!opts.onStation && !opts.geometry && !opts.statistics;
   const engine = createEngine(container, opts.quality, isForge, opts.geometry || opts.statistics);
-  addLighting(engine.scene, isForge);
+  addLighting(engine.scene, isForge, opts.geometry, opts.statistics);
   const world = opts.onStation
     ? factory(engine.scene, opts.geometry, opts.statistics)
     : buildHubWorld(engine.scene);
@@ -192,6 +193,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
 
   let nearId: string | null = null;
   let frames = 0;
+  let stride = 0;
 
   let paused = false;
   let elapsed = 0;
@@ -200,6 +202,7 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
   crowd.setQuality(opts.quality);
   engine.scene.add(crowd.object);
   const act = (it: Interactable) => {
+    gameAudio.play("npc");
     if (it.action.type === "nexus") {
       anim.play("interact");
       opts.onNexus?.();
@@ -257,6 +260,13 @@ export function createGame(container: HTMLElement, opts: GameOptions): Game {
       if (out) sink.send(out);
     }
     const speed = horizontalSpeed(player);
+    if (!paused && player.grounded && speed > 0.3) {
+      stride += dt * speed;
+      if (stride > 1.9) {
+        gameAudio.play("step");
+        stride = 0;
+      }
+    }
 
     const near = findInteractable(player.x, player.z, world.interactables);
     const id = near?.id ?? null;

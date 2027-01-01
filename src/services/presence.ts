@@ -1,4 +1,4 @@
-import { databaseURL, emulatorsEnabled, isPresenceConfigured } from "@/config/env";
+import { emulatorOffset, databaseURL, emulatorsEnabled, isPresenceConfigured } from "@/config/env";
 import { getFirebase } from "@/firebase/app";
 import { parsePresence, WORLD_ID, type PresenceState } from "@/game/net/presence";
 
@@ -28,41 +28,46 @@ export const presencePath = (uid: string, worldId = WORLD_ID) => `presence/${wor
  * null bila RTDB belum dikonfigurasi atau gagal, sehingga Hub tetap berjalan tanpa pemain lain.
  * Hanya posisi, arah, animasi, dan waktu yang dikirim; tidak ada data pribadi.
  */
-export async function connectPresence(uid: string): Promise<PresenceSink | null> {
+const configured = new WeakSet<object>();
+
+export async function connectPresence(
+  uid: string,
+  signal?: AbortSignal,
+): Promise<PresenceSink | null> {
   if (!isPresenceConfigured) return null;
   const fb = getFirebase();
   if (!fb) return null;
   try {
     const rtdb = await import("firebase/database");
+    if (signal?.aborted) return null;
     const db = rtdb.getDatabase(fb.app, emulatorsEnabled && !databaseURL ? undefined : databaseURL);
-    if (emulatorsEnabled) {
-      try {
-        rtdb.connectDatabaseEmulator(db, "127.0.0.1", 9100);
-      } catch {
-        /* sudah tersambung ke emulator */
-      }
+    if (emulatorsEnabled && !configured.has(db)) {
+      rtdb.connectDatabaseEmulator(db, "127.0.0.1", 9100 + emulatorOffset);
+      configured.add(db);
     }
     const node = rtdb.ref(db, presencePath(uid));
     let disposed = false;
     let reconnect: (() => void) | null = null;
-    let wasConnected = false;
+    let connected = false;
 
     // Pasang ulang onDisconnect tiap koneksi pulih agar node hilang bila tab ditutup mendadak.
     const stopWatching = rtdb.onValue(rtdb.ref(db, ".info/connected"), (snap) => {
-      const online = snap.val() === true;
-      if (online) {
-        void rtdb.onDisconnect(node).remove();
-        if (wasConnected) reconnect?.();
+      connected = snap.val() === true;
+      if (connected && !disposed) {
+        void rtdb
+          .onDisconnect(node)
+          .remove()
+          .catch(() => undefined);
+        reconnect?.();
       }
-      wasConnected = wasConnected || online;
     });
 
     return {
       send: (state) => {
-        if (!disposed) void rtdb.set(node, state).catch(() => undefined);
+        if (connected && !disposed) void rtdb.set(node, state).catch(() => undefined);
       },
       leave: () => {
-        void rtdb.remove(node).catch(() => undefined);
+        if (connected && !disposed) void rtdb.remove(node).catch(() => undefined);
       },
       subscribe: (h) => {
         const world = rtdb.ref(db, `presence/${WORLD_ID}`);
@@ -83,13 +88,11 @@ export async function connectPresence(uid: string): Promise<PresenceSink | null>
         reconnect = cb;
       },
       dispose: () => {
+        if (disposed) return;
         disposed = true;
         stopWatching();
-        void rtdb
-          .onDisconnect(node)
-          .cancel()
-          .catch(() => undefined);
-        void rtdb.remove(node).catch(() => undefined);
+        // Keep the disconnect guard until removal is acknowledged, including a tab close.
+        if (connected) void rtdb.remove(node).catch(() => undefined);
       },
     };
   } catch (e) {

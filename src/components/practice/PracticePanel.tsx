@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { gameAudio } from "@/game/audio";
 import { FEEDBACK, PRACTICE_LABEL, type InvalidReason } from "@/learning/assessment/grade";
 import {
   isFinished,
@@ -38,7 +39,7 @@ const SAVE_NOTE: Record<SaveResult | "saving" | "none", string> = {
   limit:
     "Dua latihan untuk subbab dan tingkat ini sudah tersimpan. Kamu tetap bisa berlatih dan mendapat XP untuk setiap soal yang baru pertama kali kamu jawab benar.",
   pending: "Koneksi lambat. Penyimpanan riwayat belum terkonfirmasi.",
-  failed: "Riwayat belum bisa disimpan. Tidak apa-apa, pembahasan dan latihan tetap bisa dipakai.",
+  failed: "Belum tersimpan. Periksa koneksi lalu coba lagi sebelum menutup hasil.",
   none: "Sesi ini tidak disimpan.",
 };
 
@@ -99,6 +100,7 @@ export function PracticePanel({
 
   // Di lanskap hasil bisa berada di bawah lipatan; geser agar terlihat.
   useEffect(() => {
+    if (feedback && feedback.outcome !== "skipped") gameAudio.play(feedback.outcome);
     if (feedback || state?.retry) result.current?.scrollIntoView({ block: "nearest" });
   }, [feedback, state?.retry]);
 
@@ -130,18 +132,24 @@ export function PracticePanel({
     reset();
     const after = next(state!);
     setState(after);
-    // Sekali per sesi, hanya saat sesi selesai.
+    persist(after);
+  };
+  const persist = (after: PracticeState) => {
     const summary = summarizeSession(after);
     if (!summary || !onSave) return;
     const current = session.current;
     setSave("saving");
-    void onSave({
-      questionIds: summary.questionIds,
-      bankVersion: summary.bankVersion,
-      answers: after.answers,
-    }).then((result) => {
+    const report = (result: SaveResult) => {
       if (session.current === current) setSave(result);
-    });
+    };
+    void onSave(
+      {
+        questionIds: summary.questionIds,
+        bankVersion: summary.bankVersion,
+        answers: after.answers,
+      },
+      report,
+    ).then(report);
   };
 
   const options =
@@ -309,6 +317,11 @@ export function PracticePanel({
               <p className="muted" role="status">
                 {SAVE_NOTE[save]}
               </p>
+              {save === "failed" && (
+                <button className="btn" onClick={() => persist(state)}>
+                  Coba simpan lagi
+                </button>
+              )}
             </>
           )}
         </div>

@@ -39,3 +39,20 @@ describe("practiceSaver", () => {
     expect(await result).toBe("pending");
   });
 });
+it("melaporkan hasil transaksi lambat tanpa pengiriman kedua", async () => {
+  vi.useFakeTimers();
+  let finish!: (result: { status: string }) => void;
+  send.mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const settled = vi.fn();
+  const result = practiceSaver("s1")(summary, settled);
+  await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+  expect(await result).toBe("pending");
+  finish({ status: "saved" });
+  await vi.advanceTimersByTimeAsync(1);
+  expect(settled).toHaveBeenCalledWith("saved");
+  expect(send).toHaveBeenCalledOnce();
+});

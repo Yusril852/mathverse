@@ -1,3 +1,5 @@
+import { gameAudio } from "@/game/audio";
+import { AudioMenu } from "@/components/AudioMenu";
 import { NexusStory } from "@/components/NexusStory";
 import { useNexusStory } from "@/game/story/useNexusStory";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -101,6 +103,13 @@ export function GameCanvas() {
       [1, 2, 4].map((bit) => !!(coreCode & bit)),
     );
   }, [stage, coreCode, status]);
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && storyOpen) setStoryOpen(false);
+    };
+    if (storyOpen) window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [storyOpen]);
   const storyJournal = <NexusStory uid={uid} progress={progress} story={story} />;
   const closeStory = useCallback(() => setStoryOpen(false), []);
   const storyDialog = storyOpen && (
@@ -253,16 +262,16 @@ export function GameCanvas() {
 
   useEffect(() => {
     if (!uid || mode === "2d") return;
-    let cancelled = false;
+    const controller = new AbortController();
     let sink: PresenceSink | null = null;
-    void connectPresence(uid).then((s) => {
-      if (cancelled || !s) return s?.dispose();
+    void connectPresence(uid, controller.signal).then((s) => {
+      if (controller.signal.aborted || !s) return s?.dispose();
       sink = s;
       s.onReconnect(() => gameRef.current?.resetPresence());
       setPresence(s);
     });
     return () => {
-      cancelled = true;
+      controller.abort();
       setPresence(null);
       sink?.dispose();
     };
@@ -301,7 +310,8 @@ export function GameCanvas() {
   useEffect(() => {
     if (mode === "2d" || status !== "ready" || dialogOpen || practiceOpen || qaOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "KeyJ" && !e.repeat) setJournalOpen((v) => !v);
+      if (e.code === "KeyJ" && !e.repeat && !(e.target instanceof HTMLInputElement))
+        setJournalOpen((v) => !v);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -364,6 +374,7 @@ export function GameCanvas() {
     return (
       <>
         <Hub2D
+          cores={cores}
           reason={reason}
           onUse3D={supported ? () => choose("3d") : undefined}
           session={session}
@@ -382,6 +393,7 @@ export function GameCanvas() {
 
   return (
     <>
+      <AudioMenu />
       <div ref={ref} className={touch ? "game-canvas" : "game-canvas desktop"} />
       {status === "loading" && (
         <div className="hub-state" role="status">
@@ -435,7 +447,11 @@ export function GameCanvas() {
           progress={progress}
           sync={sync}
           onAccept={acceptQuest}
-          onTurnIn={(id) => showToast(describeEvents(session.turnIn(id).events))}
+          onTurnIn={(id) => {
+            const result = session.turnIn(id);
+            if (result.ok) gameAudio.play("quest");
+            showToast(describeEvents(result.events));
+          }}
           onClose={() => setGuardian(false)}
         />
       )}
@@ -443,16 +459,11 @@ export function GameCanvas() {
       {uid && (
         <button
           type="button"
-          style={{
-            position: "absolute",
-            top: "110px",
-            right: "12px",
-            zIndex: 10,
-            minHeight: "44px",
-          }}
+          className="avatar-toggle"
           onClick={() => {
             const next = avatarRef.current.style === "female" ? "male" : "female";
             saveAvatarStyle(uid, next);
+            gameAudio.play("equip");
             setAvatarChoice(next);
             avatarRef.current = { ...avatarRef.current, style: next };
             gameRef.current?.setAvatar(avatarRef.current);

@@ -1,7 +1,12 @@
 import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
 import { connectFirestoreEmulator, getFirestore, type Firestore } from "firebase/firestore";
-import { emulatorsEnabled, firebaseConfig, isFirebaseConfigured } from "@/config/env";
+import {
+  emulatorOffset,
+  emulatorsEnabled,
+  firebaseConfig,
+  isFirebaseConfigured,
+} from "@/config/env";
 
 export interface FirebaseServices {
   app: FirebaseApp;
@@ -19,8 +24,10 @@ export function getFirebase(): FirebaseServices | null {
   const auth = getAuth(app);
   const db = getFirestore(app);
   if (emulatorsEnabled) {
-    connectAuthEmulator(auth, "http://127.0.0.1:9199", { disableWarnings: true });
-    connectFirestoreEmulator(db, "127.0.0.1", 8180);
+    connectAuthEmulator(auth, "http://127.0.0.1:" + (9199 + emulatorOffset), {
+      disableWarnings: true,
+    });
+    connectFirestoreEmulator(db, "127.0.0.1", 8180 + emulatorOffset);
   }
   cached = { app, auth, db };
   return cached;

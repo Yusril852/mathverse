@@ -5,6 +5,7 @@ import {
   type Firestore,
   type Transaction,
 } from "firebase/firestore";
+import { levelFor } from "@/learning/progression/engine";
 import { requireFirebase } from "@/firebase/app";
 import { applyCommand, type Command } from "@/learning/progression/verify";
 import type { PracticeSummary } from "@/learning/assessment/submission";
@@ -69,6 +70,10 @@ export async function saveProgress(uid: string, command: Command, db = requireFi
       tx.set(ref, { quests, mastered, xp, updatedAt: serverTimestamp() });
       tx.set(doc(db, "leaderboard", uid), row);
     }
-    return { quests: next.quests, status } as const;
+    return {
+      quests: next.quests,
+      status,
+      levelUp: next.level.level > levelFor(old.xp?.total ?? 0).level,
+    } as const;
   });
 }

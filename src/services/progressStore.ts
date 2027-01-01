@@ -1,5 +1,6 @@
 import { doc, getDoc } from "firebase/firestore";
 import { requireFirebase } from "@/firebase/app";
+import { gameAudio } from "@/game/audio";
 import { saveProgress } from "./xp";
 import type { Action } from "@/learning/progression/verify";
 import { sanitizeProgress } from "@/game/quests/sanitize";
@@ -35,6 +36,7 @@ export function firestoreProgressStore(uid: string): ProgressStore {
     save: async (local, actions) => {
       const command = { kind: "quests" as const, actions, checkpoint: local.checkpoint };
       const result = await withTimeout(saveProgress(uid, command));
+      if (result.levelUp) gameAudio.play("level");
       return result.quests;
     },
   };

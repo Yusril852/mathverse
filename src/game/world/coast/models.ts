@@ -250,7 +250,9 @@ export function person(
       dz = pz - root.position.z;
     root.visible = dx * dx + dz * dz < 45 * 45;
     if (!root.visible) return;
-    root.rotation.y = Math.atan2(dx, dz);
+    const target = Math.atan2(dx, dz);
+    const delta = target - root.rotation.y;
+    root.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * (t ? 0.17 : 1);
     const wave = Math.sin(t * (1.4 + index * 0.31));
     hand.position.y = 1 + wave * (index === 0 ? 0.26 : 0.08);
     hand.rotation.z = index === 2 ? wave * 0.64 : index === 3 ? 0.35 + wave * 0.21 : 0.08 * wave;

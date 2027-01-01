@@ -333,3 +333,30 @@
     }
   }
 }
+.algebra .factory-nav {
+  right: 230px;
+  flex-wrap: wrap;
+}
+.algebra .factory-nav button {
+  min-height: 44px;
+}
+.algebra .factory-nav .sound-toggle {
+  padding: 8px;
+}
+@media (max-width: 700px) {
+  .algebra .factory-nav {
+    right: 12px;
+    gap: 6px;
+  }
+  .algebra .factory-nav span {
+    flex: 1;
+    min-width: 100px;
+    font-size: 13px;
+  }
+  .algebra .touch-sens {
+    top: 60px;
+  }
+  .algebra .forge-mini {
+    top: 110px;
+  }
+}

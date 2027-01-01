@@ -15,7 +15,7 @@
 }
 .nexus-cores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
   gap: 0.5rem;
 }
 .nexus-cores article {
@@ -109,4 +109,68 @@
   .nexus-landscape span {
     transition: none;
   }
+}
+.route-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #182758;
+  border: 1px solid #4a66aa;
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.route-map svg {
+  width: 100%;
+  grid-column: 1/-1;
+}
+.route-map a {
+  color: var(--text);
+  font-size: clamp(0.875rem, 4vw, 1rem);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  text-align: center;
+  padding: 10px 2px;
+  outline-offset: -4px;
+}
+.route-map a + a {
+  border-left: 1px solid #40538d;
+}
+.route-map small {
+  display: block;
+  color: var(--cyan);
+  margin-top: 4px;
+}
+.route-map a:active {
+  background: #334789;
+}
+.nexus-story .nexus-cores {
+  grid-template-columns: 1fr;
+}
+.nexus-story .nexus-cores article {
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.nexus-story .nexus-cores article.lit span {
+  color: #98ffdb;
+}
+.nexus-story :is(summary, label, input, select) {
+  min-height: 44px;
+  font-size: 1rem;
+}
+.nexus-story input[type="checkbox"] {
+  min-height: 20px;
+  width: 20px;
+}
+.nexus-story summary {
+  padding-block: 10px;
+}
+.nexus-story details {
+  padding: 4px 12px;
+}
+.nexus-story h2,
+.nexus-story h3,
+.nexus-story p {
+  margin-block: 0.3rem;
 }

@@ -1,3 +1,4 @@
+import { gameAudio } from "@/game/audio";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { chapters, closing, crystalsQuest, missionCount } from "@/game/story/chapters";
@@ -21,7 +22,7 @@ export function NexusStory({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sound, setSound] = useState(false);
+  const [sound, setSound] = useState(true);
   const unlocked = !!progress.completed[crystalsQuest] && story.cores.every(Boolean);
   const trial = finale[story.stage];
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -37,7 +38,7 @@ export function NexusStory({
       setMessage(correct ? "" : trial.hint);
       if (correct) {
         setAnswers({});
-        if (sound) chime(story.stage);
+        if (sound) gameAudio.play("core", story.stage);
       }
     } catch {
       setMessage("Pemulihan belum tersimpan. Periksa koneksi dan coba lagi.");
@@ -171,24 +172,4 @@ export function NexusStory({
       )}
     </section>
   );
-}
-
-function chime(stage: number) {
-  try {
-    const audio = new AudioContext();
-    const voice = audio.createOscillator();
-    const volume = audio.createGain();
-    voice.frequency.value = [392, 494, 587][stage] ?? 392;
-    volume.gain.setValueAtTime(0.06, audio.currentTime);
-    volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.24);
-    voice.connect(volume).connect(audio.destination);
-    voice.start();
-    voice.stop(audio.currentTime + 0.25);
-    voice.onended = () => {
-      void audio.close();
-    };
-    void audio.resume();
-  } catch {
-    /* Peramban dapat menolak audio. */
-  }
 }

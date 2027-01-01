@@ -245,6 +245,22 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
     person(celebration, "Pemandu Prism", 2, 90, 0, 86.5),
     person(celebration, "Peneliti Kepulauan", 0, 92.9, 0, 88.4),
   ];
+  const glitter = new THREE.BufferGeometry();
+  const dots = Array.from({ length: 48 }, (_, i) => {
+    const r = 2 + (i % 7) * 0.54;
+    return [r * Math.cos(i * 2.4), 0.55 + ((i * 17) % 47) * 0.13, r * Math.sin(i * 2.4)];
+  });
+  glitter.setAttribute("position", new THREE.Float32BufferAttribute(dots.flat(), 3));
+  const sparks = new THREE.Points(
+    glitter,
+    new THREE.PointsMaterial({
+      color: "#ffe3a1",
+      size: 0.085,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  celebration.add(sparks);
   decor.finish(scene, "Bangunan dan perabot Plaza Komunitas");
   batch.flush(scene);
   const markers = createMarkers(markerPoints);
@@ -282,7 +298,11 @@ export function buildHubWorld(scene: THREE.Scene): WorldData {
         if (halo.visible) halo.rotation.z = ambience * 0.1;
       });
       citizens.forEach((update) => update(ambience, px, pz));
-      if (celebration.visible) greet.forEach((update) => update(ambience, px, pz));
+      if (celebration.visible) {
+        sparks.rotation.y = ambience * 0.16;
+        sparks.position.y = 0.32 * Math.sin(ambience * 1.5);
+        greet.forEach((update, i) => update(reduced ? 0 : ambience * 1.4 + i, px, pz));
+      }
     },
     setQuality: (q) => {
       scene.fog = new THREE.Fog("#b8e2f8", 25, q === "low" ? 54 : 85);

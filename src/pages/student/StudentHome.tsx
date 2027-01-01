@@ -1,3 +1,5 @@
+import { qaBuild } from "@/game/qa/report";
+import { AudioMenu } from "@/components/AudioMenu";
 import { StudentTasks } from "@/components/SchoolTasks";
 import { ProgressPanel } from "@/components/ProgressPanel";
 import { useEffect, useState } from "react";
@@ -17,10 +19,17 @@ export function StudentHome() {
   const [avatar, setAvatar] = useState<AvatarConfig>(DEFAULT_AVATAR_CONFIG);
   const uid = profile?.uid;
   useEffect(() => {
+    let active = true;
+    setAvatar(DEFAULT_AVATAR_CONFIG);
     if (uid)
-      getPublicProfile(uid)
-        .then((p) => p && setAvatar(p.avatarConfig))
+      void getPublicProfile(uid)
+        .then((p) => {
+          if (active && p) setAvatar(p.avatarConfig);
+        })
         .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [uid]);
 
   if (!profile) return null;
@@ -37,6 +46,7 @@ export function StudentHome() {
       {FEATURE_FLAGS.achievements && <ProgressPanel />}
       {FEATURE_FLAGS.hub && (
         <section className="card">
+          <AudioMenu />
           <h3>Dunia MathVerse</h3>
           <p className="muted">Jelajahi Central Hub, pusat dari tiga kerajaan matematika.</p>
           <Link className="btn" to={ROUTES.hub}>
@@ -76,6 +86,16 @@ export function StudentHome() {
         </p>
       </section>
       {profile?.uid && <StudentTasks uid={profile.uid} />}
+      <details className="card">
+        <summary>Laporkan masalah ke guru</summary>
+        <p>
+          Sampaikan dunia, mode 2D atau 3D, tombol yang kamu tekan, dan apa yang terjadi. Sebutkan
+          versi {qaBuild}.
+        </p>
+        <p>
+          Gunakan jalur laporan sekolah. Jangan sertakan nama, email, sandi, atau foto data teman.
+        </p>
+      </details>
     </AppShell>
   );
 }

@@ -1,3 +1,6 @@
+import { gameAudio } from "@/game/audio";
+import { NexusMap } from "./NexusMap";
+import { AudioMenu } from "@/components/AudioMenu";
 import { useCallback, useState } from "react";
 import { GuardianDialog } from "@/components/GuardianDialog";
 import { PracticePanel } from "@/components/practice/PracticePanel";
@@ -24,13 +27,14 @@ export type Hub2DReason = "unsupported" | "error" | "chosen";
 const REASONS: Record<Hub2DReason, string> = {
   unsupported: "Perangkat ini tidak mendukung dunia 3D, jadi kamu memakai mode 2D ringan.",
   error: "Dunia 3D gagal dimuat, jadi kamu memakai mode 2D ringan.",
-  chosen: "Kamu memakai mode 2D ringan.",
+  chosen: "Mode 2D · Pilih tempat untuk menjelajah.",
 };
 
 type Panel = "guardian" | "journal" | "practice" | { place: TeacherPlaceId } | null;
 
 /** Antarmuka 2D: misi pengantar dan latihan soal tanpa WebGL, dengan progres yang sama. */
 export function Hub2D({
+  cores,
   reason,
   onUse3D,
   session,
@@ -41,6 +45,7 @@ export function Hub2D({
   storyJournal,
   onOpenNexus,
 }: {
+  cores: readonly boolean[];
   reason: Hub2DReason;
   onUse3D?: () => void;
   session: QuestSession;
@@ -62,9 +67,11 @@ export function Hub2D({
   return (
     <>
       <main className="hub-2d">
+        <AudioMenu />
         <div className="page">
-          <h1>Mode 2D</h1>
+          <h1>Central Hub</h1>
           <p>{REASONS[reason]}</p>
+          <NexusMap cores={cores} />
           <button type="button" className="btn" onClick={() => setPanel("practice")}>
             Latihan soal
           </button>
@@ -83,12 +90,21 @@ export function Hub2D({
                 <p>
                   {current
                     ? `${current.name}: ${current.line} (${current.done}/${current.total})`
-                    : "Temui Math Guardian untuk melihat misi."}
+                    : progress.completed["hub-kristal-angka"]
+                      ? "Misi pengantar selesai. Buka Monumen Nexus untuk melihat ketiga Core."
+                      : "Temui Math Guardian untuk melihat misi."}
                 </p>
                 <p className="hub-2d-message" role="status">
                   {message}
                 </p>
-                <button type="button" className="btn" onClick={() => setPanel("guardian")}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    gameAudio.play("npc");
+                    setPanel("guardian");
+                  }}
+                >
                   Temui Math Guardian
                 </button>
                 <button type="button" className="btn alt" onClick={() => setPanel("journal")}>
@@ -109,7 +125,10 @@ export function Hub2D({
                   className="btn alt"
                   onClick={() => {
                     emit(p.event);
-                    if (p.dialog) setPanel({ place: p.dialog });
+                    if (p.dialog) {
+                      gameAudio.play("npc");
+                      setPanel({ place: p.dialog });
+                    }
                   }}
                 >
                   {p.label}
@@ -158,7 +177,11 @@ export function Hub2D({
           progress={progress}
           sync={sync}
           onAccept={(id) => setMessage(describeEvents(session.accept(id).events))}
-          onTurnIn={(id) => setMessage(describeEvents(session.turnIn(id).events))}
+          onTurnIn={(id) => {
+            const result = session.turnIn(id);
+            if (result.ok) gameAudio.play("quest");
+            setMessage(describeEvents(result.events));
+          }}
           onClose={close}
         />
       )}

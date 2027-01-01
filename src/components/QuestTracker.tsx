@@ -10,6 +10,7 @@ export function QuestTracker({ tracker, onOpen }: { tracker: Tracker | null; onO
           {tracker.line} ({tracker.done}/{tracker.total})
         </span>
       )}
+      {tracker && <progress aria-label="Kemajuan misi" max={tracker.total} value={tracker.done} />}
     </button>
   );
 }

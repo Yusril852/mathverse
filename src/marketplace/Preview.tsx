@@ -19,21 +19,28 @@ export function Preview({ avatar, look }: { avatar: AvatarAppearance; look: Look
       return;
     }
     const scene = new T.Scene(),
-      camera = new T.OrthographicCamera(-2, 2, 2, -2, 0.1, 30);
+      camera = new T.OrthographicCamera(-2.38, 2.38, 2.38, -2.38, 0.1, 30);
     const light = new T.DirectionalLight(0xffffff, 2);
     light.position.set(4, 6, 5);
     camera.position.set(0, 3.1, 8);
     camera.lookAt(0, 1.66, 0);
-    const rig = createAvatarRig(avatar);
-    scene.add(rig.object, light, new T.HemisphereLight(0xffffff, 0xcad8ff, 1.9));
-    draw.current = (a, r) => {
-      rig.setAppearance(a);
-      rig.object.rotation.y = (r * Math.PI) / 180;
-      renderer.render(scene, camera);
-    };
     let frame = 0;
-    const render = () => { renderer.render(scene, camera); frame = requestAnimationFrame(render); };
-    render();
+    const redraw = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => renderer.render(scene, camera));
+    };
+    const rig = createAvatarRig(avatar, "daily-uniform", redraw);
+    scene.add(rig.object, light, new T.HemisphereLight(0xffffff, 0xcad8ff, 1.9));
+    let previous = "";
+    draw.current = (a, r) => {
+      const key = JSON.stringify(a);
+      if (previous !== key) {
+        rig.setAppearance(a);
+        previous = key;
+      }
+      rig.object.rotation.y = (r * Math.PI) / 180;
+      redraw();
+    };
     return () => {
       cancelAnimationFrame(frame);
       draw.current = undefined;

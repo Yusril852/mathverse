@@ -11,6 +11,7 @@ export function useNexusStage(uid: string | undefined) {
     if (!uid) return;
     return onSnapshot(
       nexusStoryRef(uid),
+      { includeMetadataChanges: true },
       (snap) => {
         if (!snap.metadata.hasPendingWrites) {
           setSaved({ uid, stage: snap.get("stage") ?? 0 });
@@ -34,6 +35,7 @@ export function useNexusStory(uid: string | undefined) {
     if (!uid) return;
     return onSnapshot(
       doc(requireFirebase().db, "progressSummaries", uid),
+      { includeMetadataChanges: true },
       (snap) => {
         if (!snap.metadata.hasPendingWrites) {
           setSummary({ uid, ids: snap.get("mastered") ?? [] });

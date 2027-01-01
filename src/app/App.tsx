@@ -1,3 +1,4 @@
+import { WorldAudio } from "@/components/AudioMenu";
 import { Shop } from "@/marketplace/Shop";
 import { AlgebraPage } from "@/pages/AlgebraPage";
 import { LeaderboardPage } from "@/pages/LeaderboardPage";
@@ -19,6 +20,7 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <WorldAudio />
         <Routes>
           <Route
             path={ROUTES.shop}
@@ -32,7 +34,7 @@ export function App() {
             path={ROUTES.statistics}
             element={
               <RequireHome allow={["/student", "/admin"]}>
-                <AlgebraPage statistics />
+                <AlgebraPage key="statistics" statistics />
               </RequireHome>
             }
           />
@@ -40,7 +42,7 @@ export function App() {
             path={ROUTES.geometry}
             element={
               <RequireHome allow={["/student", "/admin"]}>
-                <AlgebraPage geometry />
+                <AlgebraPage key="geometry" geometry />
               </RequireHome>
             }
           />
