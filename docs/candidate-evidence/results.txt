@@ -1,0 +1,65 @@
+[tests]
+Test Files  68 passed (68)
+Tests  346 passed (346)
+Duration  30.50s
+
+[rules]
+Test Files  4 passed (4)
+Tests  62 passed (62)
+Duration  42.97s
+
+[admin]
+PASS unauthenticated routing
+PASS student admin denied
+PASS remedial 4->5 and admin read
+PASS GLB failure fallback
+
+[gates]
+PASS checkpoint, E and desktop 3D Geometri
+PASS checkpoint, E and desktop 3D Aljabar
+PASS checkpoint, E and desktop 3D Statistika
+PASS 2 participants + touch NPC
+PASS onDisconnect
+
+[resilience]
+PASS unauthenticated routing
+PASS student admin denied
+PASS blocked music, 320px, reduced motion, wrong answer, offline retry, four IDs
+pageerror Cannot read properties of null (reading 'skin')
+pageerror Cannot read properties of null (reading 'skin')
+pageerror Cannot read properties of null (reading 'skin')
+FAIL student home with legacy null avatar. Fixed, regression unit test and browser rerun in [admin].
+
+[shell]
+PASS worker installed [ 'mathverse-shell-nexus-1' ]
+PASS offline shell 12 topics and start quiz
+PASS offline/cancel login remains closed, retry enabled
+
+[worlds]
+moved 2.92
+PASS RTDB strict cleanup remount
+PASS equip/reload, payments off
+PASS 3D algebra
+PASS 3D geometry
+PASS 3D statistics
+PASS desktop
+
+[final-flow]
+PASS 3 quests
+PASS mute/reload
+PASS unsur-aljabar
+PASS operasi-aljabar
+PASS pemodelan-aljabar
+PASS sudut
+PASS sebangun
+PASS segitiga
+PASS investigasi
+PASS jenis-data
+PASS diagram-data
+PASS batang
+PASS lingkaran
+PASS pilih-diagram
+PASS finale reload, 360 XP, 60 IDs
+
+[glb]
+PASS 160 GLB, 5 tema × 8 slot × 4 varian
